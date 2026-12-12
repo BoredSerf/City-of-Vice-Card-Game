@@ -1,0 +1,32 @@
+{
+  "name": "city-of-vice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/engine",
+    "test": "vitest run",
+    "test:prototype": "node --test tests/*.test.cjs",
+    "build": "vite build && node scripts/build-standalone.mjs",
+    "test:e2e": "node tests/e2e/smoke.mjs",
+    "format": "prettier --write src web tests/engine tests/app tests/ui tests/e2e scripts .github \"*.ts\" package.json tsconfig.json",
+    "format:check": "prettier --check src web tests/engine tests/app tests/ui tests/e2e scripts .github \"*.ts\" package.json tsconfig.json",
+    "verify": "npm run format:check && npm run typecheck && npm test && npm run test:prototype && npm run build && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "happy-dom": "21.0.4",
+    "playwright": "1.64.0",
+    "prettier": "3.9.10",
+    "typescript": "7.0.2",
+    "vite": "8.3.4",
+    "vitest": "5.0.4"
+  },
+  "prettier": {
+    "printWidth": 110
+  }
+}

@@ -1,0 +1,316 @@
+/** The public engine API: purity, determinism, the approved turn flow, and safe saves. */
+import { describe, expect, it } from "vitest";
+import {
+  CARDS,
+  COLORS,
+  RIVAL_STEP_LIMIT,
+  apply,
+  card,
+  chooseCommand,
+  emptyBank,
+  legalTurn,
+  newGame,
+  resourceLimit,
+  rivalStep,
+  runRivalTurn,
+  total,
+  validateGame,
+  viewFor,
+} from "../../src/engine/index.ts";
+import type { Command, GameState, Side } from "../../src/engine/index.ts";
+import { deepFreeze, frozenCopy, invariantViolations } from "./helpers.ts";
+
+function deal(seed = 7, opening = 0): GameState {
+  const result = newGame(seed, opening);
+  if (!result.ok) throw new Error(result.error);
+  return result.state;
+}
+
+function must(state: GameState, who: Side, cmd: Command): GameState {
+  const result = apply(frozenCopy(state), who, cmd);
+  if (!result.ok) throw new Error(`${cmd.type}: ${result.error}`);
+  return result.state;
+}
+
+/** Rearranges the cards of a dealt game; everything not named goes to the draw pile. */
+function arrange(
+  base: GameState,
+  zones: { active0?: number[]; hand0?: number[]; active1?: number[]; hand1?: number[]; discard?: number[] },
+): GameState {
+  const s = structuredClone(base);
+  s.players[0].active = zones.active0 ?? [];
+  s.players[0].hand = zones.hand0 ?? [];
+  s.players[1].active = zones.active1 ?? [];
+  s.players[1].hand = zones.hand1 ?? [];
+  s.discard = zones.discard ?? [];
+  const used = new Set([...s.players.flatMap((p) => [...p.active, ...p.hand]), ...s.discard]);
+  s.deck = CARDS.map((c) => c.id).filter((id) => !used.has(id));
+  return s;
+}
+
+/** Plays the human side with the rival's own heuristic, through the public API only. */
+function playOut(seed: number, onState?: (s: GameState) => void): GameState {
+  let s = deal(seed, seed % 24);
+  onState?.(s);
+  s = must(s, 0, { type: "collect_income" });
+  for (let step = 0; step < 2000 && s.winner === null; step++) {
+    if (s.current === 1) s = rivalStep(frozenCopy(s), 0).state;
+    else if (s.phase === "trim") {
+      const color = [...COLORS].sort((a, b) => s.players[0].res[b] - s.players[0].res[a])[0]!;
+      s = must(s, 0, { type: "trim", color });
+    } else {
+      const cmd = chooseCommand(viewFor(s, 0));
+      const result = cmd ? apply(frozenCopy(s), 0, cmd) : null;
+      if (result?.ok) s = result.state;
+      else if (legalTurn(s, 0)) s = runRivalTurn(must(s, 0, { type: "end_turn" }));
+      else throw new Error(`human stuck in ${s.phase} (seed ${seed})`);
+    }
+    onState?.(s);
+  }
+  return s;
+}
+
+describe("newGame", () => {
+  it("deals the opening position", () => {
+    const s = deal(42, 0);
+    expect(s.players[0].active).toEqual([0]);
+    expect(s.players[1].active).toHaveLength(1);
+    const rival = card(s.players[1].active[0]!);
+    expect(rival.type).toBe("illegal");
+    expect(rival.crew).not.toBe(card(0).crew);
+    expect(rival.color).not.toBe(card(0).color);
+    expect(s.players.map((p) => p.hand.length)).toEqual([3, 3]);
+    expect(s.deck).toHaveLength(28);
+    expect([s.phase, s.current, s.turn, s.winner]).toEqual(["ready", 0, 1, null]);
+    expect(invariantViolations(s)).toEqual([]);
+  });
+
+  it("is reproducible from the seed and differs between seeds", () => {
+    expect(deal(99, 5)).toEqual(deal(99, 5));
+    expect(deal(99, 5).deck).not.toEqual(deal(100, 5).deck);
+  });
+
+  it("rejects anything that is not a distributor (PD-002)", () => {
+    for (const opening of [24, 30, 36, -1, 1.5, Number.NaN])
+      expect(newGame(1, opening)).toEqual({ ok: false, error: "Choose a distributor to open with." });
+  });
+});
+
+describe("turn flow (PD-002)", () => {
+  it("collects opening income once and rejects a repeat without changing state", () => {
+    const ready = deal();
+    const playing = must(ready, 0, { type: "collect_income" });
+    expect(playing.phase).toBe("play");
+    expect(total(playing.players[0].res)).toBe(1);
+    const again = apply(deepFreeze(playing), 0, { type: "collect_income" });
+    expect(again).toEqual({ ok: false, error: "Income has already been collected." });
+  });
+
+  it("ending a turn collects the next player's income automatically, in both directions", () => {
+    const playing = must(deal(), 0, { type: "collect_income" });
+    const rivalTurn = must(playing, 0, { type: "end_turn" });
+    expect([rivalTurn.current, rivalTurn.phase, rivalTurn.turn]).toEqual([1, "play", 1]);
+    expect(total(rivalTurn.players[1].res)).toBe(1);
+    expect(rivalTurn.logs[0]?.msg).toBe("Rival collects 1 resources.");
+
+    const back = must(rivalTurn, 1, { type: "end_turn" });
+    expect([back.current, back.phase, back.turn]).toEqual([0, "play", 2]);
+    expect(total(back.players[0].res)).toBe(2);
+    expect(apply(back, 0, { type: "collect_income" }).ok).toBe(false);
+  });
+
+  it("only lets the player whose turn it is act", () => {
+    const playing = must(deal(), 0, { type: "collect_income" });
+    for (const cmd of [
+      { type: "end_turn" },
+      { type: "collect_income" },
+      { type: "trade", from: "Green", to: "Blue" },
+    ] as Command[])
+      expect(apply(frozenCopy(playing), 1, cmd).ok).toBe(false);
+  });
+
+  it("runs a whole rival turn step by step and hands back", () => {
+    const start = must(must(deal(3, 4), 0, { type: "collect_income" }), 0, { type: "end_turn" });
+    let stepped = start;
+    for (let n = 0; ; n++) {
+      const step = rivalStep(frozenCopy(stepped), n);
+      stepped = step.state;
+      if (step.done) break;
+      expect(step.command).toBeDefined();
+    }
+    expect(stepped).toEqual(runRivalTurn(start));
+    expect([stepped.current, stepped.turn]).toEqual([0, 2]);
+  });
+
+  it("forces the rival to hand back at the step limit", () => {
+    const start = must(must(deal(3, 4), 0, { type: "collect_income" }), 0, { type: "end_turn" });
+    const step = rivalStep(frozenCopy(start), RIVAL_STEP_LIMIT);
+    expect(step.done).toBe(true);
+    expect(step.command).toBeUndefined();
+    expect(step.state.current).toBe(0);
+  });
+});
+
+describe("rejections", () => {
+  const wrong: Command[] = [
+    { type: "activate", id: 99 },
+    { type: "activate", id: -1 },
+    { type: "cash", id: 35, color: "Green" },
+    { type: "draw", payment: [] },
+    { type: "draw", payment: ["Green", "Green", "Green"] },
+    { type: "trade", from: "Green", to: "Green" },
+    { type: "trade_distributors", ownId: 0, rivalId: 0 },
+    { type: "use_operator", opId: 30, targetIds: [] },
+    { type: "use_operator", opId: 0, targetIds: [1] },
+    { type: "discard_draw_choice", id: 0 },
+    { type: "cash_pending_legit", id: 24, color: "Green" },
+    { type: "trim", color: "Green" },
+    { type: "bogus" } as unknown as Command,
+  ];
+
+  it("never change state and always explain why", () => {
+    let checked = 0;
+    playOut(11, (s) => {
+      if (s.winner !== null || s.current !== 0 || s.phase !== "play") return;
+      const before = JSON.stringify(s);
+      for (const cmd of wrong) {
+        const result = apply(deepFreeze(structuredClone(s)), 0, cmd);
+        if (result.ok) continue; // some are legal in some states
+        expect(typeof result.error).toBe("string");
+        expect(result.error.length).toBeGreaterThan(0);
+        checked++;
+      }
+      expect(JSON.stringify(s)).toBe(before);
+    });
+    expect(checked).toBeGreaterThan(100);
+  });
+
+  it("refuse a draw into a full hand and a Fixer buy with nowhere to put the card", () => {
+    const base = must(deal(), 0, { type: "collect_income" });
+    const full = arrange(base, { active0: [0], hand0: [1, 2, 3, 4, 5, 6, 7], active1: [22] });
+    full.players[0].res = { ...emptyBank(), Green: 3 };
+    expect(apply(frozenCopy(full), 0, { type: "draw", payment: ["Green"] })).toEqual({
+      ok: false,
+      error: "Hand full: activate or cash a card.",
+    });
+
+    const fixer = arrange(base, { active0: [0, 1, 2, 34], hand0: [3, 4, 5, 6, 7, 8, 9], active1: [22] });
+    fixer.players[0].res = { ...emptyBank(), Blue: 2 };
+    expect(apply(frozenCopy(fixer), 0, { type: "use_operator", opId: 34, targetIds: [22] })).toEqual({
+      ok: false,
+      error: "Your hand and distributor slots are full.",
+    });
+  });
+});
+
+describe("fixes for states that froze the prototype", () => {
+  it("lets the human cash a forced legit at the resource limit, then trim", () => {
+    const base = must(deal(), 0, { type: "collect_income" });
+    const stuck = arrange(base, { active0: [0, 24, 25, 26], hand0: [27], active1: [22] });
+    stuck.phase = "legit_cash";
+    stuck.pendingLegitCash = { who: 0, drawnId: 27 };
+    stuck.players[0].res = { ...emptyBank(), Green: 10 };
+    expect(total(stuck.players[0].res)).toBe(resourceLimit(stuck.players[0]));
+
+    const cashed = must(stuck, 0, { type: "cash_pending_legit", id: 27, color: "Blue" });
+    expect(cashed.phase).toBe("trim");
+    expect(cashed.pendingLegitCash).toBeUndefined();
+    expect(cashed.discard).toContain(27);
+    const trimmed = must(cashed, 0, { type: "trim", color: "Green" });
+    expect(trimmed.phase).toBe("play");
+    expect(trimmed.players[0].res).toMatchObject({ Green: 9, Blue: 1 });
+  });
+});
+
+describe("whole games through the public API", () => {
+  it("keep every invariant after every step and always finish", () => {
+    const reasons = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) {
+      const final = playOut(seed, (s) => expect(invariantViolations(s), `seed ${seed}`).toEqual([]));
+      expect(final.winner, `seed ${seed} finished`).not.toBeNull();
+      expect(final.phase).toBe("over");
+      if (final.winReason) reasons.add(final.winReason);
+    }
+    expect([...reasons].sort()).toEqual(["elimination", "expansion"]);
+  });
+
+  it("replay identically from the same seed", () => {
+    expect(playOut(21)).toEqual(playOut(21));
+  });
+});
+
+describe("what the rival can see", () => {
+  it("excludes the opponent's hand and the order of the piles", () => {
+    playOut(5, (s) => {
+      if (s.winner !== null) return;
+      const view = viewFor(s, 1);
+      const hidden = structuredClone(s);
+      // Swap the human's hand with cards from the draw pile and reverse both piles.
+      const hand = hidden.players[0].hand;
+      const swapped = hidden.deck.splice(0, Math.min(hand.length, hidden.deck.length));
+      hidden.deck.push(...hand.splice(0, swapped.length));
+      hand.push(...swapped);
+      hidden.deck.reverse();
+      hidden.discard.reverse();
+      expect(viewFor(hidden, 1)).toEqual(view);
+      expect(chooseCommand(viewFor(hidden, 1))).toEqual(chooseCommand(view));
+      expect(JSON.stringify(view)).not.toContain('"deck"');
+    });
+  });
+});
+
+describe("validateGame", () => {
+  /** A mid-game save as it would come back from storage. */
+  const saved = (): GameState => {
+    const playing = must(deal(8, 2), 0, { type: "collect_income" });
+    return JSON.parse(JSON.stringify(runRivalTurn(must(playing, 0, { type: "end_turn" }))));
+  };
+
+  it("accepts every state of a real game after a JSON round trip", () => {
+    playOut(13, (s) => expect(validateGame(JSON.parse(JSON.stringify(s)))).toEqual(s));
+  });
+
+  it("rejects malformed, impossible and unsupported saves", () => {
+    const edits: ((s: any) => void)[] = [
+      (s) => (s.version = 99),
+      (s) => delete s.players,
+      (s) => s.players.pop(),
+      (s) => s.deck.push(s.deck[0]),
+      (s) => s.deck.pop(),
+      (s) => (s.deck[0] = 36),
+      (s) => (s.players[0].res.Green = -1),
+      (s) => (s.players[0].res.Green = 1.5),
+      (s) => delete s.players[1].res.Purple,
+      (s) => (s.players[0].drawPrice = 0),
+      (s) => s.players[0].suspended.push(s.players[1].active[0]),
+      (s) => (s.phase = "intercept"),
+      (s) => (s.phase = "over"),
+      (s) => (s.winner = 1),
+      (s) => (s.current = 2),
+      (s) => (s.turn = 0),
+      (s) => (s.rngState = -5),
+      (s) => (s.rngState = 2 ** 32),
+      (s) => (s.logs = "none"),
+      (s) => s.logs.push({ turn: 1, side: 0 }),
+      (s) => (s.phase = "legit_cash"),
+      (s) => (s.phase = "draw_discard"),
+      (s) => (s.pendingLegitCash = { who: 0, drawnId: 0 }),
+    ];
+    for (const [index, edit] of edits.entries()) {
+      const copy = saved();
+      edit(copy);
+      expect(validateGame(copy), `edit ${index}`).toBeNull();
+    }
+    for (const junk of [null, undefined, 7, "save", [], {}]) expect(validateGame(junk)).toBeNull();
+  });
+
+  it("drops unknown fields instead of trusting them", () => {
+    const copy: any = saved();
+    copy.pendingOperatorFX = { who: 0, opId: 30, targets: [], destinations: [] };
+    copy.extra = "<script>";
+    const clean = validateGame(copy);
+    expect(clean).not.toBeNull();
+    expect(clean).not.toHaveProperty("extra");
+    expect(clean).not.toHaveProperty("pendingOperatorFX");
+  });
+});

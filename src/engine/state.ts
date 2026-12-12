@@ -1,0 +1,155 @@
+import { COLORS, CREW_NAMES, card, crewMembers } from "./cards.ts";
+import type { Card, Color, CostColor } from "./cards.ts";
+
+export type Side = 0 | 1;
+export const HUMAN: Side = 0;
+export const RIVAL: Side = 1;
+export const foe = (who: Side): Side => (who === 0 ? 1 : 0);
+
+export type Bank = Record<Color, number>;
+export type Phase = "ready" | "play" | "trim" | "draw_discard" | "legit_cash" | "over";
+export type WinReason = "elimination" | "expansion";
+
+export interface PlayerState {
+  res: Bank;
+  /** Active card ids in play order: distributors, legit businesses and operators. */
+  active: number[];
+  hand: number[];
+  /** Price of the next paid draw this turn. */
+  drawPrice: number;
+  /** Cards in hand that lost their slot (capacity loss or a Fixer buy with no room). */
+  suspended: number[];
+  /** Arts District: already traded distributors this turn. */
+  tradedDistributors?: boolean;
+}
+
+export interface LogEntry {
+  turn: number;
+  side: number;
+  msg: string;
+}
+
+/** What an operator just did, for the interface to present. Not part of saved state. */
+export interface OperatorFx {
+  who: Side;
+  opId: number;
+  targets: number[];
+  destinations: string[];
+}
+
+export const STATE_VERSION = 1;
+
+/** The complete, JSON-serializable game. */
+export interface GameState {
+  version: number;
+  turn: number;
+  current: Side;
+  phase: Phase;
+  winner: Side | null;
+  winReason?: WinReason;
+  players: [PlayerState, PlayerState];
+  /** Draw pile; the last element is the top card. */
+  deck: number[];
+  discard: number[];
+  /** Newest first, capped at 45 entries. */
+  logs: LogEntry[];
+  rngState: number;
+  pendingDrawDiscard?: { who: Side; ids: number[] };
+  pendingLegitCash?: { who: Side; drawnId: number };
+  pendingOperatorFX?: OperatorFx;
+}
+
+type HasActive = { readonly active: readonly number[] };
+type HasHand = HasActive & { readonly hand: readonly number[] };
+type HasBank = { readonly res: Readonly<Bank> };
+
+export const emptyBank = (): Bank => ({ Green: 0, Blue: 0, Black: 0, White: 0, Yellow: 0, Purple: 0 });
+export const total = (bank: Readonly<Bank>): number => COLORS.reduce((sum, c) => sum + bank[c], 0);
+
+const countType = (ids: readonly number[], type: Card["type"]) =>
+  ids.filter((id) => card(id).type === type).length;
+
+/** Businesses count toward victory; operators do not. */
+export const bizCount = (p: HasActive): number =>
+  p.active.filter((id) => card(id).type !== "operator").length;
+export const illegalCount = (p: HasActive): number => countType(p.active, "illegal");
+export const legitCount = (p: HasActive): number => countType(p.active, "legit");
+export const operatorCount = (p: HasActive): number => countType(p.active, "operator");
+export const legitPossessionCount = (p: HasHand): number => countType([...p.active, ...p.hand], "legit");
+
+export const complete = (p: HasActive, crew: string): boolean => {
+  const members = crewMembers(crew);
+  return members.length > 0 && members.every((c) => p.active.includes(c.id));
+};
+export const hasCrewBonus = complete;
+export const crewBonus = (p: HasActive): number => CREW_NAMES.filter((crew) => complete(p, crew)).length;
+
+export const operatorLimit = (_p?: unknown): number => 2;
+export const resourceLimit = (p: HasActive): number => (hasCrewBonus(p, "Night Shift") ? 12 : 10);
+export const tradeRate = (p: HasActive): number => (hasCrewBonus(p, "Hill Country") ? 2 : 4);
+export const capacity = (p: HasActive): number => 3 * (legitCount(p) + 1);
+export const activationCost = (c: Card): readonly CostColor[] => c.cost;
+
+export function income(p: HasActive): Bank {
+  const bank = emptyBank();
+  for (const id of p.active) {
+    const c = card(id);
+    if (c.type === "illegal") bank[c.color] += 1;
+  }
+  return bank;
+}
+
+/** Spends from the largest stack first; returns [] when `n` resources are not available. */
+export function autoPayment(p: HasBank, n: number): Color[] {
+  const res = { ...p.res };
+  const chosen: Color[] = [];
+  for (let k = 0; k < n; k++) {
+    const color = [...COLORS].sort((a, b) => res[b] - res[a])[0] as Color;
+    if (!res[color]) return [];
+    chosen.push(color);
+    res[color]--;
+  }
+  return chosen;
+}
+
+/**
+ * Resolves a cost into the exact resources to spend, or null when it cannot be
+ * paid. `picks` chooses the colors for "Any"; omitted, they are chosen automatically.
+ */
+export function resolveCost(
+  p: HasBank,
+  cost: readonly CostColor[],
+  picks?: readonly CostColor[],
+): Color[] | null {
+  const bank = { ...p.res };
+  const fixed = cost.filter((c): c is Color => c !== "Any");
+  const n = cost.length - fixed.length;
+  if (!fixed.every((c) => COLORS.includes(c))) return null;
+  for (const c of fixed) {
+    if (!bank[c]) return null;
+    bank[c]--;
+  }
+  const generic = picks === undefined ? autoPayment({ res: bank }, n) : picks;
+  if (generic.length !== n) return null;
+  const paid: Color[] = [...fixed];
+  for (const c of generic) {
+    if (c === "Any" || !COLORS.includes(c) || !bank[c]) return null;
+    bank[c]--;
+    paid.push(c);
+  }
+  return paid;
+}
+export const afford = (p: HasBank, cost: readonly CostColor[]): boolean => resolveCost(p, cost) !== null;
+
+export const operatorCost = (op: Card, target: Card): CostColor[] =>
+  op.ability === "buy" ? [...target.cost, ...target.cost] : [...target.cost];
+
+/** The player may take ordinary actions: their turn, in play, not over the resource limit. */
+export const legalTurn = (s: GameState, who: Side): boolean =>
+  s.phase === "play" &&
+  s.winner === null &&
+  s.current === who &&
+  total(s.players[who].res) <= resourceLimit(s.players[who]);
+
+/** A deep copy. Game data is plain JSON, so this needs nothing from the host. */
+export const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
