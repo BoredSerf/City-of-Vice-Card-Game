@@ -1,23 +1,90 @@
 # City of Vice
 
-Standalone 36-card base-game prototype: one human player against the rival AI.
+A 36-card browser game: one human player against a heuristic rival. This is the
+base game, not the expansion.
 
-## Upload to GitHub
+The game is a small all-TypeScript application: a pure rules engine, a rival AI
+that only sees what a player could see, and a browser interface with the
+prototype's look. It needs no backend, account, network access or API key.
+[PD-003](docs/decisions/PD-003-typescript-rewrite.md) records why it is built this
+way and what it deliberately carries over from the prototype.
 
-1. Unzip this package.
-2. Create or open your GitHub repository.
-3. Upload `index.html`, `README.md`, and `.nojekyll` to the repository root. Upload the extracted files, not the ZIP itself. `index.html` is the only file required to play.
-4. To publish: open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, and save.
-5. Open the website address shown in Pages after deployment finishes.
+## Play
 
-GitHub Pages publishes a website; do not publish this repository if you want to keep its contents private. See [GitHub's Pages setup guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+```bash
+npm ci
+npm run dev
+```
 
-## Play and edit
+Open the address Vite prints. Choose **New game**, then an opening distributor.
+Rules and achievements are on the main menu. An unfinished game is saved in the
+browser and can be resumed from the menu after a reload; starting a new game
+replaces it. Achievements and the win streak are kept separately.
 
-Open `index.html` in a modern browser, or serve it through GitHub Pages. On iPad, use the published Pages link in Safari rather than the Files preview.
+## Build
 
-Choose **New game**, then an opening distributor. Rules and achievements are available from the main menu. This is the base game, not the expansion. Includes the latest strategic AI changes, operator results with OK confirmation, 11-business warning, illustrated end screens, persistent achievements, and local game resume.
+```bash
+npm run build
+```
 
-All game code, styling, and artwork are embedded in `index.html`. No installation, build command, external asset downloads, API keys, or backend required. Edit that file to change the prototype.
+- `dist/` — static site for any web host (relative paths, so it works from a
+  subdirectory such as GitHub Pages).
+- `dist-standalone/index.html` — the whole game in one file. Open it straight
+  from disk or send it to a playtester.
 
-This is a playtesting prototype; balance and AI still need playtesting. Reloading returns to the main menu, where an unfinished saved game can be resumed. Starting a new game replaces that saved game, while earned achievements and the win streak remain stored in the browser. No open-source license is assigned by this package.
+Both are generated; edit the sources, not the output.
+
+## Check
+
+```bash
+npm run verify
+```
+
+Runs formatting, type-checking, the engine and interface tests, the original
+prototype tests, both builds, and a real-browser smoke test of each build. The
+browser test needs Chromium once: `npx playwright install chromium`.
+
+| Command | What it covers |
+| --- | --- |
+| `npm test` | Engine, save, achievement and interface tests (Vitest). |
+| `npm run test:prototype` | The prototype's own tests and recorded scenarios. |
+| `npm run test:e2e` | Plays the built game in Chromium, hosted and standalone. |
+| `npm run typecheck` | Strict TypeScript; the engine also compiles without the DOM. |
+
+The strongest check is `tests/engine/parity.test.ts`. It loads the prototype's
+rules engine out of `index.html` and plays seeded games through it and the
+TypeScript engine side by side, comparing every result and the full state after
+every action, then replays the 92 recorded prototype scenarios. Set
+`PARITY_GAMES=3000` for a longer run.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/engine/` | Rules, cards, seeded shuffle, rival AI, save validation. No DOM, storage, timers or network. |
+| `src/app/` | Saved sessions and achievements (browser storage). |
+| `src/ui/` | Rendering, input and artwork. Talks to the engine only through commands. |
+| `web/` | The page shell and entry point Vite builds from. |
+| `scripts/` | The single-file build. |
+| `tests/engine`, `tests/app`, `tests/ui`, `tests/e2e` | Tests for the application. |
+| `index.html` | The original prototype, kept unchanged as the behavior reference. |
+| `tests/*.cjs`, `tests/characterization/` | The prototype's tests and recorded scenarios. |
+| `docs/` | Decisions, the MVP plan and the prototype baseline records. |
+
+## How the engine is used
+
+```ts
+import { apply, newGame, rivalStep } from "./src/engine/index.ts";
+
+const dealt = newGame(seed, openingDistributorId); // { ok, state } or { ok: false, error }
+const next = apply(dealt.state, 0, { type: "collect_income" });
+```
+
+`apply(state, side, command)` never changes the state it is given. It returns a
+new state, or a plain-language reason the command was refused. The same seed and
+the same commands always produce the same game, and a state is plain JSON, so a
+save is just the state. The rival chooses its commands from a redacted view
+(`viewFor`) that leaves out the player's hand and the order of the draw pile, and
+submits them through the same `apply`.
+
+No open-source license is assigned.

@@ -1,0 +1,142 @@
+/** Interruptions that freeze the board: operator effects, the 11-business warning, the ending. */
+import { bizCount, card } from "../engine/index.ts";
+import type { OperatorFx } from "../engine/index.ts";
+import type { Session } from "../app/storage.ts";
+import { buttonEl, el, focusOn, prefersReducedMotion, scrollTo } from "./context.ts";
+import type { Ui } from "./context.ts";
+import { escapeHTML, portrait } from "./html.ts";
+
+/**
+ * Announces, once per side, that an empire has reached 11 businesses.
+ * Returns true while the announcement is waiting for its OK.
+ */
+export function showVictoryWarning(ui: Ui, session: Session): boolean {
+  const [you, rival] = session.game.players;
+  const near: [boolean, boolean] = [bizCount(you) === 11, bizCount(rival) === 11];
+  const old = session.victoryWarnings;
+  session.victoryWarnings = near;
+  if (!near.some((v, i) => v && !old[i])) return false;
+  ui.warningAwaiting = true;
+  const box = el(ui, "v-victory-alert");
+  const title =
+    near[0] && near[1]
+      ? "Both empires are one business from victory"
+      : near[1]
+        ? "The rival is one business from victory"
+        : "You are one business from victory";
+  box.innerHTML =
+    '<h1 id="v-alert-title">' +
+    title +
+    '</h1><p>11 / 12 businesses</p><button type="button" class="v-button v-primary" data-action="warning-ok">OK</button>';
+  box.hidden = false;
+  el(ui, "v-game-board").hidden = true;
+  el(ui, "v-lobby").hidden = true;
+  scrollTo(box, { behavior: "instant", block: "start" });
+  focusOn(box.querySelector("button"));
+  return true;
+}
+
+/**
+ * Fades the board out and the outcome in. `showOutcome` draws the outcome
+ * screen at the midpoint; `finished` runs once the board is interactive again.
+ */
+export function fadeToOutcome(ui: Ui, showOutcome: () => void, finished: () => void): void {
+  ui.endTransition = true;
+  const reduced = prefersReducedMotion(ui);
+  const outgoing = el(ui, "v-game-board");
+  const duration = reduced ? 0 : 1800;
+  outgoing.style.animation = reduced ? "none" : "v-end-out 1.8s ease-in forwards";
+  ui.later(
+    () => {
+      const effect = ui.root.querySelector<HTMLElement>("#v-operator-fx");
+      if (effect) {
+        effect.hidden = true;
+        effect.innerHTML = "";
+      }
+      outgoing.style.animation = "";
+      showOutcome();
+      const incoming = el(ui, "v-lobby");
+      scrollTo(incoming, { behavior: "instant", block: "start" });
+      incoming.style.animation = reduced ? "none" : "v-end-in 1.8s ease-out both";
+      ui.later(() => {
+        incoming.style.animation = "";
+        ui.endTransition = false;
+        finished();
+      }, duration);
+    },
+    duration + (reduced ? 0 : 300),
+  );
+}
+
+const FX_TITLES = {
+  kill: "Hitman · Eliminate",
+  coerce: "Ruffian · Bounce crew",
+  buy: "Fixer · Acquire",
+} as const;
+const FX_STAMPS = { kill: "ELIMINATED", coerce: "BOUNCED", buy: "ACQUIRED" } as const;
+
+/**
+ * Shows what an operator just did, next to the operator's card as it stood
+ * before the action. The board stays frozen until the player presses OK.
+ */
+export function playOperatorFX(ui: Ui, fx: OperatorFx): void {
+  ui.fxPlaying = true;
+  ui.fxAwaitingOK = false;
+  const op = card(fx.opId);
+  const kind = op.ability ?? "kill";
+  const box = el(ui, "v-operator-fx");
+  const reduced = prefersReducedMotion(ui);
+  box.className = "v-fx v-fx-" + kind + (reduced ? " v-fx-still" : "");
+  box.innerHTML =
+    '<p class="v-fx-owner">' +
+    (fx.who === 0 ? "Your operator" : "Rival operator") +
+    "</p><h2>" +
+    FX_TITLES[kind] +
+    '</h2><div class="v-fx-operator">' +
+    portrait(op) +
+    "<strong>" +
+    escapeHTML(op.name) +
+    '</strong></div><div class="v-fx-targets">' +
+    fx.targets
+      .map(
+        (id, i) =>
+          '<div class="v-fx-target" style="--delay:' +
+          i * 70 +
+          'ms"><div class="v-fx-image">' +
+          portrait(card(id)) +
+          '<span class="v-fx-stamp">' +
+          FX_STAMPS[kind] +
+          "</span></div><strong>" +
+          escapeHTML(card(id).name) +
+          "</strong><span>" +
+          escapeHTML(fx.destinations[i] ?? "") +
+          "</span></div>",
+      )
+      .join("") +
+    '</div><p class="v-fx-note">' +
+    escapeHTML(op.name) +
+    " is discarded after use.</p>" +
+    '<button type="button" id="v-fx-ok" class="v-button v-primary" data-action="operator-ok" disabled>OK</button>';
+  const actor = ui.root.querySelector('[data-card-id="' + fx.opId + '"][data-owner="' + fx.who + '"]');
+  if (actor) actor.after(box);
+  else
+    (fx.who === 0 ? el(ui, "v-operators-section") : ui.root.querySelector(".v-rival-section"))?.appendChild(
+      box,
+    );
+  el(ui, "v-decision").hidden = true;
+  el(ui, "v-game-board").hidden = false;
+  el(ui, "v-lobby").hidden = true;
+  box.hidden = false;
+  scrollTo(box, { behavior: "smooth", block: "nearest" });
+  const session = ui.session;
+  ui.later(
+    () => {
+      if (ui.session !== session) return;
+      ui.fxAwaitingOK = true;
+      const ok = buttonEl(ui, "v-fx-ok");
+      ok.disabled = false;
+      focusOn(ok);
+    },
+    reduced ? 100 : 1450 + fx.targets.length * 80,
+  );
+}

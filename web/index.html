@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17271f">
+<meta name="description" content="City of Vice: a crime-satire card game prototype.">
+<title>City of Vice</title>
+</head>
+<body>
+<main id="vice-smart" aria-label="City of Vice card game">
+<section id="v-lobby" aria-live="polite"></section>
+<section id="v-operator-fx" hidden aria-live="polite" aria-label="Operator ability resolving"></section>
+<section id="v-victory-alert" class="v-big-alert" role="alertdialog" aria-modal="true" aria-labelledby="v-alert-title" hidden></section>
+<div id="v-game-board" hidden>
+  <header class="v-header">
+    <div><span class="v-eyebrow">36-card base game</span><h1>City of <em>Vice</em></h1></div>
+    <div class="v-header-actions"><span id="v-turn" class="v-turn">Turn 1 · You</span><button type="button" class="v-button v-dark-button" data-action="rules">How to play</button><button type="button" class="v-button v-dark-button" data-action="main-menu">Main menu</button><button type="button" class="v-button v-dark-button" id="v-new-game" data-action="new">New game</button></div>
+  </header>
+  <div class="v-main">
+    <div id="v-last-business" class="v-last-business" role="alert" hidden></div>
+    <div class="v-race" aria-label="Business totals">
+      <div><div class="v-race-title"><span>Your businesses</span><strong id="v-player-score">1 / 12</strong></div><div id="v-player-pips" class="v-pips" aria-hidden="true"></div></div>
+      <p class="v-goal"><strong>12 businesses wins</strong><span>No distributors loses</span></p>
+      <div class="v-enemy"><div class="v-race-title"><span>Rival’s businesses</span><strong id="v-rival-score">1 / 12</strong></div><div id="v-rival-pips" class="v-pips" aria-hidden="true"></div></div>
+    </div>
+    <section id="v-winner" class="v-victory" aria-live="polite" hidden></section>
+    <section class="v-section v-rival-section" aria-label="Rival’s active cards">
+      <div class="v-section-head"><h2>Rival empire</h2><span id="v-rival-count" class="v-secondary"></span></div>
+      <div id="v-rival-resources" class="v-rival-bank"></div><div id="v-rival-cards" class="v-mini-grid"></div>
+    </section>
+    <section class="v-turn-guide" aria-label="Your next step">
+      <div class="v-guide-copy"><div id="v-steps" class="v-steps" aria-label="Turn steps"></div><h2 id="v-guide-title">Collect your income</h2><p id="v-guide-help">Your business earns one resource.</p></div>
+      <div class="v-turn-actions">
+        <div class="v-action-cell"><button type="button" id="v-draw" class="v-button" data-action="draw" aria-describedby="v-draw-help">Draw 1 (Cost 1)</button><span id="v-draw-help" class="v-action-help"></span></div>
+        <button type="button" class="v-button v-primary v-end" id="v-end" data-action="end">Collect income · 1</button>
+      </div>
+    </section>
+    <div class="v-player-layout">
+    <div class="v-player-content">
+    <section id="v-recap" class="v-recap" aria-label="Rival turn recap" hidden>
+      <details><summary><span id="v-recap-title">Rival’s last turn</span><span id="v-recap-count" class="v-secondary"></span></summary><ol id="v-recap-list"></ol></details>
+      <p id="v-recap-latest" aria-live="polite"></p>
+    </section>
+    <section id="v-decision" class="v-decision" aria-labelledby="v-decision-title" hidden></section>
+    <section class="v-section v-hand-section" aria-label="Cards in your hand">
+      <div class="v-section-head"><h2>Hand <span id="v-hand-count" class="v-count">3 / 7</span></h2><span class="v-secondary">Activate, cash or hold</span></div>
+      <div id="v-hand" class="v-grid"></div>
+    </section>
+    <section class="v-section v-empire-section" aria-label="Your active businesses">
+      <div class="v-section-head"><h2>Your empire <span id="v-empire-count" class="v-count">1 / 12</span></h2></div>
+      <p id="v-capacity" class="v-capacity"></p>
+      <div id="v-empire" class="v-mini-grid"></div>
+      <p id="v-crew-status" class="v-section-note"></p>
+    </section>
+    <section id="v-operators-section" class="v-section" aria-label="Your activated operators" hidden>
+      <div class="v-section-head"><h2>Your operators <span id="v-operator-count" class="v-count">0 / 2 active</span></h2><span class="v-secondary">Activation paid · single use</span></div><div id="v-operators" class="v-grid"></div>
+    </section>
+    </div>
+    <aside class="v-bank v-player-bank" aria-label="Your resources">
+      <div class="v-section-head"><h2>Resources <span id="v-resource-total" class="v-count">0 / 10</span></h2><span id="v-next-income" class="v-secondary"></span></div>
+      <div id="v-resources" class="v-resources"></div>
+      <div class="v-toolbar">
+        <div class="v-action-cell"><button type="button" id="v-trade" class="v-button" data-action="trade" aria-describedby="v-trade-help">Trade 4 for 1</button><button type="button" id="v-swap" class="v-button" data-action="swap">Trade distributors</button><span id="v-trade-help" class="v-action-help"></span></div>
+      </div>
+      <div id="v-message" class="v-message" role="status" aria-live="polite"></div>
+    </aside>
+    </div>
+    <footer class="v-footer">
+      <details id="v-rules"><summary>Rules &amp; card actions</summary><div class="v-rules">
+        <div><h3>Start &amp; win</h3><p>Each player chooses one distributor to start active, then receives three cards in hand and no resources. Reach 12 active businesses to win. A player with no active distributors loses immediately, even if they still control legitimate businesses. Operators do not count as businesses.</p></div>
+        <div><h3>Income &amp; crews</h3><p>Collect income at the start of each turn. Each active distributor produces one resource of its color. Each complete three-person crew grants the unique bonus shown on its crew seal. Legit businesses and operators produce nothing.</p></div>
+        <div><h3>Activate or cash</h3><p>Pay a card’s activation cost to put it in play. A distributor or operator costs one of its color. A legit business costs one matching resource plus one of any color. Cash an unactivated card for one resource of its color; a legit card can be cashed for any color. Cashed cards are discarded.</p></div>
+        <div><h3>Business capacity</h3><p>You have room for three distributors, plus three more for each active legit business. You may possess up to three legit businesses total, counting active cards and cards in your hand. If you draw a fourth, immediately cash any inactive legit business, including the one just drawn. Active legit businesses count toward victory and are immune to all operators.</p></div>
+        <div><h3>Operators</h3><p>Each player may have at most two active operators. With Club Circuit, an operator may affect up to two targets when you can pay each target cost. Additional operators can stay in hand. Using an operator frees a slot. Pay activation once, then pay to use the ability. Hitman: pay the target’s cost to discard one distributor. Ruffian: pay one of a chosen target’s color to return every active member of that crew to the rival’s hand. Fixer: pay twice the target’s cost to take one distributor. The operator is discarded after use.</p></div>
+        <div><h3>Draw &amp; trade</h3><p>Your first draw each turn costs one resource of any color, the second costs two, the third costs three, and so on. The price resets each turn. Trade four resources of one color for one of another, or two for one with Hill Country. Arts District allows one distributor trade per turn after paying the costs of both the target and the gift.</p></div>
+        <div><h3>Hand &amp; resource limits</h3><p>Hold up to seven cards and ten resources, or twelve resources with Night Shift. Activate or cash before drawing into a full hand. Choose which excess resources to discard after income. Forced returns beyond seven cards are discarded. A distributor acquired with no open slot waits in hand until you can pay to activate it.</p></div>
+        <div><h3>The deck</h3><p>The base game has 24 distributors in eight crews, six legit businesses and six operators. When the draw pile runs out, shuffle the discard pile back in. The rival follows the same rules.</p></div>
+      </div></details>
+      <details id="v-catalog"><summary id="v-catalog-title">Card gallery · 36 cards</summary><div class="v-catalog-nav"><button type="button" class="v-button" id="v-prev-page" data-action="catalog-page" data-direction="-1">Previous 12</button><span id="v-page-label"></span><button type="button" class="v-button" id="v-next-page" data-action="catalog-page" data-direction="1">Next 12</button></div><div id="v-roster" class="v-roster"></div></details>
+      <details id="v-history"><summary>Full turn log</summary><ol id="v-log" class="v-log"></ol></details>
+    </footer>
+  </div>
+</div>
+</main>
+<noscript>Enable JavaScript to play City of Vice.</noscript>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
