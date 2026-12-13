@@ -6,8 +6,9 @@ base game, not the expansion.
 The game is a small all-TypeScript application: a pure rules engine, a rival AI
 that only sees what a player could see, and a browser interface with the
 prototype's look. It needs no backend, account, network access or API key.
-[PD-003](docs/decisions/PD-003-typescript-rewrite.md) records why it is built this
-way and what it deliberately carries over from the prototype.
+[PD-003](docs/decisions/PD-003-typescript-rewrite.md) proposes this direction to the
+product owner and records what it carries over from the prototype and where it
+deliberately differs.
 
 ## Play
 

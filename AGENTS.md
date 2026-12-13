@@ -1,10 +1,11 @@
 # City of Vice
 
 City of Vice is a browser-based 36-card game for one human player against a
-heuristic rival. The application is all TypeScript: a pure rules engine in
-`src/engine`, storage in `src/app`, and the browser interface in `src/ui`
-([PD-003](docs/decisions/PD-003-typescript-rewrite.md)). The original prototype is
-the self-contained `index.html`, kept unchanged as the behavior reference.
+heuristic rival. On this branch the application is all TypeScript: a pure rules
+engine in `src/engine`, storage in `src/app`, and the browser interface in `src/ui`.
+That direction is proposed in [PD-003](docs/decisions/PD-003-typescript-rewrite.md)
+and awaits the product owner's decision. The original prototype is the
+self-contained `index.html`, kept unchanged as the behavior reference.
 
 ## Project contents
 
@@ -12,7 +13,7 @@ the self-contained `index.html`, kept unchanged as the behavior reference.
 | --- | --- |
 | [`README.md`](README.md) | Product overview; how to run, build and check the application. |
 | [`docs/MVP_PLAN.md`](docs/MVP_PLAN.md) | Authoritative MVP scope, architecture, acceptance criteria, non-goals, and future delivery tracks. |
-| [`IMPLEMENTATION.md`](IMPLEMENTATION.md) | Superseded slice roadmap of the earlier OCaml approach, kept as a record. |
+| [`IMPLEMENTATION.md`](IMPLEMENTATION.md) | Slice roadmap of the earlier OCaml approach; PD-003 proposes retiring it. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Human and agent workflow for prototype changes, baselines, deltas, and review. |
 | [`index.html`](index.html) | Existing playable prototype and behavioral parity reference. |
 

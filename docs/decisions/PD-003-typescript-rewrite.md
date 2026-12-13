@@ -1,28 +1,34 @@
-# PD-003 — Rebuild the MVP in TypeScript
+# PD-003 — Proposal: rebuild the MVP in TypeScript
 
-- **Decision date:** 2026-12-12
-- **Authority:** Product owner
-- **Disposition:** Directed by the owner; takes effect when this branch is accepted
-  and merged
+- **Proposed:** 2026-12-12
+- **Proposed by:** Maintainer leading the rebuild
+- **Disposition:** Proposed. Awaiting the product owner's decision
 
-After a review of the OCaml-engine delivery, the owner directed:
+This is not yet an owner decision. After a review of the OCaml-engine delivery,
+the maintainer built the MVP directly in TypeScript and is putting it to the
+product owner as the new direction. Until the owner accepts it, the accepted
+[MVP plan](../MVP_PLAN.md), [PD-001](PD-001-reference-and-crews.md) and
+[PD-002](PD-002-public-command-boundary.md) remain the authority, and nothing
+here should be read as approved.
 
-> Lets move over to Typscript. Start a new checkout and rewrite the MVP. You can
-> start from scratch if you want. I don't thing the technical overhead was
-> necessary and we rebuild this app quickly.
+The reasons for proposing it: the OCaml route passed its checks but had
+integrated nothing since October, its verification runs took 34 to 63 minutes,
+and its interface was far from the prototype's. The TypeScript build reproduces
+the prototype's rules and look and verifies in under a minute.
 
-## What changes
+## What would change
 
-The MVP is one TypeScript application: a pure engine in `src/engine`, storage in
-`src/app`, the interface in `src/ui`. This replaces the OCaml engine, the Melange
+The MVP becomes one TypeScript application: a pure engine in `src/engine`, storage
+in `src/app`, the interface in `src/ui`. This would replace the OCaml engine, the Melange
 JavaScript boundary and the generated facade described in sections 3–5 of the
 [MVP plan](../MVP_PLAN.md), and the fifteen-slice sequence in
 [IMPLEMENTATION.md](../../IMPLEMENTATION.md). The product outcome, principles and
 non-goals of the plan are unchanged: same game, same look, deterministic engine,
 no backend, hosted and single-file builds.
 
-Nothing from the OCaml branches is used. Those branches and their pull requests
-are left as they are for the owner to close.
+Nothing from the OCaml branches is used. The maintainer closed that work's pull
+requests on 2026-12-13; the branches are kept, so it can be reopened if the owner
+prefers the earlier route.
 
 ## What is kept
 
@@ -55,7 +61,8 @@ prototype does, including these points that look like candidates for a ruling:
 
 ## Deliberate differences from the prototype
 
-These are defect fixes, not rule changes. Each needs the owner's confirmation.
+These are meant as defect fixes, not rule changes. Each needs the owner's
+confirmation along with the proposal itself.
 
 1. **Resuming works.** The prototype saved the game but could not load it back
    (it checked for save version 6 while writing version 7). The application
