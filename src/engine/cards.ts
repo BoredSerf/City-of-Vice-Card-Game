@@ -1,0 +1,175 @@
+export const COLORS = ["Green", "Blue", "Black", "White", "Yellow", "Purple"] as const;
+export type Color = (typeof COLORS)[number];
+export type CostColor = Color | "Any";
+export type CardType = "illegal" | "legit" | "operator";
+export type Ability = "kill" | "coerce" | "buy";
+
+export interface Card {
+  readonly id: number;
+  readonly name: string;
+  readonly color: Color;
+  /** Business name for distributors and legit businesses; role for operators. */
+  readonly biz: string;
+  readonly type: CardType;
+  readonly crew: string;
+  readonly cost: readonly CostColor[];
+  readonly ability?: Ability;
+}
+
+export const RESOURCE_NAMES: Readonly<Record<CostColor, string>> = {
+  Green: "Leaf",
+  Black: "Tar",
+  White: "Powder",
+  Blue: "Crystal",
+  Yellow: "Speederol",
+  Purple: "Chillaxipin",
+  Any: "Any",
+};
+export const resourceName = (color: CostColor): string => RESOURCE_NAMES[color];
+
+export const isColor = (value: unknown): value is Color => (COLORS as readonly unknown[]).includes(value);
+
+const INDEPENDENT = "Independent";
+
+const CREW_ROWS: readonly (readonly [
+  crew: string,
+  members: readonly (readonly [string, Color, string])[],
+])[] = [
+  [
+    "The Docks",
+    [
+      ["Ishmael Kelp", "Green", "Dockside"],
+      ["Slick Panzer", "Black", "Waterfront"],
+      ["Ivory Crane", "White", "Shipping Office"],
+    ],
+  ],
+  [
+    "Club Circuit",
+    [
+      ["Fizzy Sparks", "Yellow", "Nightclub Bar"],
+      ["Colby Dunn", "Blue", "Club Entrance"],
+      ["Bianca Starr", "White", "Dance Floor"],
+    ],
+  ],
+  [
+    "Trailer Park",
+    [
+      ["Velvet Zizek", "Purple", "Trailer Door"],
+      ["Skeeter Rash", "Black", "Back Window"],
+      ["Clover Gaines", "Green", "Front Porch"],
+    ],
+  ],
+  [
+    "The Burbs",
+    [
+      ["Nero Lombardy", "Black", "Poolside"],
+      ["Mavis Marlow", "Purple", "Over the Hedge"],
+      ["Whitney Whitlock", "White", "Open House"],
+    ],
+  ],
+  [
+    "Pipeline",
+    [
+      ["Cinder Briggs", "Black", "Scrapyard"],
+      ["Dwight Waters", "Blue", "Car Wash"],
+      ["Dizzy Diesel", "Yellow", "Repo & Towing"],
+    ],
+  ],
+  [
+    "Night Shift",
+    [
+      ["Vera Veil", "Purple", "Coat Check"],
+      ["Iggy Static", "Blue", "Backstage"],
+      ["Gigi Watts", "Yellow", "Drum Kit"],
+    ],
+  ],
+  [
+    "Arts District",
+    [
+      ["Lyla Plum", "Purple", "New Age Store"],
+      ["Drew Moss", "Green", "Mural Studio"],
+      ["Sterling Starch", "White", "Stage Door"],
+    ],
+  ],
+  [
+    "Hill Country",
+    [
+      ["Sunny Rattle", "Yellow", "Roadside Stand"],
+      ["Flint Wheeler", "Blue", "Trucking Route"],
+      ["Bud Bramble", "Green", "Country Acreage"],
+    ],
+  ],
+];
+
+const LEGIT_ROWS: readonly (readonly [string, Color])[] = [
+  ["Records & Games", "Green"],
+  ["Auto Shop", "Blue"],
+  ["Budget Motel", "Black"],
+  ["Cocktail Bar", "White"],
+  ["Festival Grounds", "Yellow"],
+  ["Clinic", "Purple"],
+];
+
+const OPERATOR_ROWS: readonly (readonly [string, Color, string, Ability])[] = [
+  ["Wade Haskett", "Green", "Hitman", "kill"],
+  ["Ellis Voss", "Blue", "Hitman", "kill"],
+  ["Eddie Pruitt", "Yellow", "Ruffian", "coerce"],
+  ["Dottie Bellini", "Purple", "Ruffian", "coerce"],
+  ["Leonard Huff", "Black", "Fixer", "buy"],
+  ["Simone Mercer", "White", "Fixer", "buy"],
+];
+
+function buildCards(): Card[] {
+  const cards: Card[] = [];
+  for (const [crew, members] of CREW_ROWS)
+    for (const [name, color, biz] of members)
+      cards.push({ id: cards.length, name, color, biz, type: "illegal", crew, cost: [color] });
+  for (const [name, color] of LEGIT_ROWS)
+    cards.push({
+      id: cards.length,
+      name,
+      color,
+      biz: name,
+      type: "legit",
+      crew: INDEPENDENT,
+      cost: [color, "Any"],
+    });
+  for (const [name, color, biz, ability] of OPERATOR_ROWS)
+    cards.push({
+      id: cards.length,
+      name,
+      color,
+      biz,
+      type: "operator",
+      crew: INDEPENDENT,
+      cost: [color],
+      ability,
+    });
+  return cards;
+}
+
+/** All 36 cards. A card's id is its index: 0–23 distributors, 24–29 legit, 30–35 operators. */
+export const CARDS: readonly Card[] = buildCards();
+
+export function card(id: number): Card {
+  const found = CARDS[id];
+  if (!found) throw new RangeError(`Unknown card id: ${id}`);
+  return found;
+}
+export const findCard = (id: unknown): Card | undefined => (typeof id === "number" ? CARDS[id] : undefined);
+
+export const CREW_NAMES: readonly string[] = CREW_ROWS.map(([crew]) => crew);
+export const crewMembers = (crew: string): readonly Card[] =>
+  CARDS.filter((c) => c.type === "illegal" && c.crew === crew);
+
+export const CREW_BONUSES: Readonly<Record<string, string>> = {
+  "The Docks": "Whenever you pay to draw, you may draw 2 cards, then discard 1.",
+  "Club Circuit": "If you can afford each target cost, operators may affect up to 2 targets.",
+  "Trailer Park": "When a distributor would be killed or bought, it returns to your hand instead.",
+  "The Burbs": "Draw a card when you collect income.",
+  Pipeline: "Intercept rival operators by paying their activation cost.",
+  "Night Shift": "Gain 1 extra resource each turn and hold up to 12.",
+  "Arts District":
+    "Once per turn, pay the target and gift costs to trade an active distributor with the rival.",
+  "Hill Country": "Trade 2 resources for 1 instead of 4 for 1.",
+};

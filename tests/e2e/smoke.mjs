@@ -1,0 +1,154 @@
+// Real-browser smoke test of both builds: the hosted site in dist/ and the
+// single file in dist-standalone/. Run `npm run build` first.
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { chromium } from "playwright";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".webp": "image/webp",
+};
+
+function serve(dir) {
+  const server = createServer(async (req, res) => {
+    const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
+    const file = join(dir, path.endsWith("/") ? path + "index.html" : path);
+    try {
+      if (!file.startsWith(dir)) throw new Error("outside");
+      const body = await readFile(file);
+      res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
+      res.end(body);
+    } catch {
+      res.writeHead(404).end("not found");
+    }
+  });
+  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
+}
+
+const endButton = "#v-end";
+const text = (page, selector) => page.locator(selector).innerText();
+
+/** Dismisses any result or warning dialog until it is the player's move again. */
+async function waitForPlayerTurn(page) {
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    if (await page.locator("#v-lobby").isVisible()) return "over";
+    for (const action of ["operator-ok", "warning-ok"]) {
+      const ok = page.locator(`[data-action="${action}"]`);
+      if (await ok.isVisible()) await ok.click();
+    }
+    const label = await text(page, endButton);
+    if (/^End turn$|^Keep \d+ resources$/.test(label.trim())) return "play";
+    await page.waitForTimeout(60);
+  }
+  throw new Error("The rival's turn did not finish");
+}
+
+async function playThrough(browser, url, { offline }) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  const problems = [];
+  const requests = [];
+  page.on("pageerror", (error) => problems.push("page error: " + error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push("console error: " + message.text());
+  });
+  page.on("requestfailed", (request) => problems.push("failed request: " + request.url()));
+  page.on("request", (request) => requests.push(request.url()));
+  page.on("response", (response) => {
+    if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`);
+  });
+
+  await page.goto(url);
+  const newGame = page.locator('[data-action="opening"]');
+  await newGame.waitFor();
+  assert.equal((await newGame.innerText()).trim(), "New game");
+  assert.equal(await page.locator('[data-action="resume"]').count(), 0, "no saved game on first visit");
+  assert.ok(
+    await page.locator(".v-lobby-art").evaluate((img) => img.complete && img.naturalWidth > 0),
+    "menu artwork loads",
+  );
+
+  // Rules and achievements open from the menu and come back.
+  await page.locator('[data-action="show-rules"]').click();
+  assert.match(await text(page, "#v-lobby h1"), /Rules/);
+  await page.locator('#v-lobby [data-action="main-menu"]').click();
+  await page.locator('[data-action="show-achievements"]').click();
+  assert.match(await text(page, ".v-achievements-intro"), /0 of 16 earned/);
+  await page.locator('#v-lobby [data-action="main-menu"]').click();
+
+  await newGame.click();
+  assert.equal(await page.locator('[data-action="choose-opening"]').count(), 24);
+  await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+  await page.locator("#v-game-board").waitFor();
+  assert.ok(
+    await page
+      .locator("#v-empire .v-portrait, #v-empire [class*=portrait]")
+      .first()
+      .evaluate((node) => getComputedStyle(node).backgroundImage.includes("url(")),
+    "card artwork is applied",
+  );
+
+  assert.match(await text(page, endButton), /Collect income/);
+  await page.locator(endButton).click();
+  assert.equal((await text(page, endButton)).trim(), "End turn");
+  assert.equal((await page.locator("#v-hand [data-id]").count()) > 0, true, "the hand is shown");
+
+  // Play a few turns: pass, let the rival act, keep under the resource limit.
+  for (let turn = 0; turn < 4; turn++) {
+    await page.locator(endButton).click();
+    if ((await waitForPlayerTurn(page)) === "over") break;
+    while (/^Keep/.test((await text(page, endButton)).trim())) {
+      await page.locator('[data-action="trim"]:not([disabled])').first().click();
+    }
+  }
+
+  // An unfinished game survives a reload and resumes where it stopped.
+  if (await page.locator("#v-game-board").isVisible()) {
+    const before = {
+      hand: await page.locator("#v-hand").innerHTML(),
+      empire: await page.locator("#v-empire").innerHTML(),
+      rival: await text(page, "#v-rival-count").catch(() => ""),
+    };
+    await page.reload();
+    const resume = page.locator('[data-action="resume"]');
+    await resume.waitFor();
+    await resume.click();
+    await page.locator("#v-game-board").waitFor();
+    assert.equal(await page.locator("#v-hand").innerHTML(), before.hand, "hand restored");
+    assert.equal(await page.locator("#v-empire").innerHTML(), before.empire, "businesses restored");
+    assert.equal((await text(page, endButton)).trim(), "End turn");
+  }
+
+  if (offline) {
+    const external = requests.filter((u) => !u.startsWith("data:") && u !== url);
+    assert.deepEqual(external, [], "the standalone file loads nothing else");
+  }
+  assert.deepEqual(problems, []);
+  await context.close();
+}
+
+const dist = join(root, "dist");
+const standalone = join(root, "dist-standalone", "index.html");
+for (const path of [join(dist, "index.html"), standalone])
+  if (!existsSync(path)) throw new Error(`${path} is missing. Run "npm run build" first.`);
+
+const server = await serve(dist);
+const browser = await chromium.launch();
+try {
+  const hosted = `http://127.0.0.1:${server.address().port}/`;
+  await playThrough(browser, hosted, { offline: false });
+  console.log("ok  hosted build       " + hosted);
+  await playThrough(browser, pathToFileURL(standalone).href, { offline: true });
+  console.log("ok  standalone build   dist-standalone/index.html");
+} finally {
+  await browser.close();
+  server.close();
+}

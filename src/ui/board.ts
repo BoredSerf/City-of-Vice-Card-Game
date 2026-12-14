@@ -1,0 +1,248 @@
+/** Fills the game board from the current session. Reads state; never changes it. */
+import {
+  CARDS,
+  COLORS,
+  bizCount,
+  capacity,
+  card,
+  crewBonus,
+  hasCrewBonus,
+  illegalCount,
+  income,
+  legitCount,
+  legitPossessionCount,
+  operatorCount,
+  operatorLimit,
+  resourceLimit,
+  resourceName,
+  total,
+  tradeRate,
+} from "../engine/index.ts";
+import type { GameState } from "../engine/index.ts";
+import type { Session } from "../app/storage.ts";
+import { buttonEl, el } from "./context.ts";
+import type { Ui } from "./context.ts";
+import { colorStyle, dot, escapeHTML, portrait, token, typeClass, typeLabel } from "./html.ts";
+import { drawReason, guidance, swapReason, tradeReason } from "./reasons.ts";
+import { cardView } from "./views.ts";
+
+function setAction(ui: Ui, id: string, label: string, reason: string): void {
+  const button = buttonEl(ui, id);
+  button.textContent = label;
+  button.disabled = !!reason;
+  el(ui, id + "-help").textContent = reason || "";
+}
+
+const pips = (count: number): string =>
+  Array.from({ length: 12 }, (_, i) => '<span class="v-pip ' + (i < count ? "on" : "") + '"></span>').join(
+    "",
+  );
+
+/** Rival log lines that count as an action (income and bookkeeping do not). */
+const isRivalAction = (msg: string): boolean =>
+  /Rival (cashes|draws|activates|trades)| kills | bounces | buys /.test(msg);
+
+export function renderRecap(ui: Ui, session: Session): void {
+  const recap = session.aiRecap;
+  const game = session.game;
+  el(ui, "v-recap").hidden = !recap;
+  if (!recap) return;
+  el(ui, "v-recap-title").textContent =
+    game.current === 1 && game.winner === null ? "Rival is playing" : "Rival’s last turn · " + recap.turn;
+  const actions = recap.events.filter(isRivalAction);
+  const last = recap.events[recap.events.length - 1];
+  el(ui, "v-recap-count").textContent = actions.length + " action" + (actions.length === 1 ? "" : "s");
+  el(ui, "v-recap-latest").textContent =
+    (game.current === 1 ? [last] : actions.slice(-3)).filter(Boolean).join(" → ") ||
+    last ||
+    "Collecting income…";
+  el(ui, "v-recap-list").innerHTML = recap.events.map((msg) => "<li>" + escapeHTML(msg) + "</li>").join("");
+}
+
+export function renderCatalog(ui: Ui): void {
+  const page = ui.catalogPage;
+  el(ui, "v-roster").innerHTML = CARDS.slice(page * 12, page * 12 + 12)
+    .map(
+      (c) =>
+        '<button type="button" class="v-catalog-card ' +
+        typeClass(c) +
+        '" data-action="inspect" data-id="' +
+        c.id +
+        '" style="' +
+        colorStyle(c.type === "operator" ? "Operator" : c.color) +
+        '">' +
+        portrait(c) +
+        "<span><strong>" +
+        escapeHTML(c.name) +
+        "</strong>" +
+        token(c.color) +
+        '<span class="v-secondary">' +
+        escapeHTML(c.type === "illegal" ? c.crew : typeLabel(c)) +
+        "</span></span></button>",
+    )
+    .join("");
+  el(ui, "v-page-label").textContent = page * 12 + 1 + "–" + (page * 12 + 12) + " of 36";
+  buttonEl(ui, "v-prev-page").disabled = page === 0;
+  buttonEl(ui, "v-next-page").disabled = page === 2;
+}
+
+function endLabel(game: GameState): string {
+  const p = game.players[0];
+  if (game.winner !== null) return "Play Again";
+  if (game.current === 1) return "Rival is playing…";
+  if (game.phase === "ready") return "Collect income · " + total(income(p));
+  if (game.phase === "trim") return "Keep " + resourceLimit(p) + " resources";
+  return "End turn";
+}
+
+export function renderBoard(ui: Ui, session: Session): void {
+  const game = session.game;
+  const p = game.players[0];
+  const a = game.players[1];
+  const inc = income(p);
+  const over = game.winner !== null;
+  const [heading, help] = guidance(game);
+
+  el(ui, "v-turn").textContent = over
+    ? "Game over"
+    : "Turn " + game.turn + (game.current === 1 ? " · Rival" : " · You");
+  el(ui, "v-guide-title").textContent = heading;
+  el(ui, "v-guide-help").textContent = help;
+  const steps = [
+    ["ready", "1 · Collect"],
+    ["play", "2 · Actions"],
+  ] as const;
+  el(ui, "v-steps").innerHTML = steps
+    .map(
+      ([phase, label]) =>
+        '<span class="v-step ' +
+        (game.current === 0 && (game.phase === phase || (phase === "play" && game.phase === "trim"))
+          ? "is-current"
+          : "") +
+        '"' +
+        (game.current === 0 && game.phase === phase ? ' aria-current="step"' : "") +
+        ">" +
+        label +
+        "</span>",
+    )
+    .join("");
+
+  el(ui, "v-player-score").textContent = bizCount(p) + " / 12";
+  el(ui, "v-player-pips").innerHTML = pips(bizCount(p));
+  el(ui, "v-rival-score").textContent = bizCount(a) + " / 12";
+  el(ui, "v-rival-pips").innerHTML = pips(bizCount(a));
+
+  el(ui, "v-resource-total").textContent = total(p.res) + " / " + resourceLimit(p);
+  el(ui, "v-next-income").textContent =
+    "Each turn: " +
+    total(inc) +
+    " resources" +
+    (hasCrewBonus(p, "Night Shift") ? " + 1 Night Shift bonus" : "") +
+    (hasCrewBonus(p, "The Burbs") ? " + 1 card" : "");
+  el(ui, "v-resources").innerHTML = COLORS.map(
+    (c) =>
+      '<div class="v-resource" style="' +
+      colorStyle(c) +
+      '"><span class="v-resource-title">' +
+      dot(c) +
+      resourceName(c) +
+      "</span><strong>" +
+      p.res[c] +
+      '</strong><span class="v-secondary">+' +
+      inc[c] +
+      " / turn</span></div>",
+  ).join("");
+
+  setAction(ui, "v-draw", "Draw 1 (Cost " + p.drawPrice + ")", drawReason(game));
+  setAction(ui, "v-trade", "Trade " + tradeRate(p) + " for 1", tradeReason(game));
+  buttonEl(ui, "v-swap").disabled = !!swapReason(game);
+  el(ui, "v-new-game").hidden = over;
+  const end = buttonEl(ui, "v-end");
+  end.textContent = endLabel(game);
+  end.disabled = game.current === 1 && !over;
+
+  const message = el(ui, "v-message");
+  message.textContent = ui.notice;
+  message.className = "v-message" + (ui.isError ? " v-error" : "");
+
+  el(ui, "v-hand-count").textContent = p.hand.length + " / 7";
+  el(ui, "v-hand").innerHTML =
+    p.hand.map((id) => cardView(game, id)).join("") ||
+    '<p class="v-empty">No cards in hand. Draw a card to grow your businesses.</p>';
+  el(ui, "v-empire-count").textContent = bizCount(p) + " / 12";
+  el(ui, "v-capacity").textContent =
+    "Legit: " +
+    legitPossessionCount(p) +
+    " / 3 possessed · " +
+    legitCount(p) +
+    " active · Distributor slots: " +
+    illegalCount(p) +
+    " / " +
+    capacity(p) +
+    " · " +
+    Math.max(0, capacity(p) - illegalCount(p)) +
+    " open";
+  el(ui, "v-empire").innerHTML =
+    p.active
+      .filter((id) => card(id).type !== "operator")
+      .map((id) => cardView(game, id, "active"))
+      .join("") || '<p class="v-empty">No active businesses.</p>';
+  const bonuses = crewBonus(p);
+  el(ui, "v-crew-status").textContent = bonuses
+    ? bonuses + " crew bonus" + (bonuses === 1 ? "" : "es") + " active"
+    : "Tap a crew symbol to find its other members.";
+
+  const operators = p.active.filter((id) => card(id).type === "operator");
+  el(ui, "v-operator-count").textContent = operators.length + " / " + operatorLimit(p) + " active";
+  el(ui, "v-operators-section").hidden = !operators.length;
+  el(ui, "v-operators").innerHTML = operators.map((id) => cardView(game, id, "operator")).join("");
+
+  el(ui, "v-rival-count").textContent =
+    bizCount(a) +
+    " / 12 businesses · " +
+    a.hand.length +
+    " / 7 in hand · " +
+    legitPossessionCount(a) +
+    " / 3 legit possessed · " +
+    operatorCount(a) +
+    " / " +
+    operatorLimit(a) +
+    " operators";
+  el(ui, "v-rival-resources").innerHTML = COLORS.map((c) => token(c, a.res[c] + " " + resourceName(c))).join(
+    "",
+  );
+  el(ui, "v-rival-cards").innerHTML =
+    a.active.map((id) => cardView(game, id, "active", 1)).join("") ||
+    '<p class="v-empty">No active businesses.</p>';
+
+  renderRecap(ui, session);
+  el(ui, "v-log").innerHTML =
+    game.logs
+      .slice(0, 30)
+      .map(
+        (l) =>
+          '<li><span class="v-secondary">Turn ' +
+          l.turn +
+          " · " +
+          (l.side === 0 ? "You" : "Rival") +
+          "</span> " +
+          escapeHTML(l.msg) +
+          "</li>",
+      )
+      .join("") || "<li>No actions yet.</li>";
+  el(ui, "v-catalog-title").textContent = "Card gallery · 36 cards · " + game.deck.length + " in draw pile";
+
+  const winner = el(ui, "v-winner");
+  winner.hidden = !over;
+  winner.innerHTML = !over
+    ? ""
+    : "<h2>" +
+      (game.winner === 0 ? "The city is yours." : "The rival takes the city.") +
+      "</h2><p>" +
+      (game.winReason === "elimination"
+        ? game.winner === 0
+          ? "The rival has no active distributors."
+          : "You have no active distributors."
+        : "12 active businesses reached.") +
+      "</p>";
+}

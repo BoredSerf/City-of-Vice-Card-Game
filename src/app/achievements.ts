@@ -1,0 +1,80 @@
+import { COLORS, CREW_NAMES, earnedVictoryAchievements, resourceName } from "../engine/index.ts";
+import type { GameState } from "../engine/index.ts";
+
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+}
+
+export const ACHIEVEMENTS: readonly Achievement[] = [
+  {
+    id: "brutal",
+    name: "Brutal Victory",
+    description: "Win by eliminating every rival distributor.",
+    icon: "☠",
+  },
+  { id: "streak-10", name: "Untouchable", description: "Win 10 games in a row.", icon: "★" },
+  ...CREW_NAMES.map((name) => ({
+    id: "crew-" + name,
+    name: name + " Crew",
+    description: "Win with all three members of " + name + " active.",
+    icon: "♣",
+  })),
+  ...COLORS.map((color) => ({
+    id: "monopoly-" + color,
+    name: color + " Monopoly",
+    description: "Win with every " + resourceName(color) + " business active, including its legit business.",
+    icon: "◆",
+  })),
+];
+
+export interface AchievementRecord {
+  earned: string[];
+  winStreak: number;
+}
+
+/** The same key and shape as the prototype, so earned achievements carry over. */
+export const ACHIEVEMENT_KEY = "city-of-vice-achievements-v1";
+
+export function loadAchievements(storage: Storage): AchievementRecord {
+  try {
+    const saved: unknown = JSON.parse(storage.getItem(ACHIEVEMENT_KEY) ?? "null");
+    if (typeof saved === "object" && saved !== null) {
+      const { earned, winStreak } = saved as { earned?: unknown; winStreak?: unknown };
+      if (Array.isArray(earned) && Number.isInteger(winStreak) && (winStreak as number) >= 0)
+        return {
+          earned: earned.filter((id): id is string => ACHIEVEMENTS.some((a) => a.id === id)),
+          winStreak: winStreak as number,
+        };
+    }
+  } catch {
+    // Unreadable storage counts as no achievements yet.
+  }
+  return { earned: [], winStreak: 0 };
+}
+
+export function saveAchievements(storage: Storage, record: AchievementRecord): void {
+  try {
+    storage.setItem(ACHIEVEMENT_KEY, JSON.stringify(record));
+  } catch {
+    // Storage may be full or disabled; the game stays playable.
+  }
+}
+
+/** Folds a finished game into the record; `unlocked` lists achievements new this game. */
+export function recordOutcome(
+  record: AchievementRecord,
+  game: GameState,
+): { record: AchievementRecord; unlocked: string[] } {
+  if (game.winner === null) return { record, unlocked: [] };
+  if (game.winner !== 0) return { record: { earned: record.earned, winStreak: 0 }, unlocked: [] };
+  const winStreak = record.winStreak + 1;
+  const won = earnedVictoryAchievements(game, winStreak);
+  const before = new Set(record.earned);
+  return {
+    record: { earned: [...new Set([...record.earned, ...won])], winStreak },
+    unlocked: won.filter((id) => !before.has(id)),
+  };
+}

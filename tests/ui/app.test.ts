@@ -1,0 +1,343 @@
+// @vitest-environment happy-dom
+/** The interface, driven through the same DOM a player clicks. */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ACHIEVEMENT_KEY } from "../../src/app/achievements.ts";
+import { SAVE_KEY, loadSession, newSession, saveSession } from "../../src/app/storage.ts";
+import { CARDS, activationCost, apply, card, emptyBank, newGame } from "../../src/engine/index.ts";
+import type { GameState } from "../../src/engine/index.ts";
+import { mount } from "../../src/ui/app.ts";
+
+const shell = readFileSync(resolve(process.cwd(), "web/index.html"), "utf8");
+const markup = shell.match(/<main id="vice-smart"[\s\S]*<\/main>/)?.[0];
+if (!markup) throw new Error("web/index.html has no <main id=vice-smart>");
+
+let app: { destroy(): void } | undefined;
+
+function start(seed = 7): HTMLElement {
+  app?.destroy();
+  document.body.innerHTML = markup as string;
+  const root = document.getElementById("vice-smart") as HTMLElement;
+  app = mount(root, { storage: localStorage, seed: () => seed });
+  return root;
+}
+
+const find = (selector: string) => document.querySelector<HTMLElement>(selector);
+const text = (selector: string) => find(selector)?.textContent?.trim() ?? "";
+const shown = (selector: string) => {
+  const node = find(selector);
+  return node !== null && !node.hidden;
+};
+function click(selector: string): void {
+  const node = find(selector);
+  if (!node) throw new Error("Nothing to click: " + selector);
+  if ((node as HTMLButtonElement).disabled) throw new Error("Disabled: " + selector);
+  node.click();
+}
+const handIds = () =>
+  [...document.querySelectorAll("#v-hand [data-action=inspect]")].map((n) =>
+    Number(n.getAttribute("data-id")),
+  );
+
+/** Lets timers run, acknowledging result and warning dialogs, until the player can act. */
+function untilPlayerTurn(): void {
+  for (let i = 0; i < 400; i++) {
+    for (const action of ["operator-ok", "warning-ok"]) {
+      const ok = find(`[data-action="${action}"]`);
+      if (ok && !ok.closest("[hidden]")) ok.click();
+    }
+    if (/^End turn$|^Keep \d+ resources$/.test(text("#v-end")) || shown("#v-lobby")) return;
+    vi.advanceTimersByTime(200);
+  }
+  throw new Error("The rival's turn did not finish");
+}
+
+function dealt(seed: number, opening: number): GameState {
+  const result = newGame(seed, opening);
+  if (!result.ok) throw new Error(result.error);
+  return result.state;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  localStorage.clear();
+});
+afterEach(() => {
+  app?.destroy();
+  app = undefined;
+  vi.useRealTimers();
+});
+
+describe("menu", () => {
+  it("opens on the menu with no board and no resume button", () => {
+    start();
+    expect(shown("#v-lobby")).toBe(true);
+    expect(shown("#v-game-board")).toBe(false);
+    expect(text('[data-action="opening"]')).toBe("New game");
+    expect(find('[data-action="resume"]')).toBeNull();
+  });
+
+  it("shows the rules and the sixteen achievements", () => {
+    start();
+    click('[data-action="show-rules"]');
+    expect(text("#v-lobby h1")).toBe("Rules");
+    click('[data-action="main-menu"]');
+    click('[data-action="show-achievements"]');
+    expect(text(".v-achievements-intro")).toContain("0 of 16 earned");
+    expect(document.querySelectorAll(".v-achievement")).toHaveLength(16);
+  });
+});
+
+describe("a new game", () => {
+  it("deals the seeded game for the chosen opening distributor", () => {
+    start(7);
+    click('[data-action="opening"]');
+    expect(document.querySelectorAll('[data-action="choose-opening"]')).toHaveLength(24);
+    click('[data-action="choose-opening"][data-id="5"]');
+
+    expect(shown("#v-game-board")).toBe(true);
+    expect(shown("#v-lobby")).toBe(false);
+    expect(handIds()).toEqual(dealt(7, 5).players[0].hand);
+    expect(text("#v-end")).toBe("Collect income · 1");
+  });
+
+  it("collects income once, then the rival plays on a timer and income is automatic", () => {
+    start(7);
+    click('[data-action="opening"]');
+    click('[data-action="choose-opening"][data-id="5"]');
+    click("#v-end");
+    expect(text("#v-end")).toBe("End turn");
+    expect(text("#v-message")).toContain("Income collected");
+
+    click("#v-end");
+    expect(text("#v-end")).toBe("Rival is playing…");
+    expect((find("#v-end") as HTMLButtonElement).disabled).toBe(true);
+    untilPlayerTurn();
+
+    expect(text("#v-end")).toBe("End turn");
+    expect(text("#v-message")).toContain("Your turn. Income collected.");
+    expect(shown("#v-recap")).toBe(true);
+    const saved = loadSession(localStorage);
+    if (saved.status !== "ok") throw new Error("no save");
+    expect([saved.session.game.turn, saved.session.game.current, saved.session.game.phase]).toEqual([
+      2,
+      0,
+      "play",
+    ]);
+  });
+
+  it("draws a card through the decision panel", () => {
+    start(7);
+    click('[data-action="opening"]');
+    click('[data-action="choose-opening"][data-id="5"]');
+    click("#v-end");
+    const before = handIds();
+    click("#v-draw");
+    expect(shown("#v-decision")).toBe(true);
+    click('[data-action="draw-confirm"]');
+    const saved = loadSession(localStorage);
+    if (saved.status !== "ok") throw new Error("no save");
+    const game = saved.session.game;
+    expect(game.players[0].hand.length + game.discard.length).toBe(before.length + 1);
+    expect(game.players[0].drawPrice).toBe(2);
+  });
+});
+
+describe("saved games", () => {
+  it("resumes the same game after a reload", () => {
+    start(7);
+    click('[data-action="opening"]');
+    click('[data-action="choose-opening"][data-id="5"]');
+    click("#v-end");
+    click("#v-end");
+    untilPlayerTurn();
+    const before = {
+      hand: find("#v-hand")?.innerHTML,
+      empire: find("#v-empire")?.innerHTML,
+      turn: text("#v-turn"),
+    };
+
+    start(999); // a reload: same storage, fresh page
+    expect(shown("#v-lobby")).toBe(true);
+    click('[data-action="resume"]');
+    expect(shown("#v-game-board")).toBe(true);
+    expect({
+      hand: find("#v-hand")?.innerHTML,
+      empire: find("#v-empire")?.innerHTML,
+      turn: text("#v-turn"),
+    }).toEqual(before);
+    expect(text("#v-end")).toBe("End turn");
+  });
+
+  it("picks the rival's turn back up when the reload happened mid-turn", () => {
+    const playing = apply(dealt(3, 4), 0, { type: "collect_income" });
+    const rivalTurn = playing.ok ? apply(playing.state, 0, { type: "end_turn" }) : playing;
+    if (!rivalTurn.ok) throw new Error(rivalTurn.error);
+    saveSession(localStorage, newSession(rivalTurn.state));
+
+    start();
+    click('[data-action="resume"]');
+    expect(text("#v-end")).toBe("Rival is playing…");
+    untilPlayerTurn();
+    expect(text("#v-end")).toBe("End turn");
+  });
+
+  it("reports an unreadable save and keeps it until a new game replaces it", () => {
+    localStorage.setItem(SAVE_KEY, '{"version":7,"phase":"play"}');
+    start();
+    expect(text("#v-lobby")).toContain("A saved game could not be read");
+    expect(find('[data-action="resume"]')).toBeNull();
+    expect(localStorage.getItem(SAVE_KEY)).toBe('{"version":7,"phase":"play"}');
+
+    click('[data-action="opening"]');
+    click('[data-action="choose-opening"][data-id="0"]');
+    expect(loadSession(localStorage).status).toBe("ok");
+  });
+});
+
+describe("winning", () => {
+  it("shows the victory screen and records achievements once", () => {
+    // Eleven businesses in play and the twelfth, which completes Trailer Park, affordable in hand.
+    const last = card(8);
+    const game = dealt(1, 0);
+    game.phase = "play";
+    game.turn = 9;
+    game.players[0].active = [0, 1, 2, 3, 4, 5, 6, 7, 24, 25, 26];
+    game.players[0].hand = [last.id];
+    game.players[0].res = emptyBank();
+    for (const color of activationCost(last)) game.players[0].res[color === "Any" ? "Green" : color]++;
+    game.players[1].active = [22];
+    game.players[1].hand = [];
+    game.discard = [];
+    const used = new Set([...game.players[0].active, last.id, 22]);
+    game.deck = CARDS.map((c) => c.id).filter((id) => !used.has(id));
+    saveSession(localStorage, { ...newSession(game), victoryWarnings: [true, false] });
+
+    start();
+    click('[data-action="resume"]');
+    click(`#v-hand [data-action="inspect"][data-id="${last.id}"]`);
+    click(`[data-action="activate"][data-id="${last.id}"]`);
+    for (let i = 0; i < 40 && !shown("#v-lobby"); i++) vi.advanceTimersByTime(200);
+
+    expect(shown("#v-lobby")).toBe(true);
+    expect(text("#v-lobby h1")).toBe("VICTORY");
+    const record = JSON.parse(localStorage.getItem(ACHIEVEMENT_KEY) ?? "{}");
+    expect(record.winStreak).toBe(1);
+    expect(record.earned).toEqual(
+      expect.arrayContaining(["crew-The Docks", "crew-Club Circuit", "crew-Trailer Park"]),
+    );
+    expect(text("#v-lobby")).toContain("unlocked");
+
+    // Coming back to the finished game does not count the win twice.
+    start();
+    expect(find('[data-action="resume"]')).toBeNull();
+    expect(JSON.parse(localStorage.getItem(ACHIEVEMENT_KEY) ?? "{}").winStreak).toBe(1);
+  });
+});
+
+describe("decision panels", () => {
+  /** Resumes a hand-built position: the human to act on turn 5. */
+  function resumeAt(
+    zones: {
+      active?: number[];
+      hand?: number[];
+      rival?: number[];
+      res?: Partial<GameState["players"][0]["res"]>;
+    },
+    phase: GameState["phase"] = "play",
+  ): void {
+    const game = dealt(1, 0);
+    game.phase = phase;
+    game.turn = 5;
+    game.players[0].active = zones.active ?? [0];
+    game.players[0].hand = zones.hand ?? [];
+    game.players[0].res = { ...emptyBank(), ...zones.res };
+    game.players[1].active = zones.rival ?? [22, 12];
+    game.players[1].hand = [];
+    game.discard = [];
+    const used = new Set(game.players.flatMap((p) => [...p.active, ...p.hand]));
+    game.deck = CARDS.map((c) => c.id).filter((id) => !used.has(id));
+    saveSession(localStorage, newSession(game));
+    start();
+    click('[data-action="resume"]');
+  }
+  const savedGame = (): GameState => {
+    const saved = loadSession(localStorage);
+    if (saved.status !== "ok") throw new Error("no save");
+    return saved.session.game;
+  };
+
+  it("trades four of one resource for one of another", () => {
+    resumeAt({ res: { Green: 4 } });
+    click("#v-trade");
+    click('[data-action="trade-from"][data-color="Green"]');
+    click('[data-action="trade-to"][data-color="Blue"]');
+    click('[data-action="trade-confirm"]');
+    expect(savedGame().players[0].res).toMatchObject({ Green: 0, Blue: 1 });
+  });
+
+  it("cashes a card from the hand", () => {
+    resumeAt({ hand: [9] });
+    click('#v-hand [data-action="inspect"][data-id="9"]');
+    click('#v-decision [data-action="cash"][data-id="9"]');
+    click(`[data-action="cash-confirm"][data-color="${card(9).color}"]`);
+    const game = savedGame();
+    expect(game.players[0].hand).toEqual([]);
+    expect(game.discard).toContain(9);
+    expect(game.players[0].res[card(9).color]).toBe(1);
+  });
+
+  it("asks which resource pays a wild cost", () => {
+    resumeAt({ hand: [24], res: { Green: 1, Blue: 1 } });
+    click('#v-hand [data-action="inspect"][data-id="24"]');
+    click('#v-decision [data-action="activate"][data-id="24"]');
+    expect(savedGame().players[0].active).not.toContain(24);
+    click('[data-action="generic-pick"][data-color="Blue"]');
+    click('[data-action="generic-confirm"]');
+    const game = savedGame();
+    expect(game.players[0].active).toContain(24);
+    expect(game.players[0].res).toMatchObject({ Green: 0, Blue: 0 });
+  });
+
+  it("uses an operator on a rival distributor and waits for OK on the result", () => {
+    resumeAt({ active: [0, 30], res: { Green: 3, Blue: 3, Black: 2, Yellow: 2 } });
+    click('#v-operators [data-action="operator"][data-id="30"]');
+    click('#v-decision [data-action="target"][data-id="22"]');
+    click('[data-action="operator-confirm"]');
+
+    // The action is stored at once; the board waits on the result panel.
+    expect(savedGame().players[1].active).toEqual([12]);
+    expect(savedGame().discard).toContain(22);
+    expect(shown("#v-operator-fx")).toBe(true);
+    for (let i = 0; i < 40 && !find('[data-action="operator-ok"]:not([disabled])'); i++)
+      vi.advanceTimersByTime(200);
+    click('[data-action="operator-ok"]');
+    expect(shown("#v-operator-fx")).toBe(false);
+    expect(text("#v-end")).toBe("End turn");
+  });
+
+  it("refuses an operator the player cannot pay for and says why", () => {
+    resumeAt({ active: [0, 30] });
+    click('#v-operators [data-action="operator"][data-id="30"]');
+    const target = find('#v-decision [data-action="target"][data-id="22"]') as HTMLButtonElement | null;
+    if (target && !target.disabled) {
+      target.click();
+      const confirm = find('[data-action="operator-confirm"]') as HTMLButtonElement | null;
+      if (confirm && !confirm.disabled) confirm.click();
+    }
+    expect(savedGame().players[1].active).toEqual([22, 12]);
+    expect(text("#v-decision") + text("#v-message")).toMatch(/need|afford|pay/i);
+  });
+
+  it("makes the player trim down to the resource limit", () => {
+    resumeAt({ res: { Green: 7, Blue: 5 } }, "trim");
+    expect(text("#v-end")).toBe("Keep 10 resources");
+    click('[data-action="trim"][data-color="Green"]');
+    expect(savedGame().phase).toBe("trim");
+    click('[data-action="trim"][data-color="Blue"]');
+    expect(savedGame().phase).toBe("play");
+    expect(savedGame().players[0].res).toMatchObject({ Green: 6, Blue: 4 });
+    expect(text("#v-end")).toBe("End turn");
+  });
+});

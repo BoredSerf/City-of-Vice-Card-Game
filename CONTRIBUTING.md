@@ -1,5 +1,13 @@
 # Contributing to City of Vice
 
+> **Note, 2026-12-12:** [PD-003](docs/decisions/PD-003-typescript-rewrite.md)
+> proposes replacing the slice-based rebuild with a direct TypeScript application
+> and awaits the product owner's decision. The authority rules below hold either
+> way: the product owner decides rules and scope, and `index.html` stays unchanged
+> as the behavior reference. If PD-003 is accepted, the baseline, delta and slice
+> procedures describe the earlier approach, and day-to-day work is: change the
+> code under `src/`, run `npm run verify`, and open a pull request.
+
 This project is moving from a self-contained browser prototype to a modular
 application while the prototype may continue to evolve. This workflow keeps those
 two lines of work aligned without requiring the product owner to reason about the

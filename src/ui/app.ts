@@ -1,0 +1,621 @@
+/**
+ * The City of Vice interface. `mount` wires one root element to the rules
+ * engine: it draws the screens, turns clicks into engine commands, runs the
+ * rival's turn on a timer and saves after every change. All state lives in
+ * this call's closure, so several mounts can coexist.
+ */
+import {
+  COLORS,
+  activationCost,
+  apply,
+  autoPayment,
+  card,
+  emptyBank,
+  findCard,
+  hasCrewBonus,
+  isColor,
+  legalTurn,
+  newGame,
+  resourceLimit,
+  rivalStep,
+  total,
+  tradeRate,
+} from "../engine/index.ts";
+import type { Color, Command, GameState, LogEntry } from "../engine/index.ts";
+import { loadAchievements } from "../app/achievements.ts";
+import { clearSession, loadSession, newSession, saveSession } from "../app/storage.ts";
+import { renderBoard, renderCatalog } from "./board.ts";
+import { el, focusOn, scrollTo } from "./context.ts";
+import type { Panel, Screen, Ui } from "./context.ts";
+import { fadeToOutcome, playOperatorFX, showVictoryWarning } from "./fx.ts";
+import { applyCardArt } from "./art.ts";
+import { recordAchievements, renderLobby } from "./lobby.ts";
+import { forcedPanel, renderPanel } from "./panel.ts";
+import { activationReason, drawReason, operatorReason, swapReason, tradeReason } from "./reasons.ts";
+
+export interface MountOptions {
+  /** Where saves and achievements are kept. Defaults to the page's localStorage. */
+  storage?: Storage;
+  /** Supplies the seed for each new game. Defaults to a random 32-bit number. */
+  seed?: () => number;
+}
+
+export interface Mounted {
+  /** Stops timers and click handling. The markup is left as it is. */
+  destroy(): void;
+}
+
+/** Used when the browser refuses storage: play continues, nothing is kept. */
+function memoryStorage(): Storage {
+  const items = new Map<string, string>();
+  return {
+    get length() {
+      return items.size;
+    },
+    clear: () => items.clear(),
+    getItem: (key) => items.get(key) ?? null,
+    key: (index) => [...items.keys()][index] ?? null,
+    removeItem: (key) => void items.delete(key),
+    setItem: (key, value) => void items.set(key, String(value)),
+  };
+}
+
+function pageStorage(root: HTMLElement): Storage {
+  try {
+    const storage = root.ownerDocument.defaultView?.localStorage;
+    if (storage) return storage;
+  } catch {
+    // Storage can be blocked outright (private modes, sandboxed frames).
+  }
+  return memoryStorage();
+}
+
+function randomSeed(): number {
+  try {
+    const words = new Uint32Array(1);
+    globalThis.crypto.getRandomValues(words);
+    return words[0] ?? 0;
+  } catch {
+    return Math.floor(Math.random() * 0x100000000);
+  }
+}
+
+const sameEntry = (a: LogEntry, b: LogEntry | undefined): boolean =>
+  !!b && a.turn === b.turn && a.side === b.side && a.msg === b.msg;
+
+/** What was logged on the rival's turn between two states, oldest first. */
+function rivalEvents(before: GameState, after: GameState): string[] {
+  const old = before.logs;
+  const now = after.logs;
+  // Logs are newest-first and capped, so the old log reappears shifted down.
+  let added = Math.max(0, now.length - old.length);
+  while (added < now.length && !now.slice(added).every((entry, i) => sameEntry(entry, old[i]))) added++;
+  return now
+    .slice(0, added)
+    .filter((entry) => entry.side === 1)
+    .reverse()
+    .map((entry) => entry.msg);
+}
+
+interface FocusKey {
+  action: string;
+  id: string | undefined;
+  color: string | undefined;
+  direction: string | undefined;
+}
+
+export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
+  const storage = options.storage ?? pageStorage(root);
+  const seed = options.seed ?? randomSeed;
+  const pending = new Set<() => void>();
+  let rivalTimer: (() => void) | null = null;
+
+  applyCardArt(root);
+  const loaded = loadSession(storage);
+  const ui: Ui = {
+    root,
+    storage,
+    session: loaded.status === "ok" ? loaded.session : null,
+    savedUnreadable: loaded.status === "invalid",
+    achievements: loadAchievements(storage),
+    screen: "menu",
+    panel: null,
+    notice: "Collect your income to begin.",
+    isError: false,
+    catalogPage: 0,
+    fxQueue: [],
+    fxPlaying: false,
+    fxAwaitingOK: false,
+    endTransition: false,
+    warningAwaiting: false,
+    later(run, ms) {
+      const id = setTimeout(() => {
+        pending.delete(cancel);
+        run();
+      }, ms);
+      const cancel = (): void => {
+        clearTimeout(id);
+        pending.delete(cancel);
+      };
+      pending.add(cancel);
+      return cancel;
+    },
+  };
+
+  const frozen = (): boolean => ui.fxPlaying || ui.endTransition || ui.warningAwaiting;
+
+  function tell(text: string, error = false): void {
+    ui.notice = text;
+    ui.isError = error;
+  }
+
+  // Redrawing replaces the buttons, so remember which one had the keyboard
+  // focus and hand it back to its replacement.
+  function focusedAction(): FocusKey | null {
+    const active = root.ownerDocument.activeElement as HTMLElement | null;
+    const action = active?.dataset?.action;
+    if (!active || !action || !root.contains(active)) return null;
+    return {
+      action,
+      id: active.dataset.id,
+      color: active.dataset.color,
+      direction: active.dataset.direction,
+    };
+  }
+
+  function restoreFocus(key: FocusKey | null): void {
+    if (!key || frozen()) return;
+    for (const button of root.querySelectorAll<HTMLButtonElement>("button[data-action]")) {
+      const data = button.dataset;
+      if (data.action !== key.action || data.id !== key.id || data.color !== key.color) continue;
+      if (data.direction !== key.direction || button.disabled || button.closest("[hidden]")) continue;
+      if (root.ownerDocument.activeElement !== button) focusOn(button);
+      return;
+    }
+  }
+
+  function save(): void {
+    if (ui.session) saveSession(storage, ui.session);
+  }
+
+  function render(): void {
+    if (frozen()) return;
+    const focus = focusedAction();
+    // Keep the reusable effect panel outside card grids before they are redrawn.
+    let fxBox = root.querySelector<HTMLElement>("#v-operator-fx");
+    if (!fxBox) {
+      fxBox = root.ownerDocument.createElement("section");
+      fxBox.id = "v-operator-fx";
+      fxBox.hidden = true;
+      fxBox.setAttribute("aria-live", "polite");
+    }
+    root.insertBefore(fxBox, el(ui, "v-game-board"));
+
+    const session = ui.session;
+    if (session && ui.screen === "game") {
+      const fx = ui.fxQueue.shift();
+      if (fx) {
+        playOperatorFX(ui, fx);
+        return;
+      }
+      if (session.game.winner !== null) {
+        // Count the result and store it before the fade, so a reload during
+        // the animation can neither lose the outcome nor count it twice.
+        recordAchievements(ui, session);
+        save();
+        fadeToOutcome(
+          ui,
+          () => {
+            ui.screen = "outcome";
+            renderLobby(ui);
+          },
+          save,
+        );
+        return;
+      }
+      if (showVictoryWarning(ui, session)) return;
+    }
+    if (renderLobby(ui) || !session) {
+      restoreFocus(focus);
+      return;
+    }
+    renderBoard(ui, session);
+    const forced = forcedPanel(session.game);
+    if (forced) ui.panel = forced;
+    else if (ui.panel && ["trim", "draw_discard", "legit_cash"].includes(ui.panel.type)) ui.panel = null;
+    renderPanel(ui, session.game);
+    renderCatalog(ui);
+    save();
+    restoreFocus(focus);
+  }
+
+  /** Redraws only the decision box. */
+  function refreshPanel(): void {
+    if (!ui.session) return;
+    const focus = focusedAction();
+    renderPanel(ui, ui.session.game);
+    restoreFocus(focus);
+  }
+
+  function showPanel(value: Panel): void {
+    ui.panel = value;
+    refreshPanel();
+    scrollTo(el(ui, "v-decision"), { behavior: "auto", block: "start" });
+  }
+
+  function stopRival(): void {
+    rivalTimer?.();
+    rivalTimer = null;
+  }
+
+  function show(screen: Screen): void {
+    stopRival();
+    ui.panel = null;
+    ui.screen = screen;
+    render();
+  }
+
+  /** Leaves the current game for the opening choice. */
+  function openingScreen(): void {
+    // An unreadable save stays put until a new game actually replaces it.
+    if (!ui.savedUnreadable) clearSession(storage);
+    ui.session = null;
+    ui.fxQueue = [];
+    show("choose");
+  }
+
+  /** Sends one of the player's commands to the engine and shows the result. */
+  function act(command: Command, success?: string): void {
+    const session = ui.session;
+    if (!session) return;
+    const result = apply(session.game, 0, command);
+    if (!result.ok) tell(result.error, true);
+    else {
+      session.game = result.state;
+      if (result.fx) ui.fxQueue.push(result.fx);
+      tell(success || result.state.logs[0]?.msg || "Done.");
+      ui.panel = null;
+      save(); // before any result animation, so a reload cannot undo the action
+    }
+    render();
+  }
+
+  function refuse(reason: string): void {
+    tell(reason, true);
+    render();
+  }
+
+  /**
+   * Hands the turn to the rival and plays it one action at a time. With
+   * `resume`, continues a rival turn that was already under way.
+   */
+  function beginRival(resume = false): void {
+    const session = ui.session;
+    if (!session) return;
+    stopRival();
+    ui.panel = null;
+    if (!resume) {
+      const before = session.game;
+      const result = apply(before, 0, { type: "end_turn" });
+      if (!result.ok) {
+        refuse(result.error);
+        return;
+      }
+      session.game = result.state;
+      session.rivalSteps = 0;
+      session.aiRecap = { turn: before.turn, events: rivalEvents(before, result.state) };
+      save();
+    } else if (!session.aiRecap) session.aiRecap = { turn: session.game.turn, events: [] };
+    tell("Rival’s turn. Follow the recap below.");
+    render();
+
+    const step = (): void => {
+      rivalTimer = null;
+      if (ui.session !== session) return;
+      if (frozen()) {
+        rivalTimer = ui.later(step, 100);
+        return;
+      }
+      const before = session.game;
+      const result = rivalStep(before, session.rivalSteps);
+      session.game = result.state;
+      session.aiRecap?.events.push(...rivalEvents(before, result.state));
+      if (result.fx) ui.fxQueue.push(result.fx);
+      if (!result.done) session.rivalSteps++;
+      else if (result.state.winner === null) session.rivalSteps = 0;
+      save();
+      if (!result.done) {
+        render();
+        rivalTimer = ui.later(step, 140);
+        return;
+      }
+      if (result.state.winner === null) tell("Your turn. Income collected.");
+      else tell(result.state.logs[0]?.msg || "Game over.");
+      render();
+    };
+    rivalTimer = ui.later(step, 180);
+  }
+
+  function onClick(event: Event): void {
+    const origin = event.target as Element | null;
+    const button =
+      origin && typeof origin.closest === "function"
+        ? origin.closest<HTMLButtonElement>("button[data-action]")
+        : null;
+    if (!button || button.disabled) return;
+    const pressed = button.dataset.action;
+
+    if (pressed === "warning-ok") {
+      if (!ui.warningAwaiting) return;
+      ui.warningAwaiting = false;
+      el(ui, "v-victory-alert").hidden = true;
+      render();
+      return;
+    }
+    if (pressed === "operator-ok") {
+      if (!ui.fxAwaitingOK || ui.endTransition) return;
+      ui.fxAwaitingOK = false;
+      ui.fxPlaying = false;
+      button.disabled = true;
+      if (ui.session?.game.winner == null) {
+        const box = el(ui, "v-operator-fx");
+        box.hidden = true;
+        box.innerHTML = "";
+      }
+      render();
+      return;
+    }
+    if (frozen()) return;
+
+    const id = Number(button.dataset.id);
+    const color = button.dataset.color;
+
+    // Screens.
+    if (pressed === "main-menu") return show("menu");
+    if (pressed === "show-rules") return show("rules");
+    if (pressed === "show-achievements") return show("achievements");
+    if (pressed === "opening") return openingScreen();
+    if (pressed === "resume") {
+      const session = ui.session;
+      if (!session || session.game.winner !== null) return;
+      ui.screen = "game";
+      ui.panel = null;
+      tell("Your game has been restored.");
+      if (session.game.current === 1) beginRival(true);
+      else render();
+      return;
+    }
+    if (pressed === "choose-opening") {
+      if (ui.screen !== "choose") return;
+      const started = newGame(seed(), id);
+      if (!started.ok) return;
+      stopRival();
+      ui.session = newSession(started.state);
+      ui.savedUnreadable = false;
+      ui.fxQueue = [];
+      ui.panel = null;
+      ui.screen = "game";
+      const rivalOpening = started.state.players[1].active[0];
+      tell(
+        "You start with " +
+          card(id).name +
+          ". Rival chose " +
+          (rivalOpening === undefined ? "a distributor" : card(rivalOpening).name) +
+          ". Collect your income to begin.",
+      );
+      render();
+      return;
+    }
+
+    const session = ui.session;
+    if (!session) return;
+    const game = session.game;
+    const p = game.players[0];
+    const action = pressed === "end" && game.winner !== null ? "restart" : pressed;
+    const panel = ui.panel;
+
+    // Looking around: allowed at any time.
+    if (action === "close") {
+      // A forced step cannot be dismissed; closing a card or crew view returns to it.
+      ui.panel = forcedPanel(game);
+      refreshPanel();
+      return;
+    }
+    if (action === "inspect") {
+      if (findCard(id)) showPanel({ type: "inspect", id });
+      return;
+    }
+    if (action === "crew") {
+      if (findCard(id)?.type === "illegal") showPanel({ type: "crew", id });
+      return;
+    }
+    if (action === "rules") {
+      const rules = el(ui, "v-rules") as HTMLDetailsElement;
+      rules.open = true;
+      scrollTo(rules, { behavior: "instant", block: "nearest" });
+      return;
+    }
+    if (action === "catalog-page") {
+      const direction = Number(button.dataset.direction) || 0;
+      ui.catalogPage = Math.max(0, Math.min(2, ui.catalogPage + direction));
+      const focus = focusedAction();
+      renderCatalog(ui);
+      restoreFocus(focus);
+      return;
+    }
+    if (action === "new") return showPanel({ type: "new" });
+    if (action === "restart") return openingScreen();
+
+    // Turn flow.
+    if (action === "end") {
+      if (game.winner !== null || game.current !== 0) return;
+      if (game.phase === "ready")
+        return act({ type: "collect_income" }, "Income collected. Take as many actions as you can afford.");
+      if (game.phase === "trim") return showPanel({ type: "trim" });
+      if (legalTurn(game, 0)) beginRival();
+      return;
+    }
+    if (action === "trim") {
+      if (game.current !== 0 || game.phase !== "trim" || !isColor(color) || p.res[color] <= 0) return;
+      const result = apply(game, 0, { type: "trim", color });
+      if (!result.ok) return refuse(result.error);
+      session.game = result.state;
+      if (result.state.phase !== "trim") {
+        ui.panel = null;
+        tell("You kept " + resourceLimit(result.state.players[0]) + " resources. Your actions are ready.");
+      }
+      render();
+      return;
+    }
+    if (action === "draw-discard")
+      return act({ type: "discard_draw_choice", id }, "Card discarded. Continue your turn.");
+    if (action === "legit-cash-confirm") {
+      if (isColor(color))
+        act({ type: "cash_pending_legit", id, color }, "Legit business cashed. Continue your turn.");
+      return;
+    }
+    if (!legalTurn(game, 0)) return;
+
+    // Cards in hand.
+    if (action === "activate") {
+      const c = findCard(id);
+      if (!c) return;
+      const reason = activationReason(game, c);
+      if (reason) return refuse(reason);
+      const cost = activationCost(c);
+      if (cost.includes("Any")) showPanel({ type: "payment", id, cost, picks: [] });
+      else act({ type: "activate", id });
+      return;
+    }
+    if (action === "generic-pick" && panel?.type === "payment") {
+      if (!isColor(color)) return;
+      const fixed = panel.cost.filter((c) => c !== "Any");
+      const available =
+        p.res[color] -
+        fixed.filter((x) => x === color).length -
+        panel.picks.filter((x) => x === color).length;
+      if (available > 0 && panel.picks.length < panel.cost.length - fixed.length) panel.picks.push(color);
+      refreshPanel();
+      return;
+    }
+    if (action === "generic-reset" && panel?.type === "payment") {
+      panel.picks = [];
+      refreshPanel();
+      return;
+    }
+    if (action === "generic-confirm" && panel?.type === "payment")
+      return act({ type: "activate", id: panel.id, picks: panel.picks });
+    if (action === "cash") {
+      if (findCard(id)) showPanel({ type: "cash", id });
+      return;
+    }
+    if (action === "cash-confirm") {
+      if (isColor(color)) act({ type: "cash", id, color });
+      return;
+    }
+
+    // Drawing.
+    if (action === "draw") {
+      const reason = drawReason(game);
+      if (reason) return refuse(reason);
+      const picks = emptyBank();
+      for (const c of autoPayment(p, p.drawPrice)) picks[c]++;
+      showPanel({ type: "draw", picks, useDocksBonus: hasCrewBonus(p, "The Docks") });
+      return;
+    }
+    if (action === "pay-minus" && panel?.type === "draw") {
+      if (isColor(color) && panel.picks[color] > 0) panel.picks[color]--;
+      refreshPanel();
+      return;
+    }
+    if (action === "pay-plus" && panel?.type === "draw") {
+      if (isColor(color) && panel.picks[color] < p.res[color] && total(panel.picks) < p.drawPrice)
+        panel.picks[color]++;
+      refreshPanel();
+      return;
+    }
+    if (action === "docks-toggle" && panel?.type === "draw") {
+      panel.useDocksBonus = !panel.useDocksBonus;
+      refreshPanel();
+      return;
+    }
+    if (action === "draw-confirm" && panel?.type === "draw") {
+      const payment = COLORS.flatMap((c) => Array<Color>(panel.picks[c]).fill(c));
+      return act({ type: "draw", payment, useDocksBonus: panel.useDocksBonus });
+    }
+
+    // Trading.
+    if (action === "trade") {
+      const rate = tradeRate(p);
+      const from = COLORS.find((c) => p.res[c] >= rate);
+      if (!from) return refuse(tradeReason(game));
+      showPanel({ type: "trade", from, to: COLORS.find((c) => c !== from) });
+      return;
+    }
+    if (action === "trade-from" && panel?.type === "trade") {
+      if (!isColor(color)) return;
+      panel.from = color;
+      if (panel.to === color) panel.to = COLORS.find((c) => c !== color);
+      refreshPanel();
+      return;
+    }
+    if (action === "trade-to" && panel?.type === "trade") {
+      if (!isColor(color) || color === panel.from) return;
+      panel.to = color;
+      refreshPanel();
+      return;
+    }
+    if (action === "trade-confirm" && panel?.type === "trade") {
+      if (panel.to) act({ type: "trade", from: panel.from, to: panel.to });
+      return;
+    }
+    if (action === "swap") {
+      const reason = swapReason(game);
+      if (reason) return refuse(reason);
+      showPanel({ type: "swap" });
+      return;
+    }
+    if (action === "swap-own" && panel?.type === "swap") {
+      panel.ownId = id;
+      refreshPanel();
+      return;
+    }
+    if (action === "swap-confirm" && panel?.type === "swap" && panel.ownId !== undefined)
+      return act({ type: "trade_distributors", ownId: panel.ownId, rivalId: id }, "Distributors traded.");
+
+    // Operators.
+    if (action === "operator") {
+      if (findCard(id)?.type === "operator" && p.active.includes(id)) showPanel({ type: "operator", id });
+      return;
+    }
+    if (action === "target" && panel?.type === "operator") {
+      if (findCard(id)) showPanel({ type: "preview", opId: panel.id, targetId: id, targetIds: [id] });
+      return;
+    }
+    if (action === "target-add" && panel?.type === "preview") {
+      if (!findCard(id)) return;
+      panel.targetIds = [panel.targetId, id];
+      refreshPanel();
+      return;
+    }
+    if (action === "operator-confirm" && panel?.type === "preview") {
+      const { opId, targetIds } = panel;
+      const reason = targetIds
+        .map((target) => operatorReason(game, card(opId), findCard(target)))
+        .find(Boolean);
+      if (reason) return refuse(reason);
+      act({ type: "use_operator", opId, targetIds });
+    }
+  }
+
+  root.addEventListener("click", onClick);
+  render();
+
+  return {
+    destroy() {
+      root.removeEventListener("click", onClick);
+      for (const cancel of [...pending]) cancel();
+      rivalTimer = null;
+    },
+  };
+}

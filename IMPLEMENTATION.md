@@ -1,5 +1,12 @@
 # City of Vice implementation roadmap
 
+> **Proposed to be superseded:** [PD-003](docs/decisions/PD-003-typescript-rewrite.md)
+> (2026-12-12, awaiting the product owner's decision) rebuilds the MVP directly in
+> TypeScript. If it is accepted, the slices below (S01–S15) are no longer the plan
+> of work and this register stays only as the record of the earlier approach. Its
+> statuses are not updated on this branch. The [README](README.md) describes the
+> application as built here.
+
 This roadmap turns the accepted [MVP plan](docs/MVP_PLAN.md) into numbered,
 reviewable development slices. The MVP plan defines product behavior, architecture,
 acceptance criteria, non-goals, and stop conditions; this file defines work order.

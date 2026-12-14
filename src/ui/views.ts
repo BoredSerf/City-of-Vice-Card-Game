@@ -1,0 +1,209 @@
+/** Card and crew markup that depends on the current game. */
+import { COLORS, card, crewMembers, resourceName } from "../engine/index.ts";
+import type { Card, GameState, Side } from "../engine/index.ts";
+import {
+  CREW_SYMBOLS,
+  abilityLabel,
+  actionCell,
+  colorStyle,
+  costTokens,
+  escapeHTML,
+  inlineToken,
+  portrait,
+  token,
+  typeClass,
+  typeLabel,
+} from "./html.ts";
+import { activationReason, cashReason, gateReason, operatorAvailability } from "./reasons.ts";
+
+export type CardZone = "hand" | "active" | "operator";
+
+/** The crew seal on a distributor: how much of its crew `who` has active. */
+export function connectionView(game: GameState, c: Card, who: Side = 0): string {
+  if (c.type !== "illegal") return "";
+  const count = crewMembers(c.crew).filter((x) => game.players[who].active.includes(x.id)).length;
+  return (
+    '<button type="button" class="v-crew-seal ' +
+    (count === 3 ? "is-complete" : "") +
+    '" data-action="crew" data-id="' +
+    c.id +
+    '" aria-label="Inspect ' +
+    escapeHTML(c.crew) +
+    " crew; " +
+    count +
+    ' of 3 active"><span class="v-crew-symbol" aria-hidden="true">' +
+    CREW_SYMBOLS[c.crew] +
+    '</span><span class="v-crew-title">' +
+    escapeHTML(c.crew) +
+    '</span><span class="v-crew-count">' +
+    (count === 3 ? "Bonus active" : count + "/3") +
+    "</span></button>"
+  );
+}
+
+/** Where a card is, as far as the human player is allowed to know. */
+export function publicLocation(game: GameState, id: number): string {
+  if (game.players[0].active.includes(id)) return "Your businesses";
+  if (game.players[0].hand.includes(id)) return "Your hand";
+  if (game.players[1].active.includes(id)) return "Rival’s businesses";
+  if (game.discard.includes(id)) return "Discard pile";
+  return "Unknown";
+}
+
+export function cardView(game: GameState, id: number, zone: CardZone = "hand", who: Side = 0): string {
+  const c = card(id);
+  const mini = zone === "active";
+  const benefit =
+    c.type === "illegal"
+      ? inlineToken(c.color, "+1 " + resourceName(c.color)) + " / turn"
+      : c.type === "legit"
+        ? "+3 distributor slots"
+        : abilityLabel(c);
+  let content =
+    '<div class="v-type-strip"><span>' + typeLabel(c) + "</span><span>" + token(c.color) + "</span></div>";
+  content +=
+    '<button type="button" class="v-card-head" data-action="inspect" data-id="' +
+    id +
+    '" aria-label="Inspect ' +
+    escapeHTML(c.name) +
+    '">';
+  if (mini)
+    content +=
+      portrait(c) +
+      '<span class="v-mini-info"><strong>' +
+      escapeHTML(c.name) +
+      "</strong><span>" +
+      benefit +
+      "</span></span>";
+  else
+    content +=
+      '<span class="v-namebar">' +
+      escapeHTML(c.name) +
+      "</span>" +
+      portrait(c) +
+      '<span class="v-biz">' +
+      escapeHTML(c.biz) +
+      "</span>";
+  content += "</button>";
+  if (!mini)
+    content +=
+      '<div class="v-paper"><span class="v-benefit">' +
+      benefit +
+      '</span><span class="v-cost-line">Activate ' +
+      costTokens(c.cost) +
+      "</span>" +
+      (c.type === "operator"
+        ? '<span class="v-secondary">Then pay ' +
+          (c.ability === "buy" ? "2 ×" : "1 ×") +
+          " target’s cost</span>"
+        : "") +
+      "</div>";
+  content += connectionView(game, c, who);
+  if (c.type === "legit") content += '<div class="v-protected">Protected from all operators</div>';
+  if (zone === "hand")
+    content +=
+      '<div class="v-card-actions">' +
+      actionCell("activate", id, "Activate", activationReason(game, c), true) +
+      actionCell(
+        "cash",
+        id,
+        "Cash · " +
+          (c.type === "legit"
+            ? inlineToken("Any", "1 Any")
+            : inlineToken(c.color, "1 " + resourceName(c.color))),
+        cashReason(game),
+      ) +
+      "</div>";
+  if (zone === "operator")
+    content +=
+      '<div class="v-card-actions v-single-action">' +
+      actionCell("operator", id, "See Targets", gateReason(game), true) +
+      '<span class="v-action-help">' +
+      escapeHTML(operatorAvailability(game, c)) +
+      "</span></div>";
+  return (
+    '<article class="v-character ' +
+    typeClass(c) +
+    (mini ? " v-minicard" : "") +
+    '" data-card-id="' +
+    id +
+    '" data-owner="' +
+    who +
+    '" style="' +
+    colorStyle(c.type === "operator" ? "Operator" : c.color) +
+    '">' +
+    content +
+    "</article>"
+  );
+}
+
+/** A legit business in the forced "cash one legit business" decision. */
+export function forcedLegitCardView(id: number): string {
+  const c = card(id);
+  let content =
+    '<div class="v-type-strip"><span>' + typeLabel(c) + "</span><span>" + token(c.color) + "</span></div>";
+  content +=
+    '<div class="v-card-head"><span class="v-namebar">' +
+    escapeHTML(c.name) +
+    "</span>" +
+    portrait(c) +
+    '<span class="v-biz">' +
+    escapeHTML(c.biz) +
+    "</span></div>";
+  content +=
+    '<div class="v-paper"><span class="v-benefit">+3 distributor slots</span><span class="v-cost-line">Activate ' +
+    costTokens(c.cost) +
+    "</span></div>";
+  content += '<div class="v-protected">Protected from all operators</div>';
+  content +=
+    '<div class="v-card-actions"><strong>Cash for one resource</strong><div class="v-choice-row">' +
+    COLORS.map(
+      (color) =>
+        '<button type="button" class="v-button" data-action="legit-cash-confirm" data-id="' +
+        id +
+        '" data-color="' +
+        color +
+        '" aria-label="Cash ' +
+        escapeHTML(c.name) +
+        " for 1 " +
+        resourceName(color) +
+        '">' +
+        inlineToken(color, "1 " + resourceName(color)) +
+        "</button>",
+    ).join("") +
+    "</div></div>";
+  return (
+    '<article class="v-character ' +
+    typeClass(c) +
+    '" data-card-id="' +
+    id +
+    '" data-owner="0" style="' +
+    colorStyle(c.color) +
+    '">' +
+    content +
+    "</article>"
+  );
+}
+
+export function crewCards(game: GameState, crew: string): string {
+  return (
+    '<div class="v-crew-members">' +
+    crewMembers(crew)
+      .map(
+        (c) =>
+          '<button type="button" class="v-crew-member" data-action="inspect" data-id="' +
+          c.id +
+          '">' +
+          portrait(c) +
+          "<span><strong>" +
+          escapeHTML(c.name) +
+          "</strong>" +
+          token(c.color) +
+          '<span class="v-location-state">' +
+          publicLocation(game, c.id) +
+          "</span></span></button>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
