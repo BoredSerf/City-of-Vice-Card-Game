@@ -35,6 +35,13 @@ npm run build
 
 Both are generated; edit the sources, not the output.
 
+## Publishing
+
+Every push to `main` that passes the checks publishes `dist/` to GitHub Pages
+(the `publish` job in `.github/workflows/verify.yml`). This needs the
+repository's Pages source set to **GitHub Actions** under Settings → Pages.
+Until it is, the job is skipped and the run says why.
+
 ## Check
 
 ```bash
