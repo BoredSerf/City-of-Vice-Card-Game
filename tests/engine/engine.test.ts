@@ -405,6 +405,13 @@ describe("tutorial", () => {
     for (let seed = 1; seed <= 50; seed++) {
       const s = newTutorial(seed);
       starts.add(s.players[0].active[0]!);
+      const lesson = s.tutorialLesson!;
+      expect(s.players[0].hand).toContain(lesson.cashId);
+      expect(s.deck.at(-1)).toBe(lesson.activateId);
+      expect(card(lesson.cashId).type).toBe("illegal");
+      expect(card(lesson.activateId).type).toBe("illegal");
+      expect(card(lesson.activateId).color).toBe(card(lesson.cashId).color);
+      expect(card(lesson.cashId).color).not.toBe(card(s.players[0].active[0]!).color);
       for (const p of s.players) {
         expect(p.active).toHaveLength(1);
         const starter = card(p.active[0]!);

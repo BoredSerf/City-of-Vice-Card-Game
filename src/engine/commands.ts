@@ -58,6 +58,11 @@ export function newTutorial(seed: number): GameState {
     p.hand = TUTORIAL_COLORS.map((color) =>
       take((id) => card(id).type === "illegal" && card(id).color === color),
     );
+  // Two different same-color cards make the cash-and-activate lesson always payable.
+  const cashId = state.players[0].hand.find((id) => card(id).color !== card(opening).color)!;
+  const activateId = take((id) => card(id).type === "illegal" && card(id).color === card(cashId).color);
+  deck.push(activateId);
+  state.tutorialLesson = { cashId, activateId };
   state.deck = deck;
   state.rngState = rng.state;
   return state;

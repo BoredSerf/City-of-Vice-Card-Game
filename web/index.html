@@ -15,10 +15,11 @@
 </div>
 <section id="v-lobby" aria-live="polite"></section>
 <section id="v-operator-fx" hidden aria-live="polite" aria-label="Operator ability resolving"></section>
+<aside id="v-tutorial-tip" aria-live="polite" hidden><strong id="v-tutorial-tip-title"></strong><p id="v-tutorial-tip-copy"></p></aside>
 <dialog id="v-tutorial-done" aria-labelledby="v-tutorial-done-title">
   <h2 id="v-tutorial-done-title">You’ve got the tools to take over the city.</h2>
-  <p>Now put them to work. Build three active businesses to win this practice match.</p>
-  <form method="dialog"><button class="v-button v-primary" autofocus>Keep playing</button></form>
+  <p>You built three active businesses. Your tutorial is complete.</p>
+  <button type="button" class="v-button v-primary" data-action="tutorial-finish" autofocus>Finish tutorial</button>
 </dialog>
 <section id="v-victory-alert" class="v-big-alert" role="alertdialog" aria-modal="true" aria-labelledby="v-alert-title" hidden></section>
 <div id="v-game-board" hidden>

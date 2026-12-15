@@ -108,10 +108,16 @@ async function playThrough(browser, url, { offline }) {
   assert.equal(await waitForPlayerTurn(page), "play");
   await page.locator("#v-draw.v-tutorial-focus").click();
   await page.locator('[data-action="draw-confirm"].v-tutorial-focus').click();
+  assert.match(await text(page, "#v-tutorial-tip-title"), /cash a distributor/i);
+  assert.equal(await page.locator("#v-tutorial-done[open]").count(), 0);
+  await page.locator('#v-hand [data-action="cash"].v-tutorial-focus').click();
+  await page.locator('[data-action="cash-confirm"].v-tutorial-focus').click();
+  assert.match(await text(page, "#v-tutorial-tip-title"), /third business/i);
+  await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
   await page.locator("#v-tutorial-done[open]").waitFor();
-  await page.getByRole("button", { name: "Keep playing" }).click();
-  assert.equal(await page.locator(".v-tutorial-focus").count(), 0);
-  await page.locator('#v-game-board [data-action="main-menu"]').click();
+  assert.equal((await text(page, "#v-player-score")).trim(), "3 / 3");
+  await page.getByRole("button", { name: "Finish tutorial" }).click();
+  await page.locator('#v-lobby [data-action="main-menu"]').click();
   assert.equal(await page.locator('[data-action="resume"]').count(), 0, "tutorial is not a saved game");
 
   await newGame.click();

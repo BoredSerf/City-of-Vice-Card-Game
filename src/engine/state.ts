@@ -43,6 +43,7 @@ export const STATE_VERSION = 1;
 export interface GameState {
   version: number;
   tutorial?: true;
+  tutorialLesson?: { cashId: number; activateId: number };
   turn: number;
   current: Side;
   phase: Phase;

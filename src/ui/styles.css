@@ -2536,3 +2536,23 @@ select {
 #vice-smart:where([data-layout="mobile"]) .v-lobby-actions .v-button {
   min-height: 48px;
 }
+
+#vice-smart #v-tutorial-tip {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  width: min(248px, calc(100vw - 16px));
+  padding: 8px 10px;
+  border: 1px solid #edb94d;
+  border-radius: 8px;
+  background: #26251b;
+  color: #fff4d6;
+  box-shadow: 0 3px 14px #101006aa;
+  font-size: 13px;
+  line-height: 1.35;
+}
+#vice-smart #v-tutorial-tip strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #ffd36d;
+}

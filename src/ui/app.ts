@@ -37,6 +37,7 @@ import { forcedPanel, renderPanel } from "./panel.ts";
 import {
   activationReason,
   drawReason,
+  guidance,
   operatorReason,
   swapReason,
   tradeReason,
@@ -154,6 +155,10 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     },
   };
 
+  const tutorialTip = el(ui, "v-tutorial-tip");
+  const doneDialog = el(ui, "v-tutorial-done") as HTMLDialogElement;
+  const viewport = root.ownerDocument.defaultView;
+  let tutorialAnchor: HTMLButtonElement | null = null;
   const frozen = (): boolean => ui.fxPlaying || ui.endTransition || ui.warningAwaiting;
 
   function tell(text: string, error = false): void {
@@ -243,7 +248,22 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     restoreFocus(focus);
   }
 
+  function positionTutorialTip(): void {
+    if (!tutorialAnchor || tutorialTip.hidden || !viewport) return;
+    const rect = tutorialAnchor.getBoundingClientRect();
+    const width = tutorialTip.offsetWidth;
+    const height = tutorialTip.offsetHeight;
+    tutorialTip.style.left = Math.max(8, Math.min(rect.left, viewport.innerWidth - width - 8)) + "px";
+    tutorialTip.style.top =
+      Math.max(
+        8,
+        rect.bottom + height + 16 < viewport.innerHeight ? rect.bottom + 8 : rect.top - height - 8,
+      ) + "px";
+  }
+
   function clearTutorialControls(): void {
+    tutorialAnchor = null;
+    tutorialTip.hidden = true;
     root
       .querySelectorAll(".v-tutorial-focus")
       .forEach((button) => button.classList.remove("v-tutorial-focus"));
@@ -266,11 +286,20 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
             ? '[data-action="draw-confirm"]:not(:disabled), [data-action="pay-plus"]:not(:disabled)'
             : "#v-draw:not(:disabled)"
           : "#v-end:not(:disabled)";
+    const lesson = game.tutorialLesson;
+    const lessonSelector =
+      hint === "cash" && lesson
+        ? ui.panel?.type === "cash"
+          ? '[data-action="cash-confirm"]:not(:disabled)'
+          : '#v-hand [data-action="cash"][data-id="' + lesson.cashId + '"]:not(:disabled)'
+        : hint === "finish" && lesson
+          ? '#v-hand [data-action="activate"][data-id="' + lesson.activateId + '"]:not(:disabled)'
+          : selector;
     // Prefer the confirm button over the resource buttons once a payment is ready.
     const button =
       (hint === "draw" && ui.panel?.type === "draw"
         ? root.querySelector<HTMLButtonElement>('[data-action="draw-confirm"]:not(:disabled)')
-        : null) ?? root.querySelector<HTMLButtonElement>(selector);
+        : null) ?? root.querySelector<HTMLButtonElement>(lessonSelector);
     if (!button) return;
 
     for (const control of root.querySelectorAll<HTMLButtonElement>(
@@ -282,6 +311,12 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     }
     button.classList.add("v-tutorial-focus");
     if (changed) scrollTo(button, { behavior: "instant", block: "nearest" });
+    const [title, copy] = guidance(game);
+    el(ui, "v-tutorial-tip-title").textContent = title;
+    el(ui, "v-tutorial-tip-copy").textContent = copy;
+    tutorialAnchor = button;
+    tutorialTip.hidden = false;
+    positionTutorialTip();
   }
 
   /** Redraws only the decision box. */
@@ -333,6 +368,10 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     render();
   }
 
+  function finishTutorial(): void {
+    if (ui.screen === "game" && ui.session?.game.tutorial && ui.session.game.winner === 0) show("outcome");
+  }
+
   /** Leaves the current game for the opening choice. */
   function openingScreen(): void {
     // An unreadable save stays put until a new game actually replaces it.
@@ -346,6 +385,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   function act(command: Command, success?: string): void {
     const session = ui.session;
     if (!session) return;
+    const finalLesson = tutorialHint(session.game) === "finish" && command.type === "activate";
     const result = apply(session.game, 0, command);
     if (!result.ok) tell(result.error, true);
     else {
@@ -354,6 +394,12 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       tell(success || result.state.logs[0]?.msg || "Done.");
       ui.panel = null;
       save(); // before any result animation, so a reload cannot undo the action
+      if (finalLesson && result.state.winner === 0) {
+        clearTutorialControls();
+        renderBoard(ui, session);
+        if (!doneDialog.open) doneDialog.showModal();
+        return;
+      }
     }
     render();
   }
@@ -428,6 +474,11 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
         : null;
     if (!button || button.disabled) return;
     const pressed = button.dataset.action;
+    if (pressed === "tutorial-finish") {
+      doneDialog.close();
+      finishTutorial();
+      return;
+    }
 
     if (pressed === "warning-ok") {
       if (!ui.warningAwaiting) return;
@@ -639,14 +690,8 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       return;
     }
     if (action === "draw-confirm" && panel?.type === "draw") {
-      const lastHint = tutorialHint(game) === "draw";
       const payment = gameColors(game).flatMap((c) => Array<Color>(panel.picks[c]).fill(c));
-      act({ type: "draw", payment, useDocksBonus: panel.useDocksBonus });
-      if (lastHint && session.game.players[0].drawPrice > game.players[0].drawPrice) {
-        const done = el(ui, "v-tutorial-done") as HTMLDialogElement;
-        if (!done.open) done.showModal();
-      }
-      return;
+      return act({ type: "draw", payment, useDocksBonus: panel.useDocksBonus });
     }
 
     // Trading.
@@ -738,6 +783,9 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   layoutSelect?.addEventListener("change", changeLayout);
   phoneWidth?.addEventListener?.("change", syncLayout);
   syncLayout();
+  doneDialog.addEventListener("close", finishTutorial);
+  viewport?.addEventListener("scroll", positionTutorialTip, { capture: true, passive: true });
+  viewport?.addEventListener("resize", positionTutorialTip);
   root.addEventListener("click", onClick);
   render();
 
@@ -746,6 +794,9 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       layoutSelect?.removeEventListener("change", changeLayout);
       phoneWidth?.removeEventListener?.("change", syncLayout);
       root.removeEventListener("click", onClick);
+      doneDialog.removeEventListener("close", finishTutorial);
+      viewport?.removeEventListener("scroll", positionTutorialTip, true);
+      viewport?.removeEventListener("resize", positionTutorialTip);
       for (const cancel of [...pending]) cancel();
       rivalTimer = null;
     },

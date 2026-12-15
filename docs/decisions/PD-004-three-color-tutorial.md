@@ -8,6 +8,7 @@ resource, and rival logic. Each side is dealt a random starting distributor auto
 distributor of each tutorial resource color in hand. The deck also shuffles. Three active businesses win the short
 expansion race; elimination still works as in the full game. No full crew fits this
 deck. The opening highlights collect income, activate, end turn, and pay one
-resource to draw after the rival has shown one move. The hints stop after the draw,
-but the match continues. The tutorial is optional, doesn't alter the original prototype or base rules, and
+resource to draw after the rival has shown one move. The draw supplies a matching distributor for the cashing lesson. The player
+cashes one for a resource, spends it to activate the third business, and sees
+the completion pop-up. The tutorial is optional, doesn't alter the original prototype or base rules, and
 doesn't affect a saved full game, achievements, or streaks.
