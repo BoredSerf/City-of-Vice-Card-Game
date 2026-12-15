@@ -95,6 +95,14 @@ async function playThrough(browser, url, { offline }) {
   await page.locator(endButton).click();
   await page.locator('#v-hand [data-action="activate"]:enabled').first().click();
   assert.equal((await text(page, "#v-player-score")).trim(), "2 / 3");
+  assert.equal(await page.locator(endButton + ".v-tutorial-focus").count(), 1);
+  await page.locator(endButton).click();
+  assert.equal(await waitForPlayerTurn(page), "play");
+  await page.locator("#v-draw.v-tutorial-focus").click();
+  await page.locator('[data-action="draw-confirm"].v-tutorial-focus').click();
+  await page.locator("#v-tutorial-done[open]").waitFor();
+  await page.getByRole("button", { name: "Keep playing" }).click();
+  assert.equal(await page.locator(".v-tutorial-focus").count(), 0);
   await page.locator('#v-game-board [data-action="main-menu"]').click();
   assert.equal(await page.locator('[data-action="resume"]').count(), 0, "tutorial is not a saved game");
 

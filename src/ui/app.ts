@@ -6,6 +6,7 @@
  */
 import {
   gameColors,
+  RIVAL_STEP_LIMIT,
   activationCost,
   apply,
   autoPayment,
@@ -33,7 +34,14 @@ import { fadeToOutcome, playOperatorFX, showVictoryWarning } from "./fx.ts";
 import { applyCardArt } from "./art.ts";
 import { recordAchievements, renderLobby } from "./lobby.ts";
 import { forcedPanel, renderPanel } from "./panel.ts";
-import { activationReason, drawReason, operatorReason, swapReason, tradeReason } from "./reasons.ts";
+import {
+  activationReason,
+  drawReason,
+  operatorReason,
+  swapReason,
+  tradeReason,
+  tutorialHint,
+} from "./reasons.ts";
 
 export interface MountOptions {
   /** Where saves and achievements are kept. Defaults to the page's localStorage. */
@@ -227,9 +235,27 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (forced) ui.panel = forced;
     else if (ui.panel && ["trim", "draw_discard", "legit_cash"].includes(ui.panel.type)) ui.panel = null;
     renderPanel(ui, session.game);
+    highlightTutorial(session.game);
     renderCatalog(ui);
     save();
     restoreFocus(focus);
+  }
+
+  function highlightTutorial(game: GameState): void {
+    root
+      .querySelectorAll(".v-tutorial-focus")
+      .forEach((button) => button.classList.remove("v-tutorial-focus"));
+    const hint = tutorialHint(game);
+    if (!hint) return;
+    const selector =
+      hint === "activate"
+        ? '#v-hand [data-action="activate"]:not(:disabled)'
+        : hint === "draw"
+          ? ui.panel?.type === "draw"
+            ? '[data-action="draw-confirm"]:not(:disabled)'
+            : "#v-draw:not(:disabled)"
+          : "#v-end:not(:disabled)";
+    root.querySelector(selector)?.classList.add("v-tutorial-focus");
   }
 
   /** Redraws only the decision box. */
@@ -237,6 +263,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (!ui.session) return;
     const focus = focusedAction();
     renderPanel(ui, ui.session.game);
+    highlightTutorial(ui.session.game);
     restoreFocus(focus);
   }
 
@@ -340,7 +367,13 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
         return;
       }
       const before = session.game;
-      const result = rivalStep(before, session.rivalSteps);
+      // Give the learner one rival move to watch, then hand the turn back for the draw lesson.
+      const result = rivalStep(
+        before,
+        before.tutorial && before.turn === 1 && session.rivalSteps > 0
+          ? RIVAL_STEP_LIMIT
+          : session.rivalSteps,
+      );
       session.game = result.state;
       session.aiRecap?.events.push(...rivalEvents(before, result.state));
       if (result.fx) ui.fxQueue.push(result.fx);
@@ -569,8 +602,14 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       return;
     }
     if (action === "draw-confirm" && panel?.type === "draw") {
+      const lastHint = tutorialHint(game) === "draw";
       const payment = gameColors(game).flatMap((c) => Array<Color>(panel.picks[c]).fill(c));
-      return act({ type: "draw", payment, useDocksBonus: panel.useDocksBonus });
+      act({ type: "draw", payment, useDocksBonus: panel.useDocksBonus });
+      if (lastHint && session.game.players[0].drawPrice > game.players[0].drawPrice) {
+        const done = el(ui, "v-tutorial-done") as HTMLDialogElement;
+        if (!done.open) done.showModal();
+      }
+      return;
     }
 
     // Trading.

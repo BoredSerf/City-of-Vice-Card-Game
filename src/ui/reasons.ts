@@ -137,9 +137,32 @@ export function operatorAvailability(game: GameState, op: Card): string {
   );
 }
 
+/** Hints end after the first paid draw; the practice match keeps going. */
+export function tutorialHint(game: GameState): "collect" | "activate" | "end" | "draw" | null {
+  if (!game.tutorial || game.current !== 0 || game.winner !== null) return null;
+  if (game.phase === "ready") return "collect";
+  if (game.phase !== "play") return null;
+  if (game.turn === 1) return illegalCount(you(game)) < 2 ? "activate" : "end";
+  if (game.turn === 2 && you(game).drawPrice === 1) return "draw";
+  return null;
+}
+
 /** Heading and help line for the "your next step" guide. */
 export function guidance(game: GameState): [heading: string, help: string] {
   const p = you(game);
+  switch (tutorialHint(game)) {
+    case "collect":
+      return ["1 · Collect income", "Your starting business produces one resource. Tap Collect income."];
+    case "activate":
+      return [
+        "2 · Activate a distributor",
+        "Use the resource you just collected to activate the highlighted card.",
+      ];
+    case "end":
+      return ["3 · End your turn", "Your new business is open. Tap End turn and watch what the rival does."];
+    case "draw":
+      return ["4 · Draw a card", "Tap Draw 1, then spend one resource to take a card from the deck."];
+  }
   if (game.winner !== null)
     return ["Game over", game.winner === 0 ? "The city is yours." : "The rival takes the city."];
   if (game.current === 1)

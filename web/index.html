@@ -11,6 +11,11 @@
 <main id="vice-smart" aria-label="City of Vice card game">
 <section id="v-lobby" aria-live="polite"></section>
 <section id="v-operator-fx" hidden aria-live="polite" aria-label="Operator ability resolving"></section>
+<dialog id="v-tutorial-done" aria-labelledby="v-tutorial-done-title">
+  <h2 id="v-tutorial-done-title">You’ve got the tools to take over the city.</h2>
+  <p>Now put them to work. Build three active businesses to win this practice match.</p>
+  <form method="dialog"><button class="v-button v-primary" autofocus>Keep playing</button></form>
+</dialog>
 <section id="v-victory-alert" class="v-big-alert" role="alertdialog" aria-modal="true" aria-labelledby="v-alert-title" hidden></section>
 <div id="v-game-board" hidden>
   <header class="v-header">
@@ -68,7 +73,7 @@
     </div>
     <footer class="v-footer">
       <details id="v-rules"><summary>Rules &amp; card actions</summary><div id="v-tutorial-rules" class="v-rules" hidden>
-        <div><h3>Practice match</h3><p>Build 3 active distributors to win. Only Leaf, Crystal and Powder are in this deck. Crew bonuses aren’t used in this match.</p></div>
+        <div><h3>Practice match</h3><p>Build 3 active businesses to win. Distributors and legit businesses count, but operators don’t. Only Leaf, Crystal and Powder are in this deck. Crew bonuses aren’t used in this match.</p></div>
         <div><h3>Your first turn</h3><p>Collect your income. Activate a distributor with one resource of its color, or cash a card for a resource. When you’re done, end your turn and let the rival play.</p></div>
         <div><h3>Keep playing</h3><p>Draw cards, trade 4 of one resource for 1 of another, or use operators. The usual activation costs apply. A side with no active distributors loses. This match doesn’t replace your saved game or count toward achievements.</p></div>
       </div><div id="v-standard-rules" class="v-rules">

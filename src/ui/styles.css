@@ -2243,3 +2243,38 @@ select {
 #vice-smart :is(.v-character, .v-catalog-card, .v-opening-choice)[style*="--v-card-color:#eee9d9"] {
   border-color: #a29e93;
 }
+
+/* Guide the next tutorial action without flashing or shifting the layout. */
+#vice-smart .v-tutorial-focus {
+  outline: 3px solid #edb94d;
+  outline-offset: 3px;
+  animation: v-tutorial-glow 1.8s ease-in-out infinite alternate;
+}
+@keyframes v-tutorial-glow {
+  from {
+    box-shadow: 0 0 0 1px #edb94d;
+  }
+  to {
+    box-shadow: 0 0 12px 4px #edb94d88;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #vice-smart .v-tutorial-focus {
+    animation: none;
+  }
+}
+
+#vice-smart #v-tutorial-done {
+  max-width: min(28rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 2px solid #edb94d;
+  border-radius: 0.6rem;
+  background: #20241d;
+  color: #fff5d4;
+}
+#vice-smart #v-tutorial-done::backdrop {
+  background: #121510c9;
+}
+#vice-smart #v-tutorial-done h2 {
+  margin-top: 0;
+}

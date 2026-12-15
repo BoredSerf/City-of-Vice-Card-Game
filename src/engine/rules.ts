@@ -126,7 +126,7 @@ export function checkWin(s: GameState): boolean {
   for (const who of [0, 1] as const)
     if (
       s.tutorial
-        ? illegalCount(s.players[who]) >= 3
+        ? bizCount(s.players[who]) >= 3
         : bizCount(s.players[who]) >= 12 && legitCount(s.players[who]) >= 3
     ) {
       s.winner = who;
@@ -135,7 +135,7 @@ export function checkWin(s: GameState): boolean {
       record(
         s,
         (who === 0 ? "You win" : "Rival wins") +
-          (s.tutorial ? " with 3 active distributors." : " with 12 active businesses."),
+          (s.tutorial ? " with 3 active businesses." : " with 12 active businesses."),
       );
       return true;
     }

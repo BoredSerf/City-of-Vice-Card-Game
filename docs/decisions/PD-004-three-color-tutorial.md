@@ -5,7 +5,9 @@ using the existing game on main with a smaller deck limited to Leaf, Crystal, an
 
 The practice match uses the existing 18 cards of those colors and the standard turn,
 resource, and rival logic. Each side is dealt a random starting distributor automatically and one matching
-distributor of each tutorial resource color in hand. The deck also shuffles. Three active distributors win the short
+distributor of each tutorial resource color in hand. The deck also shuffles. Three active businesses win the short
 expansion race; elimination still works as in the full game. No full crew fits this
-deck. The tutorial is optional, doesn't alter the original prototype or base rules, and
+deck. The opening highlights collect income, activate, end turn, and pay one
+resource to draw after the rival has shown one move. The hints stop after the draw,
+but the match continues. The tutorial is optional, doesn't alter the original prototype or base rules, and
 doesn't affect a saved full game, achievements, or streaks.
