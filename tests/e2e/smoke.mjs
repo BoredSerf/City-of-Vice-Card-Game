@@ -75,6 +75,12 @@ async function playThrough(browser, url, { offline }) {
   const newGame = page.locator('[data-action="opening"]');
   await newGame.waitFor();
   assert.equal((await newGame.innerText()).trim(), "New game");
+  const layout = page.locator("#v-layout");
+  await layout.selectOption("mobile");
+  assert.equal(await page.locator("#vice-smart").getAttribute("data-layout"), "mobile");
+  await page.reload();
+  assert.equal(await layout.inputValue(), "mobile", "layout choice survives a reload");
+  await layout.selectOption("auto");
   assert.equal(await page.locator('[data-action="resume"]').count(), 0, "no saved game on first visit");
   assert.ok(
     await page.locator(".v-lobby-art").evaluate((img) => img.complete && img.naturalWidth > 0),
@@ -179,14 +185,23 @@ async function checkPhone(browser, url) {
     assert.ok(await hand.evaluate((el) => el.scrollWidth > el.clientWidth), "hand scrolls at phone width");
     const bottom = page.locator(".v-turn-actions");
     assert.equal(await bottom.evaluate((el) => getComputedStyle(el).position), "fixed");
-    const buttons = await bottom
-      .locator("button")
-      .evaluateAll((els) =>
-        els.map((el) => ({
-          bottom: el.getBoundingClientRect().bottom,
-          height: el.getBoundingClientRect().height,
-        })),
-      );
+    if (width === 390) {
+      const layout = page.locator("#v-layout");
+      const turnBefore = await text(page, "#v-turn");
+      await layout.selectOption("desktop");
+      assert.equal(await bottom.evaluate((el) => getComputedStyle(el).position), "static");
+      assert.equal(await page.locator("#v-empire").isVisible(), true);
+      assert.equal(await text(page, "#v-turn"), turnBefore, "switching layout preserves the match");
+      await layout.selectOption("mobile");
+      assert.equal(await bottom.evaluate((el) => getComputedStyle(el).position), "fixed");
+      await layout.selectOption("auto");
+    }
+    const buttons = await bottom.locator("button").evaluateAll((els) =>
+      els.map((el) => ({
+        bottom: el.getBoundingClientRect().bottom,
+        height: el.getBoundingClientRect().height,
+      })),
+    );
     assert.ok(
       buttons.every((b) => b.bottom <= 844 && b.height >= 44),
       "turn controls are reachable",

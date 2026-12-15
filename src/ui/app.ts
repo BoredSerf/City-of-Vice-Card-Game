@@ -713,11 +713,38 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     }
   }
 
+  const layoutSelect = root.querySelector<HTMLSelectElement>("#v-layout");
+  const layoutKey = "city-of-vice-layout";
+  const phoneWidth = root.ownerDocument.defaultView?.matchMedia?.("(max-width: 600px)");
+  try {
+    const saved = storage.getItem(layoutKey);
+    if (layoutSelect && (saved === "mobile" || saved === "desktop")) layoutSelect.value = saved;
+  } catch {
+    // Storage can be blocked in private or sandboxed contexts; the choice still works.
+  }
+  const syncLayout = (): void => {
+    const chosen = layoutSelect?.value;
+    root.dataset.layout =
+      chosen === "desktop" ? "desktop" : chosen === "mobile" || phoneWidth?.matches ? "mobile" : "auto";
+  };
+  const changeLayout = (): void => {
+    syncLayout();
+    try {
+      storage.setItem(layoutKey, layoutSelect?.value ?? "auto");
+    } catch {
+      // Apply the choice for this visit even if it cannot be saved.
+    }
+  };
+  layoutSelect?.addEventListener("change", changeLayout);
+  phoneWidth?.addEventListener?.("change", syncLayout);
+  syncLayout();
   root.addEventListener("click", onClick);
   render();
 
   return {
     destroy() {
+      layoutSelect?.removeEventListener("change", changeLayout);
+      phoneWidth?.removeEventListener?.("change", syncLayout);
       root.removeEventListener("click", onClick);
       for (const cancel of [...pending]) cancel();
       rivalTimer = null;
