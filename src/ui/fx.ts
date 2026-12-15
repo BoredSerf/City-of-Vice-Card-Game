@@ -1,5 +1,5 @@
 /** Interruptions that freeze the board: operator effects, the 11-business warning, the ending. */
-import { bizCount, card } from "../engine/index.ts";
+import { bizCount, card, legitCount } from "../engine/index.ts";
 import type { OperatorFx } from "../engine/index.ts";
 import type { Session } from "../app/storage.ts";
 import { buttonEl, el, focusOn, prefersReducedMotion, scrollTo } from "./context.ts";
@@ -12,7 +12,8 @@ import { escapeHTML, portrait } from "./html.ts";
  */
 export function showVictoryWarning(ui: Ui, session: Session): boolean {
   const [you, rival] = session.game.players;
-  const near: [boolean, boolean] = [bizCount(you) === 11, bizCount(rival) === 11];
+  const nearWin = (p: typeof you) => bizCount(p) >= 11 && legitCount(p) >= 2;
+  const near: [boolean, boolean] = [nearWin(you), nearWin(rival)];
   const old = session.victoryWarnings;
   session.victoryWarnings = near;
   if (!near.some((v, i) => v && !old[i])) return false;
@@ -27,7 +28,7 @@ export function showVictoryWarning(ui: Ui, session: Session): boolean {
   box.innerHTML =
     '<h1 id="v-alert-title">' +
     title +
-    '</h1><p>11 / 12 businesses</p><button type="button" class="v-button v-primary" data-action="warning-ok">OK</button>';
+    '</h1><p>12 businesses, including 3 locations, to win</p><button type="button" class="v-button v-primary" data-action="warning-ok">OK</button>';
   box.hidden = false;
   el(ui, "v-game-board").hidden = true;
   el(ui, "v-lobby").hidden = true;

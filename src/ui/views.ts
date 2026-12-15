@@ -1,5 +1,5 @@
 /** Card and crew markup that depends on the current game. */
-import { COLORS, card, crewMembers, resourceName } from "../engine/index.ts";
+import { COLORS, activationCost, card, crewMembers, hasCrewBonus, resourceName } from "../engine/index.ts";
 import type { Card, GameState, Side } from "../engine/index.ts";
 import {
   CREW_SYMBOLS,
@@ -57,7 +57,9 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
     c.type === "illegal"
       ? inlineToken(c.color, "+1 " + resourceName(c.color)) + " / turn"
       : c.type === "legit"
-        ? "+3 distributor slots"
+        ? hasCrewBonus(game.players[who], "Arts District")
+          ? "Required for expansion victory"
+          : "+3 distributor slots"
         : abilityLabel(c);
   let content =
     '<div class="v-type-strip"><span>' + typeLabel(c) + "</span><span>" + token(c.color) + "</span></div>";
@@ -90,7 +92,7 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
       '<div class="v-paper"><span class="v-benefit">' +
       benefit +
       '</span><span class="v-cost-line">Activate ' +
-      costTokens(c.cost) +
+      (activationCost(c, game.players[who]).length ? costTokens(c.cost) : "free") +
       "</span>" +
       (c.type === "operator"
         ? '<span class="v-secondary">Then pay ' +

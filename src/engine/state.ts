@@ -19,7 +19,7 @@ export interface PlayerState {
   drawPrice: number;
   /** Cards in hand that lost their slot (capacity loss or a Fixer buy with no room). */
   suspended: number[];
-  /** Arts District: already traded distributors this turn. */
+  /** Pipeline: already traded distributors this turn. */
   tradedDistributors?: boolean;
 }
 
@@ -87,8 +87,10 @@ export const crewBonus = (p: HasActive): number => CREW_NAMES.filter((crew) => c
 export const operatorLimit = (_p?: unknown): number => 2;
 export const resourceLimit = (p: HasActive): number => (hasCrewBonus(p, "Night Shift") ? 12 : 10);
 export const tradeRate = (p: HasActive): number => (hasCrewBonus(p, "Hill Country") ? 2 : 4);
-export const capacity = (p: HasActive): number => 3 * (legitCount(p) + 1);
-export const activationCost = (c: Card): readonly CostColor[] => c.cost;
+export const capacity = (p: HasActive): number =>
+  hasCrewBonus(p, "Arts District") ? 24 : 3 * (legitCount(p) + 1);
+export const activationCost = (c: Card, p?: HasActive): readonly CostColor[] =>
+  c.type === "operator" && p && hasCrewBonus(p, "The Burbs") ? [] : c.cost;
 
 export function income(p: HasActive): Bank {
   const bank = emptyBank();

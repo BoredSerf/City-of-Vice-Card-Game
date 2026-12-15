@@ -105,8 +105,24 @@ export function chooseCommand(v: PlayerView): Command | null {
   const businesses = p.hand
     .filter((id) => card(id).type !== "operator" && possible(id))
     .sort((a, b) => score(b) - score(a));
-  const available = businesses.find((id) => afford(p, activationCost(card(id))));
+  const available = businesses.find((id) => afford(p, activationCost(card(id), p)));
   if (available !== undefined) return { type: "activate", id: available };
+
+  // A Pipeline swap can complete one of our crews or break a rival's crew.
+  if (hasCrewBonus(p, "Pipeline") && !p.tradedDistributors) {
+    const ours = p.active.filter((id) => card(id).type === "illegal" && !complete(p, card(id).crew));
+    const theirs = other.active.filter((id) => card(id).type === "illegal");
+    for (const ownId of ours) {
+      for (const rivalId of theirs) {
+        const own = card(ownId);
+        const rival = card(rivalId);
+        if (own.crew === rival.crew) continue;
+        const completes = p.active.filter((id) => card(id).crew === rival.crew).length === 2;
+        if ((completes || complete(other, rival.crew)) && afford(p, [...own.cost, ...rival.cost]))
+          return { type: "trade_distributors", ownId, rivalId };
+      }
+    }
+  }
 
   // 2. Use an active operator on the most valuable target it can pay for.
   const targets = other.active
@@ -183,14 +199,14 @@ export function chooseCommand(v: PlayerView): Command | null {
     if (step) return toCommand(step);
   }
   const operators = p.hand.filter((id) => card(id).type === "operator" && possible(id));
-  const op = operators.find((id) => afford(p, card(id).cost));
+  const op = operators.find((id) => afford(p, activationCost(card(id), p)));
   if (op !== undefined) return { type: "activate", id: op };
   for (const attack of attacks) {
     const step = funding(attack.cost);
     if (step) return toCommand(step);
   }
   for (const id of operators) {
-    const step = funding(card(id).cost, id);
+    const step = funding(activationCost(card(id), p), id);
     if (step) return toCommand(step);
   }
 

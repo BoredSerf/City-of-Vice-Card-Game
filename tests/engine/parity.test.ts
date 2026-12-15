@@ -17,6 +17,7 @@ import {
   chooseCommand,
   createRng,
   crewMembers,
+  hasCrewBonus,
   illegalCount,
   legalTurn,
   newGame,
@@ -135,6 +136,24 @@ function publicGate(s: GameState, cmd: Command): boolean {
   return false;
 }
 
+// Compare against the archived prototype only until one of the revised bonuses activates.
+const revisedCrews = ["The Burbs", "Pipeline", "Arts District"];
+const revisedCrewPresent = (s: GameState): boolean =>
+  s.players.some((p) => revisedCrews.some((crew) => hasCrewBonus(p, crew)));
+
+function compareBoard(s: unknown): any {
+  const board = comparable(s);
+  for (const log of board.logs) {
+    const crew = revisedCrews.find((name) => log.msg.startsWith(name + " complete!"));
+    if (crew) log.msg = crew + " complete!";
+  }
+  return board;
+}
+const normalizeSwapError = (error: string | null): string | null =>
+  error === "Complete Pipeline to trade distributors."
+    ? "Complete Arts District to trade distributors."
+    : error;
+
 interface Tally {
   actions: number;
   rejected: number;
@@ -144,6 +163,7 @@ interface Tally {
   gated: number;
   deadEnds: number;
   reshuffles: number;
+  revisedStarts: number;
 }
 
 function playOneGame(seed: number, tally: Tally): void {
@@ -162,7 +182,7 @@ function playOneGame(seed: number, tally: Tally): void {
   const check = (label: string, fxMine?: unknown) => {
     const fxProto = proto.pendingOperatorFX;
     delete proto.pendingOperatorFX;
-    expect(comparable(mine), `${label} (seed ${seed})`).toEqual(comparable(proto));
+    expect(compareBoard(mine), `${label} (seed ${seed})`).toEqual(compareBoard(proto));
     expect(mine.rngState, `rng after ${label} (seed ${seed})`).toBe(protoRng.state);
     expect(fxMine ?? null, `fx after ${label} (seed ${seed})`).toEqual(fxProto ?? null);
     if (fxProto) tally.fx++;
@@ -184,6 +204,7 @@ function playOneGame(seed: number, tally: Tally): void {
       mine = result.state;
       tally.rivalActions++;
       check("rival " + cmd?.type, result.fx);
+      if (revisedCrewPresent(mine)) return;
     }
     if (proto.winner !== null) return;
     proto.turn++;
@@ -205,6 +226,10 @@ function playOneGame(seed: number, tally: Tally): void {
       }
       stalled = 0;
       rivalTurn();
+      if (revisedCrewPresent(mine)) {
+        tally.revisedStarts++;
+        return;
+      }
       continue;
     }
 
@@ -216,7 +241,7 @@ function playOneGame(seed: number, tally: Tally): void {
     mine.rngState = rng.state;
     const fxMine = mine.pendingOperatorFX;
     delete mine.pendingOperatorFX;
-    expect(errMine, `${cmd.type} result (seed ${seed})`).toBe(errProto);
+    expect(normalizeSwapError(errMine), `${cmd.type} result (seed ${seed})`).toBe(errProto);
     check(cmd.type, fxMine);
     tally.actions++;
     if (errProto === null) stalled = 0;
@@ -239,7 +264,7 @@ function playOneGame(seed: number, tally: Tally): void {
       tally.deadEnds++;
       return;
     } else if (errProto !== null) {
-      expect(pub).toEqual({ ok: false, error: errProto });
+      expect(pub).toEqual({ ok: false, error: errMine });
     } else {
       if (!pub.ok) throw new Error(`public ${cmd.type} refused: ${pub.error} (seed ${seed})`);
       const expected = comparable(mine);
@@ -254,12 +279,16 @@ function playOneGame(seed: number, tally: Tally): void {
         return;
       }
     }
+    if (revisedCrewPresent(mine)) {
+      tally.revisedStarts++;
+      return;
+    }
   }
   if (proto.winner !== null) tally.finished++;
 }
 
 describe("seeded games against the prototype engine", () => {
-  it(`stays identical action by action across ${GAMES} games`, () => {
+  it(`matches unchanged rules across ${GAMES} seeded games`, () => {
     const tally: Tally = {
       actions: 0,
       rejected: 0,
@@ -269,11 +298,12 @@ describe("seeded games against the prototype engine", () => {
       gated: 0,
       deadEnds: 0,
       reshuffles: 0,
+      revisedStarts: 0,
     };
     for (let seed = 1; seed <= GAMES; seed++) playOneGame(seed, tally);
     console.info("parity tally", JSON.stringify(tally));
     // The fuzz must actually reach the interesting parts of the game.
-    expect(tally.finished).toBeGreaterThan(GAMES * 0.5);
+    expect(tally.finished + tally.revisedStarts).toBeGreaterThan(GAMES * 0.5);
     expect(tally.rejected).toBeGreaterThan(GAMES);
     expect(tally.fx).toBeGreaterThan(GAMES * 0.2);
   }, 120_000);
@@ -283,7 +313,18 @@ describe("recorded prototype scenarios", () => {
   const scenarios: any[] = JSON.parse(
     readFileSync(new URL("../characterization/scenarios.json", import.meta.url), "utf8"),
   );
-  const exported = scenarios.filter((s) => s.execution === "exported_rules");
+  // These old fixtures assert the replaced effects. Revised behavior has direct tests in engine.test.ts.
+  const superseded = new Set([
+    "S01-CREW-BURBS-001",
+    "S01-CREW-BURBS-003",
+    "S01-CREW-BURBS-005",
+    "S01-CREW-PIPELINE-001",
+    "S01-CREW-PIPELINE-003",
+    "S01-CREW-MULTI-001",
+    "S01-CREW-ARTS-001",
+    "S01-CREW-ARTS-002",
+  ]);
+  const exported = scenarios.filter((s) => s.execution === "exported_rules" && !superseded.has(s.id));
 
   it("covers the corpus", () => {
     expect(exported.length).toBeGreaterThan(60);

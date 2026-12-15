@@ -2,6 +2,7 @@
 import {
   COLORS,
   CREW_BONUSES,
+  activationCost,
   capacity,
   card,
   crewMembers,
@@ -200,7 +201,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
       const distributors = (ids: readonly number[]) => ids.filter((id) => card(id).type === "illegal");
       return {
         heading: "Trade distributors",
-        text: "Choose one of your active distributors, then take one of the rival’s. Once per turn.",
+        text: "Once per turn, swap one of your active distributors for one of the rival’s. Pay both activation costs.",
         body:
           '<p>Your distributor:</p><div class="v-choice-row">' +
           distributors(p.active)
@@ -217,14 +218,20 @@ function panelView(game: GameState, panel: Panel): PanelView {
           (panel.ownId !== undefined
             ? '<p>Rival distributor:</p><div class="v-choice-row">' +
               distributors(rival.active)
-                .map(
-                  (id) =>
+                .map((id) => {
+                  const cost = [...card(panel.ownId!).cost, ...card(id).cost];
+                  return (
                     '<button class="v-button" data-action="swap-confirm" data-id="' +
                     id +
-                    '">Trade for ' +
+                    '"' +
+                    blockedAttr(missingPayment(p, cost)) +
+                    ">Trade for " +
                     escapeHTML(card(id).name) +
-                    "</button>",
-                )
+                    " · " +
+                    costTokens(cost) +
+                    "</button>"
+                  );
+                })
                 .join("") +
               "</div>"
             : ""),
@@ -384,7 +391,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
           c.type === "illegal"
             ? c.biz
             : c.type === "legit"
-              ? "Adds three distributor slots. Produces no resources. Counts toward victory and is protected from every operator."
+              ? "One of the three locations needed for expansion victory. Normally adds three distributor slots. Protected from operators."
               : "Maximum two active operators per player. Produces no resources and does not count toward victory. Discarded after use, freeing a slot.",
         body:
           (c.type === "illegal"
@@ -395,7 +402,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
           '<div class="v-inspect-grid"><div class="v-inspect-art">' +
           portrait(c) +
           '</div><div><span class="v-secondary">Activation cost</span>' +
-          costTokens(c.cost) +
+          (activationCost(c, p).length ? costTokens(c.cost) : "Free with The Burbs") +
           (c.type === "operator"
             ? "<p>" +
               abilityLabel(c) +

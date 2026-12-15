@@ -314,3 +314,73 @@ describe("validateGame", () => {
     expect(clean).not.toHaveProperty("pendingOperatorFX");
   });
 });
+
+describe("revised crew bonuses", () => {
+  it("The Burbs waives activation, not the ability cost, and no longer draws at income", () => {
+    let s = arrange(deal(), { active0: [9, 10, 11], hand0: [30], active1: [3, 4] });
+    s = must(s, 0, { type: "collect_income" });
+    expect(s.players[0].hand).toEqual([30]);
+    const bank = s.players[0].res;
+    expect(chooseCommand(viewFor(s, 0))).toEqual({ type: "activate", id: 30 });
+    s = must(s, 0, { type: "activate", id: 30 });
+    expect(s.players[0].res).toEqual(bank);
+    expect(apply(s, 0, { type: "use_operator", opId: 30, targetIds: [4] }).ok).toBe(false);
+    s.players[0].res.Blue = 1;
+    s = must(s, 0, { type: "use_operator", opId: 30, targetIds: [4] });
+    expect(s.players[0].res.Blue).toBe(0);
+    expect(s.discard).toContain(4);
+  });
+
+  it("Pipeline lets you pay to swap active distributors only once in a turn", () => {
+    let s = arrange(deal(), { active0: [12, 13, 14, 0, 24], active1: [3, 4] });
+    s.phase = "play";
+    s.players[0].res.Green = 2;
+    s.players[0].res.Yellow = 2;
+    s.players[0].res.Blue = 1;
+    s = must(s, 0, { type: "trade_distributors", ownId: 0, rivalId: 3 });
+    expect(s.players[0].active).toContain(3);
+    expect(s.players[1].active).toContain(0);
+    expect(s.players[0].res.Green).toBe(1);
+    expect(s.players[0].res.Yellow).toBe(1);
+    expect(apply(s, 0, { type: "trade_distributors", ownId: 3, rivalId: 0 }).ok).toBe(false);
+    s = must(must(s, 0, { type: "end_turn" }), 1, { type: "end_turn" });
+    expect(apply(s, 0, { type: "trade_distributors", ownId: 3, rivalId: 0 }).ok).toBe(true);
+  });
+
+  it("Pipeline does not intercept a rival operator anymore", () => {
+    let s = arrange(deal(), { active0: [0, 30], active1: [12, 13, 14] });
+    s.phase = "play";
+    s.players[0].res.Black = 1;
+    s.players[1].res.Green = 1;
+    s = must(s, 0, { type: "use_operator", opId: 30, targetIds: [12] });
+    expect(s.players[1].res.Green).toBe(1);
+    expect(s.discard).toEqual(expect.arrayContaining([12, 30]));
+  });
+
+  it("Arts District has no location-based slot cap, but three active locations are needed for expansion", () => {
+    let s = arrange(deal(), {
+      active0: [18, 19, 20, 0, 1, 2, 3, 4, 5, 6],
+      hand0: [24, 25, 26, 7],
+      active1: [22],
+    });
+    s.phase = "play";
+    s.players[0].res = { Green: 2, Blue: 1, Black: 3, White: 0, Yellow: 0, Purple: 1 };
+    s = must(s, 0, { type: "activate", id: 7 });
+    s = must(s, 0, { type: "activate", id: 24, picks: ["Green"] });
+    expect(s.winner).toBeNull();
+    s = must(s, 0, { type: "activate", id: 25, picks: ["Black"] });
+    expect(s.winner).toBeNull();
+    s = must(s, 0, { type: "activate", id: 26, picks: ["Purple"] });
+    expect(s.winner).toBe(0);
+    expect(s.winReason).toBe("expansion");
+  });
+
+  it("losing Arts District restores ordinary capacity", () => {
+    let s = arrange(deal(), { active0: [0, 30], active1: [18, 19, 20, 1, 2] });
+    s.phase = "play";
+    s.players[0].res.Purple = 1;
+    s = must(s, 0, { type: "use_operator", opId: 30, targetIds: [18] });
+    expect(s.players[1].active).toHaveLength(3);
+    expect(s.players[1].suspended).toEqual([2]);
+  });
+});

@@ -482,7 +482,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       if (!c) return;
       const reason = activationReason(game, c);
       if (reason) return refuse(reason);
-      const cost = activationCost(c);
+      const cost = activationCost(c, p);
       if (cost.includes("Any")) showPanel({ type: "payment", id, cost, picks: [] });
       else act({ type: "activate", id });
       return;

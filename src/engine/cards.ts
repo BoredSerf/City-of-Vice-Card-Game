@@ -166,10 +166,10 @@ export const CREW_BONUSES: Readonly<Record<string, string>> = {
   "The Docks": "Whenever you pay to draw, you may draw 2 cards, then discard 1.",
   "Club Circuit": "If you can afford each target cost, operators may affect up to 2 targets.",
   "Trailer Park": "When a distributor would be killed or bought, it returns to your hand instead.",
-  "The Burbs": "Draw a card when you collect income.",
-  Pipeline: "Intercept rival operators by paying their activation cost.",
+  "The Burbs": "Activate operators for free. You still pay to use their abilities.",
+  Pipeline: "Once per turn, swap an active distributor with your rival. Pay both cards’ activation costs.",
   "Night Shift": "Gain 1 extra resource each turn and hold up to 12.",
   "Arts District":
-    "Once per turn, pay the target and gift costs to trade an active distributor with the rival.",
+    "Play distributors without location cards. You still need 3 active locations to win by expansion.",
   "Hill Country": "Trade 2 resources for 1 instead of 4 for 1.",
 };

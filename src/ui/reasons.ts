@@ -57,7 +57,7 @@ export function activationReason(game: GameState, c: Card): string {
         ? "Legit limit reached (3/3)"
         : c.type === "illegal" && illegalCount(p) >= capacity(p)
           ? "Need a legit business for more slots"
-          : missingPayment(p, activationCost(c)))
+          : missingPayment(p, activationCost(c, p)))
   );
 }
 
@@ -96,8 +96,8 @@ export function swapReason(game: GameState): string {
   const hasDistributor = (ids: readonly number[]) => ids.some((id) => card(id).type === "illegal");
   return (
     gateReason(game) ||
-    (!hasCrewBonus(p, "Arts District")
-      ? "Complete Arts District first"
+    (!hasCrewBonus(p, "Pipeline")
+      ? "Complete Pipeline first"
       : p.tradedDistributors
         ? "Already traded this turn"
         : !hasDistributor(p.active) || !hasDistributor(a.active)

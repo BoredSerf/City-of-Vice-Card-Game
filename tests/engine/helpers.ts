@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { CARDS, COLORS, card, resourceLimit, total } from "../../src/engine/index.ts";
+import { CARDS, COLORS, card, hasCrewBonus, resourceLimit, total } from "../../src/engine/index.ts";
 import type { Color, Command, GameState, Side } from "../../src/engine/index.ts";
 import type { Rng } from "../../src/engine/rng.ts";
 import * as rules from "../../src/engine/rules.ts";
@@ -119,7 +119,8 @@ export function invariantViolations(s: GameState): string[] {
     if (p.active.filter((id) => card(id).type === "legit").length > 3) problems.push(`legits:${who}`);
     const distributors = p.active.filter((id) => card(id).type === "illegal").length;
     const legits = p.active.filter((id) => card(id).type === "legit").length;
-    if (distributors > 3 * (legits + 1)) problems.push(`capacity:${who}`);
+    if (!hasCrewBonus(p, "Arts District") && distributors > 3 * (legits + 1))
+      problems.push(`capacity:${who}`);
     if (p.hand.length > (deciding ? 8 : 7)) problems.push(`hand:${who}`);
     if (!Number.isInteger(p.drawPrice) || p.drawPrice < 1) problems.push(`drawPrice:${who}`);
   }

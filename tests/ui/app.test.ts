@@ -341,3 +341,21 @@ describe("decision panels", () => {
     expect(text("#v-end")).toBe("End turn");
   });
 });
+
+it("shows and allows free operator activation with The Burbs", () => {
+  const game = dealt(7, 0);
+  game.phase = "play";
+  game.players[0].active = [9, 10, 11];
+  game.players[0].hand = [30];
+  game.players[0].res = emptyBank();
+  game.players[1].active = [3];
+  game.players[1].hand = [];
+  game.deck = CARDS.map((c) => c.id).filter((id) => ![3, 9, 10, 11, 30].includes(id));
+  saveSession(localStorage, newSession(game));
+
+  start();
+  click('[data-action="resume"]');
+  expect(text("#v-hand .v-cost-line")).toBe("Activate free");
+  click('[data-action="activate"][data-id="30"]');
+  expect(find('#v-operators [data-id="30"]')).not.toBeNull();
+});

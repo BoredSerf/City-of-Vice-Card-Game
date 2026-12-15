@@ -137,8 +137,7 @@ export function renderBoard(ui: Ui, session: Session): void {
     "Each turn: " +
     total(inc) +
     " resources" +
-    (hasCrewBonus(p, "Night Shift") ? " + 1 Night Shift bonus" : "") +
-    (hasCrewBonus(p, "The Burbs") ? " + 1 card" : "");
+    (hasCrewBonus(p, "Night Shift") ? " + 1 Night Shift bonus" : "");
   el(ui, "v-resources").innerHTML = COLORS.map(
     (c) =>
       '<div class="v-resource" style="' +
@@ -175,13 +174,16 @@ export function renderBoard(ui: Ui, session: Session): void {
     legitPossessionCount(p) +
     " / 3 possessed · " +
     legitCount(p) +
-    " active · Distributor slots: " +
-    illegalCount(p) +
-    " / " +
-    capacity(p) +
-    " · " +
-    Math.max(0, capacity(p) - illegalCount(p)) +
-    " open";
+    " / 3 active to win · " +
+    (hasCrewBonus(p, "Arts District")
+      ? "Distributor slots: unlimited"
+      : "Distributor slots: " +
+        illegalCount(p) +
+        " / " +
+        capacity(p) +
+        " · " +
+        Math.max(0, capacity(p) - illegalCount(p)) +
+        " open");
   el(ui, "v-empire").innerHTML =
     p.active
       .filter((id) => card(id).type !== "operator")
@@ -243,6 +245,6 @@ export function renderBoard(ui: Ui, session: Session): void {
         ? game.winner === 0
           ? "The rival has no active distributors."
           : "You have no active distributors."
-        : "12 active businesses reached.") +
+        : "12 active businesses, including 3 locations.") +
       "</p>";
 }

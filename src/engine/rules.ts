@@ -5,8 +5,7 @@
  *
  * They are the internal layer: `apply` in commands.ts clones the state first,
  * so callers of the public API never see a partial change. Tests compare this
- * file against the prototype's own engine step by step, which is why log
- * wording and evaluation order are kept exactly as they were.
+ * file against the prototype where the approved rules have not changed.
  */
 import { CARDS, COLORS, CREW_BONUSES, CREW_NAMES, card, findCard, isColor, resourceName } from "./cards.ts";
 import type { Card, Color, CostColor } from "./cards.ts";
@@ -125,7 +124,7 @@ export function checkWin(s: GameState): boolean {
       return true;
     }
   for (const who of [0, 1] as const)
-    if (bizCount(s.players[who]) >= 12) {
+    if (bizCount(s.players[who]) >= 12 && legitCount(s.players[who]) >= 3) {
       s.winner = who;
       s.winReason = "expansion";
       s.phase = "over";
@@ -202,7 +201,7 @@ export function trimAI(p: PlayerState): void {
 }
 
 /** Begins `who`'s turn: income, crew bonuses, then any forced decision. */
-export function startTurn(s: GameState, who: Side, rng: Rng): void {
+export function startTurn(s: GameState, who: Side, _rng: Rng): void {
   if (s.winner !== null || checkWin(s)) return;
   s.current = who;
   s.phase = "play";
@@ -218,16 +217,6 @@ export function startTurn(s: GameState, who: Side, rng: Rng): void {
       s,
       (who === 0 ? "You gain " : "Rival gains ") + "1 bonus " + resourceName(color) + " from Night Shift.",
     );
-  }
-  if (hasCrewBonus(p, "The Burbs") && p.hand.length < HAND_LIMIT && (s.deck.length || s.discard.length)) {
-    if (!s.deck.length) s.deck = shuffle(s.discard.splice(0), rng);
-    const id = drawTop(s);
-    p.hand.push(id);
-    record(s, (who === 0 ? "You draw " + card(id).name : "Rival draws a card") + " from The Burbs bonus.");
-    if (card(id).type === "legit" && legitPossessionCount(p) > 3) {
-      s.phase = "legit_cash";
-      s.pendingLegitCash = { who, drawnId: id };
-    }
   }
   p.tradedDistributors = false;
   if (who === 1) {
@@ -360,7 +349,7 @@ export function activateCard(
   if (c.type === "legit" && legitCount(p) >= 3) return "You may control at most 3 legitimate businesses.";
   if (c.type === "illegal" && illegalCount(p) >= capacity(p))
     return "Activate a legitimate business to open 3 more illegal slots.";
-  const cost = activationCost(c);
+  const cost = activationCost(c, p);
   if (resolveCost(p, cost, picks) === null)
     return "Need " + cost.map(resourceName).join(" + ") + " to activate " + c.name + ".";
   pay(p, cost, picks);
@@ -410,7 +399,7 @@ export function tradeResources(s: GameState, who: Side, from: Color, to: Color):
   return null;
 }
 
-/** Arts District: swap one of your active distributors for one of the rival's. */
+/** Pipeline: swap one of your active distributors for one of the rival's. */
 export function tradeDistributors(
   s: GameState,
   who: Side,
@@ -424,7 +413,7 @@ export function tradeDistributors(
   const own = findCard(ownId);
   const rival = findCard(rivalId);
   if (p.tradedDistributors) return "You may trade distributors only once per turn.";
-  if (!hasCrewBonus(p, "Arts District")) return "Complete Arts District to trade distributors.";
+  if (!hasCrewBonus(p, "Pipeline")) return "Complete Pipeline to trade distributors.";
   if (
     own?.type !== "illegal" ||
     rival?.type !== "illegal" ||
@@ -440,6 +429,8 @@ export function tradeDistributors(
   other.active[other.active.indexOf(rivalId)] = ownId;
   p.tradedDistributors = true;
   record(s, (who === 0 ? "You trade " : "Rival trades ") + own.name + " for " + rival.name + ".");
+  enforceCapacity(s, who);
+  enforceCapacity(s, foe(who));
   checkWin(s);
   return null;
 }
@@ -469,18 +460,6 @@ export function useOperator(
   )
     return "Operators can only target active rival distributors. Legit businesses are protected.";
   const targets = found as Card[];
-  // Pipeline: the defender pays the operator's activation cost and takes it.
-  if (
-    hasCrewBonus(other, "Pipeline") &&
-    operatorCount(other) < operatorLimit(other) &&
-    afford(other, op.cost)
-  ) {
-    pay(other, op.cost);
-    removeFrom(p.active, opId);
-    other.active.push(opId);
-    record(s, (who === 0 ? "Rival intercepts " : "You intercept ") + op.name + " and take the operator.");
-    return null;
-  }
   const costs = targets.flatMap((target) => operatorCost(op, target));
   if (resolveCost(p, costs, picks) === null) return "Need " + costs.map(resourceName).join(" + ") + ".";
   pay(p, costs, picks);
