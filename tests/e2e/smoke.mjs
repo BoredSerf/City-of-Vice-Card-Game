@@ -93,7 +93,9 @@ async function playThrough(browser, url, { offline }) {
   assert.match(await text(page, "#v-game-mode"), /Tutorial/i);
   assert.equal(await page.locator("#v-resources .v-resource").count(), 3);
   await page.locator(endButton).click();
-  await page.locator('#v-hand [data-action="activate"]:enabled').first().click();
+  assert.equal(await page.locator("#v-draw").isDisabled(), true);
+  assert.equal(await page.locator(endButton).isDisabled(), true);
+  await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
   assert.equal((await text(page, "#v-player-score")).trim(), "2 / 3");
   assert.equal(await page.locator(endButton + ".v-tutorial-focus").count(), 1);
   await page.locator(endButton).click();

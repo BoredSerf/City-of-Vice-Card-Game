@@ -2244,22 +2244,41 @@ select {
   border-color: #a29e93;
 }
 
-/* Guide the next tutorial action without flashing or shifting the layout. */
-#vice-smart .v-tutorial-focus {
-  outline: 3px solid #edb94d;
-  outline-offset: 3px;
-  animation: v-tutorial-glow 1.8s ease-in-out infinite alternate;
+/* Keep the one next move unmistakable; nothing flashes or shifts. */
+#vice-smart button.v-tutorial-focus:not(:disabled) {
+  position: relative;
+  color: #201307;
+  background: linear-gradient(135deg, #fff4b2 0%, #ffd154 54%, #f6a533 100%);
+  border: 2px solid #fff4b2;
+  outline: 3px solid #a66a16;
+  outline-offset: 2px;
+  font-weight: 800;
+  box-shadow:
+    inset 0 0 0 1px #95580e,
+    0 0 10px 3px #ffc44b;
+  animation: v-tutorial-glow 1.6s ease-in-out infinite alternate;
+}
+#vice-smart button.v-tutorial-focus::after {
+  content: "✦";
+  margin-inline-start: 0.4em;
+}
+#vice-smart button[data-tutorial-locked] {
+  opacity: 0.46;
 }
 @keyframes v-tutorial-glow {
   from {
-    box-shadow: 0 0 0 1px #edb94d;
+    box-shadow:
+      inset 0 0 0 1px #95580e,
+      0 0 8px 2px #ffce57;
   }
   to {
-    box-shadow: 0 0 12px 4px #edb94d88;
+    box-shadow:
+      inset 0 0 5px 2px #fff4b2,
+      0 0 19px 7px #ffc44b;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #vice-smart .v-tutorial-focus {
+  #vice-smart button.v-tutorial-focus:not(:disabled) {
     animation: none;
   }
 }

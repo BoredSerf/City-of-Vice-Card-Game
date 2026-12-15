@@ -120,6 +120,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   const pending = new Set<() => void>();
   let rivalTimer: (() => void) | null = null;
   let beforeTutorial: Session | null = null;
+  let previousTutorialHint: ReturnType<typeof tutorialHint> = null;
 
   applyCardArt(root);
   const loaded = loadSession(storage);
@@ -192,6 +193,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   function render(): void {
     if (frozen()) return;
     const focus = focusedAction();
+    clearTutorialControls();
     // Keep the reusable effect panel outside card grids before they are redrawn.
     let fxBox = root.querySelector<HTMLElement>("#v-operator-fx");
     if (!fxBox) {
@@ -235,33 +237,58 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (forced) ui.panel = forced;
     else if (ui.panel && ["trim", "draw_discard", "legit_cash"].includes(ui.panel.type)) ui.panel = null;
     renderPanel(ui, session.game);
-    highlightTutorial(session.game);
     renderCatalog(ui);
+    highlightTutorial(session.game);
     save();
     restoreFocus(focus);
   }
 
-  function highlightTutorial(game: GameState): void {
+  function clearTutorialControls(): void {
     root
       .querySelectorAll(".v-tutorial-focus")
       .forEach((button) => button.classList.remove("v-tutorial-focus"));
+    for (const button of root.querySelectorAll<HTMLButtonElement>("button[data-tutorial-locked]")) {
+      button.disabled = false;
+      delete button.dataset.tutorialLocked;
+    }
+  }
+
+  function highlightTutorial(game: GameState): void {
     const hint = tutorialHint(game);
+    const changed = hint !== previousTutorialHint;
+    previousTutorialHint = hint;
     if (!hint) return;
     const selector =
       hint === "activate"
         ? '#v-hand [data-action="activate"]:not(:disabled)'
         : hint === "draw"
           ? ui.panel?.type === "draw"
-            ? '[data-action="draw-confirm"]:not(:disabled)'
+            ? '[data-action="draw-confirm"]:not(:disabled), [data-action="pay-plus"]:not(:disabled)'
             : "#v-draw:not(:disabled)"
           : "#v-end:not(:disabled)";
-    root.querySelector(selector)?.classList.add("v-tutorial-focus");
+    // Prefer the confirm button over the resource buttons once a payment is ready.
+    const button =
+      (hint === "draw" && ui.panel?.type === "draw"
+        ? root.querySelector<HTMLButtonElement>('[data-action="draw-confirm"]:not(:disabled)')
+        : null) ?? root.querySelector<HTMLButtonElement>(selector);
+    if (!button) return;
+
+    for (const control of root.querySelectorAll<HTMLButtonElement>(
+      'button:is([data-action="end"], [data-action="activate"], [data-action="cash"], [data-action="draw"], [data-action="trade"], [data-action="swap"], [data-action="operator"])',
+    )) {
+      if (control === button || control.disabled) continue;
+      control.disabled = true;
+      control.dataset.tutorialLocked = "true";
+    }
+    button.classList.add("v-tutorial-focus");
+    if (changed) scrollTo(button, { behavior: "instant", block: "nearest" });
   }
 
   /** Redraws only the decision box. */
   function refreshPanel(): void {
     if (!ui.session) return;
     const focus = focusedAction();
+    clearTutorialControls();
     renderPanel(ui, ui.session.game);
     highlightTutorial(ui.session.game);
     restoreFocus(focus);
@@ -283,6 +310,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (screen === "menu" && ui.session?.game.tutorial) {
       ui.session = beforeTutorial;
       beforeTutorial = null;
+      previousTutorialHint = null;
       ui.fxQueue = [];
       ui.catalogPage = 0;
     }

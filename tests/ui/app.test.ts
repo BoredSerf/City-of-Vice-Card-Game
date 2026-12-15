@@ -382,6 +382,9 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   expect(find("#v-end.v-tutorial-focus")).not.toBeNull();
   click("#v-end");
   expect(find('#v-hand [data-action="activate"].v-tutorial-focus')).not.toBeNull();
+  expect((find("#v-draw") as HTMLButtonElement).disabled).toBe(true);
+  expect((find("#v-end") as HTMLButtonElement).disabled).toBe(true);
+  expect(document.querySelectorAll('#v-hand [data-action="cash"]:enabled')).toHaveLength(0);
   const practice = newTutorial(7);
   const starterColor = card(practice.players[0].active[0]!).color;
   const matching = practice.players[0].hand.find((id) => card(id).color === starterColor)!;
@@ -397,6 +400,8 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   click('[data-action="draw-confirm"]');
   expect(handIds()).toHaveLength(handBefore + 1);
   expect(find(".v-tutorial-focus")).toBeNull();
+  expect(document.querySelectorAll("[data-tutorial-locked]")).toHaveLength(0);
+  expect((find("#v-end") as HTMLButtonElement).disabled).toBe(false);
   expect(find("#v-tutorial-done[open]")).not.toBeNull();
   (find("#v-tutorial-done") as HTMLDialogElement).close();
   expect(shown("#v-game-board")).toBe(true);
