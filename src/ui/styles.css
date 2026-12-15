@@ -2297,3 +2297,203 @@ select {
 #vice-smart #v-tutorial-done h2 {
   margin-top: 0;
 }
+
+/* On phones, keep the hand readable and the turn buttons under your thumb. */
+#vice-smart .v-mobile-toggle,
+#vice-smart .v-mobile-hand-tip {
+  display: none;
+}
+#vice-smart .v-mobile-details {
+  display: contents;
+}
+@media (max-width: 600px) {
+  #vice-smart #v-game-board {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+  #vice-smart .v-header {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  #vice-smart .v-header-actions {
+    max-width: none;
+  }
+  #vice-smart .v-header-actions .v-button,
+  #vice-smart .v-mobile-toggle {
+    min-height: 44px;
+  }
+  #vice-smart .v-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 12px 10px;
+  }
+  #vice-smart .v-player-layout,
+  #vice-smart .v-player-content {
+    display: contents;
+  }
+  #vice-smart .v-last-business {
+    order: 1;
+  }
+  #vice-smart .v-race {
+    order: 2;
+    margin: 0 -12px;
+    padding: 7px 12px;
+    gap: 6px 10px;
+  }
+  #vice-smart .v-race-title {
+    gap: 4px;
+    font-size: 12px;
+  }
+  #vice-smart .v-race-title strong {
+    font-size: 17px;
+  }
+  #vice-smart .v-pips {
+    display: none;
+  }
+  #vice-smart .v-goal {
+    margin: 0;
+    font-size: 11px;
+    text-align: center;
+  }
+  #vice-smart .v-goal span {
+    display: none;
+  }
+  #vice-smart .v-turn-guide {
+    order: 3;
+    margin: 0;
+    padding: 9px 11px;
+  }
+  #vice-smart .v-turn-guide .v-steps {
+    display: none;
+  }
+  #vice-smart .v-turn-guide h2 {
+    font-size: 16px;
+  }
+  #vice-smart .v-turn-guide p {
+    font-size: 13px;
+    margin: 3px 0 0;
+  }
+  #vice-smart .v-turn-actions {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 12;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: #17271f;
+    border-top: 1px solid #53634f;
+    box-shadow: 0 -4px 12px #101b1680;
+  }
+  #vice-smart .v-turn-actions .v-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 7px 8px;
+    font-size: 14px;
+  }
+  #vice-smart .v-turn-actions .v-action-help {
+    display: none;
+  }
+  #vice-smart .v-player-bank {
+    order: 4;
+    position: static;
+    transform: none;
+    z-index: auto;
+    width: auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px 8px;
+    gap: 4px;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  #vice-smart .v-player-bank .v-resources {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #vice-smart .v-player-bank .v-resources:has(.v-resource:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #vice-smart .v-player-bank .v-resource-title {
+    font-size: 10px;
+    min-height: 24px;
+    align-items: flex-start;
+  }
+  #vice-smart .v-player-bank .v-toolbar .v-action-cell {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+  }
+  #vice-smart .v-player-bank .v-toolbar .v-button {
+    flex: 1;
+    min-height: 44px;
+    font-size: 12px;
+  }
+  #vice-smart #v-decision {
+    order: 5;
+    margin: 0;
+  }
+  #vice-smart .v-hand-section {
+    order: 6;
+  }
+  #vice-smart #v-hand {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(152px, 47vw, 210px);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    padding: 5px 4px 10px;
+  }
+  #vice-smart #v-hand .v-character {
+    max-width: none;
+    scroll-snap-align: start;
+  }
+  #vice-smart #v-hand .v-button {
+    min-height: 44px;
+  }
+  #vice-smart .v-empire-section {
+    order: 7;
+  }
+  #vice-smart .v-rival-section {
+    order: 8;
+  }
+  #vice-smart #v-operators-section {
+    order: 9;
+  }
+  #vice-smart #v-recap {
+    order: 10;
+  }
+  #vice-smart .v-footer {
+    order: 11;
+  }
+  #vice-smart .v-main > :is(.v-section, .v-recap, .v-footer) {
+    margin-block: 0;
+    min-width: 0;
+  }
+  #vice-smart .v-mobile-fold .v-section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    margin-bottom: 0;
+  }
+  #vice-smart .v-mobile-fold[data-mobile-expanded="false"] .v-mobile-details,
+  #vice-smart .v-desktop-hand-tip {
+    display: none;
+  }
+  #vice-smart .v-mobile-toggle {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: 13px;
+  }
+  #vice-smart .v-mobile-hand-tip {
+    display: inline;
+  }
+  #vice-smart .v-lobby-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #vice-smart .v-lobby-actions .v-button {
+    min-height: 48px;
+  }
+}

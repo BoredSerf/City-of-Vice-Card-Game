@@ -159,6 +159,57 @@ async function playThrough(browser, url, { offline }) {
   await context.close();
 }
 
+async function checkPhone(browser, url) {
+  for (const width of [320, 390, 430]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.locator('[data-action="tutorial"]').click();
+    await page.locator("#v-game-board").waitFor();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      true,
+      "no sideways page scrolling at " + width,
+    );
+    const hand = page.locator("#v-hand");
+    assert.ok(await hand.evaluate((el) => el.scrollWidth > el.clientWidth), "hand scrolls at phone width");
+    const bottom = page.locator(".v-turn-actions");
+    assert.equal(await bottom.evaluate((el) => getComputedStyle(el).position), "fixed");
+    const buttons = await bottom
+      .locator("button")
+      .evaluateAll((els) =>
+        els.map((el) => ({
+          bottom: el.getBoundingClientRect().bottom,
+          height: el.getBoundingClientRect().height,
+        })),
+      );
+    assert.ok(
+      buttons.every((b) => b.bottom <= 844 && b.height >= 44),
+      "turn controls are reachable",
+    );
+    for (const id of ["v-empire-details", "v-rival-details"]) {
+      const toggle = page.locator(`[aria-controls="${id}"]`);
+      assert.equal(await page.locator("#" + id + " .v-mini-grid").isVisible(), false);
+      await toggle.click();
+      assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+      assert.equal(await page.locator("#" + id + " .v-mini-grid").isVisible(), true);
+      await toggle.click();
+      assert.equal(await page.locator("#" + id + " .v-mini-grid").isVisible(), false);
+    }
+    await page.locator("#v-end").click();
+    await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').waitFor();
+    const snapshot = process.env.PHONE_SCREENSHOT;
+    if (width === 390 && snapshot) {
+      await hand.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: snapshot, animations: "disabled" });
+    }
+    await context.close();
+  }
+}
 const dist = join(root, "dist");
 const standalone = join(root, "dist-standalone", "index.html");
 for (const path of [join(dist, "index.html"), standalone])
@@ -170,6 +221,8 @@ try {
   const hosted = `http://127.0.0.1:${server.address().port}${SUBDIRECTORY}`;
   await playThrough(browser, hosted, { offline: false });
   console.log("ok  hosted build       " + hosted);
+  await checkPhone(browser, hosted);
+  console.log("ok  phone layouts      320px, 390px, 430px");
   await playThrough(browser, pathToFileURL(standalone).href, { offline: true });
   console.log("ok  standalone build   dist-standalone/index.html");
 } finally {

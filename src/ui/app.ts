@@ -455,6 +455,15 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     const color = button.dataset.color;
 
     // Screens.
+    if (pressed === "mobile-fold") {
+      const section = button.closest<HTMLElement>(".v-mobile-fold");
+      if (!section) return;
+      const expanded = button.getAttribute("aria-expanded") !== "true";
+      section.dataset.mobileExpanded = String(expanded);
+      button.setAttribute("aria-expanded", String(expanded));
+      button.textContent = expanded ? "Hide cards" : "Show cards";
+      return;
+    }
     if (pressed === "main-menu") return show("menu");
     if (pressed === "show-rules") return show("rules");
     if (pressed === "show-achievements") return show("achievements");
