@@ -1161,71 +1161,71 @@ select {
   margin: 8px 0;
 }
 @media (max-width: 1000px) {
-  #vice-smart .v-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  #vice-smart .v-targets {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-targets {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #vice-smart .v-mini-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-mini-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #vice-smart .v-roster {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-roster {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 740px) {
-  #vice-smart .v-header {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-header {
     padding: 16px;
     gap: 12px;
   }
-  #vice-smart h1 {
+  #vice-smart:where(:not([data-layout="desktop"])) h1 {
     font-size: 29px;
   }
-  #vice-smart .v-main {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-main {
     padding: 16px;
   }
-  #vice-smart .v-player-layout {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-layout {
     display: block;
   }
-  #vice-smart .v-player-sidebar {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-sidebar {
     position: static;
   }
-  #vice-smart .v-player-sidebar .v-resources {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-sidebar .v-resources {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  #vice-smart .v-player-sidebar .v-toolbar {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-sidebar .v-toolbar {
     flex-direction: row;
   }
-  #vice-smart .v-player-sidebar .v-toolbar .v-action-cell {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-sidebar .v-toolbar .v-action-cell {
     flex: 1 1 140px;
   }
-  #vice-smart .v-grid,
-  #vice-smart .v-roster,
-  #vice-smart .v-forced-legit-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-grid,
+  #vice-smart:where(:not([data-layout="desktop"])) .v-roster,
+  #vice-smart:where(:not([data-layout="desktop"])) .v-forced-legit-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #vice-smart .v-turn-guide {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-turn-guide {
     align-items: stretch;
     gap: 14px;
     flex-direction: column;
   }
-  #vice-smart .v-turn-actions {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-turn-actions {
     width: 100%;
   }
-  #vice-smart .v-turn-actions .v-action-cell,
-  #vice-smart .v-end {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-turn-actions .v-action-cell,
+  #vice-smart:where(:not([data-layout="desktop"])) .v-end {
     flex: 1 1 0;
     min-width: 0;
     width: auto;
   }
-  #vice-smart .v-resources {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-resources {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  #vice-smart .v-payment {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-payment {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  #vice-smart .v-race {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-race {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
     margin-left: -16px;
@@ -1233,169 +1233,169 @@ select {
     padding-left: 16px;
     padding-right: 16px;
   }
-  #vice-smart .v-goal {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-goal {
     grid-column: 1/-1;
     grid-row: 2;
     display: flex;
     gap: 12px;
     justify-content: center;
   }
-  #vice-smart .v-header-actions {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-header-actions {
     max-width: 230px;
   }
-  #vice-smart .v-turn {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-turn {
     width: 100%;
     text-align: right;
   }
-  #vice-smart .v-recap summary {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-recap summary {
     flex-wrap: wrap;
     gap: 5px 10px;
   }
-  #vice-smart .v-recap summary::after {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-recap summary::after {
     margin-left: auto;
   }
 }
 @media (max-width: 500px) {
-  #vice-smart {
+  #vice-smart:where(:not([data-layout="desktop"])) {
     border: 0;
     border-radius: 0;
   }
-  #vice-smart .v-header {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-header {
     align-items: flex-start;
   }
-  #vice-smart h1 {
+  #vice-smart:where(:not([data-layout="desktop"])) h1 {
     font-size: 27px;
   }
-  #vice-smart .v-eyebrow {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-eyebrow {
     font-size: 12px;
     letter-spacing: 0.5px;
   }
-  #vice-smart .v-header-actions {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-header-actions {
     max-width: 140px;
     gap: 5px;
   }
-  #vice-smart .v-header-actions .v-button {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-header-actions .v-button {
     padding: 6px 8px;
     font-size: 12px;
   }
-  #vice-smart .v-race-title {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-race-title {
     font-size: 13px;
     gap: 5px;
   }
-  #vice-smart .v-race-title strong {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-race-title strong {
     font-size: 19px;
   }
-  #vice-smart .v-main {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-main {
     padding: 14px 12px;
   }
-  #vice-smart .v-race {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-race {
     margin-left: -12px;
     margin-right: -12px;
     padding-left: 12px;
     padding-right: 12px;
   }
-  #vice-smart .v-turn-guide {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-turn-guide {
     padding: 14px;
   }
-  #vice-smart .v-guide-copy h2 {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-guide-copy h2 {
     font-size: 21px;
   }
-  #vice-smart .v-grid,
-  #vice-smart .v-mini-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-grid,
+  #vice-smart:where(:not([data-layout="desktop"])) .v-mini-grid {
     gap: 9px;
   }
-  #vice-smart .v-card-actions {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-card-actions {
     flex-direction: column;
   }
-  #vice-smart .v-card-actions .v-action-cell {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-card-actions .v-action-cell {
     width: 100%;
   }
-  #vice-smart .v-namebar {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-namebar {
     font-size: 16px;
     min-height: 59px;
     padding: 8px;
   }
-  #vice-smart .v-type-strip {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-type-strip {
     font-size: 12px;
     flex-wrap: wrap;
   }
-  #vice-smart .v-mini-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-mini-grid {
     grid-template-columns: 1fr;
   }
-  #vice-smart .v-targets {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-targets {
     grid-template-columns: 1fr;
   }
-  #vice-smart .v-decision {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-decision {
     padding: 14px 12px;
   }
-  #vice-smart .v-crew-members {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-crew-members {
     grid-template-columns: 1fr;
   }
-  #vice-smart .v-crew-member {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-crew-member {
     flex-direction: row;
     align-items: center;
   }
-  #vice-smart .v-crew-member .v-portrait {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-crew-member .v-portrait {
     width: 85px;
   }
-  #vice-smart .v-inspect-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-inspect-grid {
     grid-template-columns: 1fr;
     gap: 14px;
   }
-  #vice-smart .v-inspect-art {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-inspect-art {
     width: 180px;
     max-width: 100%;
     margin: auto;
   }
-  #vice-smart .v-rules,
-  #vice-smart .v-rules-bonus-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-rules,
+  #vice-smart:where(:not([data-layout="desktop"])) .v-rules-bonus-grid {
     grid-template-columns: 1fr;
   }
-  #vice-smart .v-achievement-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-achievement-grid {
     grid-template-columns: 1fr;
   }
-  #vice-smart .v-achievements-page {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-achievements-page {
     padding: 24px 14px;
   }
-  #vice-smart .v-toolbar .v-action-cell {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-toolbar .v-action-cell {
     flex: 1 1 140px;
   }
-  #vice-smart .v-catalog-nav .v-button {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-catalog-nav .v-button {
     font-size: 12px;
     padding: 8px;
   }
-  #vice-smart .v-crew-title {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-crew-title {
     overflow-wrap: anywhere;
   }
-  #vice-smart .v-affected-card {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-affected-card {
     width: calc(50% - 6px);
   }
 }
 @media (max-width: 500px) {
-  #vice-smart .v-forced-legit-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-forced-legit-grid {
     grid-template-columns: 1fr;
   }
 }
 @media (max-width: 359px) {
-  #vice-smart .v-grid,
-  #vice-smart .v-roster {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-grid,
+  #vice-smart:where(:not([data-layout="desktop"])) .v-roster {
     grid-template-columns: 1fr;
   }
-  #vice-smart .v-payment {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-payment {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #vice-smart .v-header {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-header {
     flex-direction: column;
   }
-  #vice-smart .v-header-actions {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-header-actions {
     max-width: none;
     justify-content: flex-start;
   }
-  #vice-smart .v-turn {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-turn {
     width: auto;
     text-align: left;
   }
-  #vice-smart .v-goal {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-goal {
     flex-wrap: wrap;
     gap: 2px 10px;
   }
@@ -1442,34 +1442,34 @@ select {
   min-height: 44px;
 }
 @media (max-width: 1000px) {
-  #vice-smart #v-hand {
+  #vice-smart:where(:not([data-layout="desktop"])) #v-hand {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (max-width: 760px) {
-  #vice-smart #v-hand {
+  #vice-smart:where(:not([data-layout="desktop"])) #v-hand {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 560px) {
-  #vice-smart #v-hand {
+  #vice-smart:where(:not([data-layout="desktop"])) #v-hand {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #vice-smart #v-hand .v-card-actions {
+  #vice-smart:where(:not([data-layout="desktop"])) #v-hand .v-card-actions {
     flex-direction: column;
   }
-  #vice-smart #v-hand .v-action-cell {
+  #vice-smart:where(:not([data-layout="desktop"])) #v-hand .v-action-cell {
     width: 100%;
   }
-  #vice-smart #v-hand .v-character {
+  #vice-smart:where(:not([data-layout="desktop"])) #v-hand .v-character {
     max-width: 170px;
   }
 }
 @media (max-width: 359px) {
-  #vice-smart #v-hand {
+  #vice-smart:where(:not([data-layout="desktop"])) #v-hand {
     grid-template-columns: minmax(0, 220px);
   }
-  #vice-smart #v-hand .v-character {
+  #vice-smart:where(:not([data-layout="desktop"])) #v-hand .v-character {
     max-width: 220px;
   }
 }
@@ -1490,17 +1490,17 @@ select {
   font-size: 15px;
 }
 @media (max-width: 1000px) {
-  #vice-smart .v-mini-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-mini-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 740px) {
-  #vice-smart .v-mini-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-mini-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 500px) {
-  #vice-smart .v-mini-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-mini-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -1595,8 +1595,8 @@ select {
   min-width: 0;
 }
 @media (max-width: 500px) {
-  #vice-smart .v-header-actions .v-button,
-  #vice-smart .v-catalog-nav .v-button {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-header-actions .v-button,
+  #vice-smart:where(:not([data-layout="desktop"])) .v-catalog-nav .v-button {
     font-size: 14px;
     padding: 8px 10px;
   }
@@ -1738,27 +1738,27 @@ select {
   outline-offset: 2px;
 }
 @media (max-width: 650px) {
-  #vice-smart .v-opening-grid {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-opening-grid {
     grid-template-columns: 1fr;
     padding: 0 12px 18px;
     gap: 10px;
   }
-  #vice-smart .v-lobby-copy {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-lobby-copy {
     padding: 20px 14px;
   }
 }
 @media (max-width: 420px) {
-  #vice-smart .v-opening-members {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-opening-members {
     gap: 5px;
     padding: 5px;
   }
-  #vice-smart .v-opening-caption {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-opening-caption {
     padding: 7px 5px;
   }
-  #vice-smart .v-opening-caption strong {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-opening-caption strong {
     font-size: 12px;
   }
-  #vice-smart .v-opening-caption span {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-opening-caption span {
     font-size: 10px;
   }
 }
@@ -2059,15 +2059,15 @@ select {
   grid-row: 4;
 }
 @media (max-width: 520px) {
-  #vice-smart .v-fx {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-fx {
     grid-template-columns: 80px minmax(0, 1fr);
   }
-  #vice-smart #v-fx-ok {
+  #vice-smart:where(:not([data-layout="desktop"])) #v-fx-ok {
     grid-column: 1/-1;
     grid-row: 5;
     justify-self: center;
   }
-  #vice-smart .v-fx-target {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-fx-target {
     width: 30%;
     min-width: 45px;
   }
@@ -2185,58 +2185,58 @@ select {
   line-height: 1.3;
 }
 @media (max-width: 740px) {
-  #vice-smart .v-player-layout {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-layout {
     display: flex;
     gap: 16px;
   }
-  #vice-smart .v-main {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-main {
     padding-bottom: 142px;
   }
-  #vice-smart .v-player-bank {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank {
     position: fixed;
     bottom: 0;
     grid-template-columns: minmax(0, 1fr) auto;
     width: 100%;
     padding: 6px 8px;
   }
-  #vice-smart .v-player-bank .v-section-head {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank .v-section-head {
     display: none;
   }
-  #vice-smart .v-player-bank .v-resources {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank .v-resources {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 3px;
   }
-  #vice-smart .v-player-bank .v-resource {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank .v-resource {
     padding: 3px;
   }
-  #vice-smart .v-player-bank .v-resource-title {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank .v-resource-title {
     font-size: 9px;
     gap: 2px;
     overflow-wrap: anywhere;
   }
-  #vice-smart .v-player-bank .v-resource strong {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank .v-resource strong {
     font-size: 17px;
   }
-  #vice-smart .v-player-bank .v-toolbar {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank .v-toolbar {
     flex-direction: row;
     gap: 4px;
   }
-  #vice-smart .v-player-bank .v-toolbar .v-action-cell {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank .v-toolbar .v-action-cell {
     flex: 0 1 92px;
   }
-  #vice-smart .v-player-bank .v-toolbar .v-button {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank .v-toolbar .v-button {
     padding: 4px;
     font-size: 11px;
   }
 }
 @media (max-width: 420px) {
-  #vice-smart .v-main {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-main {
     padding-bottom: 178px;
   }
-  #vice-smart .v-player-bank {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank {
     grid-template-columns: 1fr;
   }
-  #vice-smart .v-player-bank .v-toolbar .v-action-cell {
+  #vice-smart:where(:not([data-layout="desktop"])) .v-player-bank .v-toolbar .v-action-cell {
     flex: 1 1 0;
   }
 }
@@ -2296,4 +2296,243 @@ select {
 }
 #vice-smart #v-tutorial-done h2 {
   margin-top: 0;
+}
+
+/* On phones, keep the hand readable and the turn buttons under your thumb. */
+#vice-smart .v-mobile-toggle,
+#vice-smart .v-mobile-hand-tip {
+  display: none;
+}
+#vice-smart .v-mobile-details {
+  display: contents;
+}
+#vice-smart[data-layout="mobile"] {
+  max-width: 430px;
+}
+#vice-smart:where([data-layout="mobile"]) h1 {
+  font-size: 27px;
+}
+@media (max-width: 899px) {
+  #vice-smart[data-layout="desktop"] {
+    min-width: 900px;
+  }
+  #vice-smart[data-layout="desktop"] .v-player-bank {
+    position: static;
+    width: auto;
+    transform: none;
+  }
+}
+#vice-smart .v-layout-picker {
+  position: sticky;
+  left: 0;
+  max-width: 100vw;
+  padding: 4px 10px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #46594a;
+  background: #17271f;
+  font-size: 13px;
+}
+#vice-smart .v-layout-picker select {
+  min-height: 32px;
+  width: auto;
+  padding: 3px 7px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-layout-picker select {
+  min-height: 44px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-game-board {
+  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+}
+#vice-smart:where([data-layout="mobile"]) .v-header {
+  padding: 10px 12px;
+  gap: 8px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-header-actions {
+  max-width: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-header-actions .v-button,
+#vice-smart:where([data-layout="mobile"]) .v-mobile-toggle {
+  min-height: 44px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 12px 10px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-layout,
+#vice-smart:where([data-layout="mobile"]) .v-player-content {
+  display: contents;
+}
+#vice-smart:where([data-layout="mobile"]) .v-last-business {
+  order: 1;
+}
+#vice-smart:where([data-layout="mobile"]) .v-race {
+  order: 2;
+  margin: 0 -12px;
+  padding: 7px 12px;
+  gap: 6px 10px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-race-title {
+  gap: 4px;
+  font-size: 12px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-race-title strong {
+  font-size: 17px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-pips {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-goal {
+  margin: 0;
+  font-size: 11px;
+  text-align: center;
+}
+#vice-smart:where([data-layout="mobile"]) .v-goal span {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-guide {
+  order: 3;
+  margin: 0;
+  padding: 9px 11px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-guide .v-steps {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-guide h2 {
+  font-size: 16px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-guide p {
+  font-size: 13px;
+  margin: 3px 0 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-actions {
+  position: fixed;
+  inset: auto auto 0 50%;
+  transform: translateX(-50%);
+  width: min(100%, 430px);
+  z-index: 12;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: #17271f;
+  border-top: 1px solid #53634f;
+  box-shadow: 0 -4px 12px #101b1680;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-actions .v-button {
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 8px;
+  font-size: 14px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-actions .v-action-help {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank {
+  order: 4;
+  position: static;
+  transform: none;
+  z-index: auto;
+  width: auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 6px 8px;
+  gap: 4px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resources {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#vice-smart:where([data-layout="mobile"])
+  .v-player-bank
+  .v-resources:has(.v-resource:nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resource-title {
+  font-size: 10px;
+  min-height: 24px;
+  align-items: flex-start;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-toolbar .v-action-cell {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-toolbar .v-button {
+  flex: 1;
+  min-height: 44px;
+  font-size: 12px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-decision {
+  order: 5;
+  margin: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-hand-section {
+  order: 6;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(152px, 47vw, 210px);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  padding: 5px 4px 10px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-character {
+  max-width: none;
+  scroll-snap-align: start;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-button {
+  min-height: 44px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-empire-section {
+  order: 7;
+}
+#vice-smart:where([data-layout="mobile"]) .v-rival-section {
+  order: 8;
+}
+#vice-smart:where([data-layout="mobile"]) #v-operators-section {
+  order: 9;
+}
+#vice-smart:where([data-layout="mobile"]) #v-recap {
+  order: 10;
+}
+#vice-smart:where([data-layout="mobile"]) .v-footer {
+  order: 11;
+}
+#vice-smart:where([data-layout="mobile"]) .v-main > :is(.v-section, .v-recap, .v-footer) {
+  margin-block: 0;
+  min-width: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-mobile-fold .v-section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  margin-bottom: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-mobile-fold[data-mobile-expanded="false"] .v-mobile-details,
+#vice-smart:where([data-layout="mobile"]) .v-desktop-hand-tip {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-mobile-toggle {
+  display: block;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 13px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-mobile-hand-tip {
+  display: inline;
+}
+#vice-smart:where([data-layout="mobile"]) .v-lobby-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#vice-smart:where([data-layout="mobile"]) .v-lobby-actions .v-button {
+  min-height: 48px;
 }

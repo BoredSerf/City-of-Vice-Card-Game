@@ -9,6 +9,10 @@
 </head>
 <body>
 <main id="vice-smart" aria-label="City of Vice card game">
+<div class="v-layout-picker">
+  <label for="v-layout">Layout</label>
+  <select id="v-layout"><option value="auto">Auto</option><option value="mobile">Mobile</option><option value="desktop">Desktop</option></select>
+</div>
 <section id="v-lobby" aria-live="polite"></section>
 <section id="v-operator-fx" hidden aria-live="polite" aria-label="Operator ability resolving"></section>
 <dialog id="v-tutorial-done" aria-labelledby="v-tutorial-done-title">
@@ -30,9 +34,9 @@
       <div class="v-enemy"><div class="v-race-title"><span>Rival’s businesses</span><strong id="v-rival-score">1 / 12</strong></div><div id="v-rival-pips" class="v-pips" aria-hidden="true"></div></div>
     </div>
     <section id="v-winner" class="v-victory" aria-live="polite" hidden></section>
-    <section class="v-section v-rival-section" aria-label="Rival’s active cards">
-      <div class="v-section-head"><h2>Rival empire</h2><span id="v-rival-count" class="v-secondary"></span></div>
-      <div id="v-rival-resources" class="v-rival-bank"></div><div id="v-rival-cards" class="v-mini-grid"></div>
+    <section class="v-section v-rival-section v-mobile-fold" data-mobile-expanded="false" aria-label="Rival’s active cards">
+      <div class="v-section-head"><h2>Rival empire</h2><span id="v-rival-count" class="v-secondary"></span><button type="button" class="v-button v-mobile-toggle" data-action="mobile-fold" aria-controls="v-rival-details" aria-expanded="false" aria-label="Toggle rival empire cards">Show cards</button></div>
+      <div id="v-rival-details" class="v-mobile-details"><div id="v-rival-resources" class="v-rival-bank"></div><div id="v-rival-cards" class="v-mini-grid"></div></div>
     </section>
     <section class="v-turn-guide" aria-label="Your next step">
       <div class="v-guide-copy"><div id="v-steps" class="v-steps" aria-label="Turn steps"></div><h2 id="v-guide-title">Collect your income</h2><p id="v-guide-help">Your business earns one resource.</p></div>
@@ -49,14 +53,14 @@
     </section>
     <section id="v-decision" class="v-decision" aria-labelledby="v-decision-title" hidden></section>
     <section class="v-section v-hand-section" aria-label="Cards in your hand">
-      <div class="v-section-head"><h2>Hand <span id="v-hand-count" class="v-count">3 / 7</span></h2><span class="v-secondary">Activate, cash or hold</span></div>
-      <div id="v-hand" class="v-grid"></div>
+      <div class="v-section-head"><h2>Hand <span id="v-hand-count" class="v-count">3 / 7</span></h2><span class="v-secondary v-desktop-hand-tip">Activate, cash or hold</span><span class="v-secondary v-mobile-hand-tip">Swipe for more cards</span></div>
+      <div id="v-hand" class="v-grid" tabindex="0" aria-label="Cards in hand"></div>
     </section>
-    <section class="v-section v-empire-section" aria-label="Your active businesses">
-      <div class="v-section-head"><h2>Your empire <span id="v-empire-count" class="v-count">1 / 12</span></h2></div>
-      <p id="v-capacity" class="v-capacity"></p>
+    <section class="v-section v-empire-section v-mobile-fold" data-mobile-expanded="false" aria-label="Your active businesses">
+      <div class="v-section-head"><h2>Your empire <span id="v-empire-count" class="v-count">1 / 12</span></h2><button type="button" class="v-button v-mobile-toggle" data-action="mobile-fold" aria-controls="v-empire-details" aria-expanded="false" aria-label="Toggle your empire cards">Show cards</button></div>
+      <div id="v-empire-details" class="v-mobile-details"><p id="v-capacity" class="v-capacity"></p>
       <div id="v-empire" class="v-mini-grid"></div>
-      <p id="v-crew-status" class="v-section-note"></p>
+      <p id="v-crew-status" class="v-section-note"></p></div>
     </section>
     <section id="v-operators-section" class="v-section" aria-label="Your activated operators" hidden>
       <div class="v-section-head"><h2>Your operators <span id="v-operator-count" class="v-count">0 / 2 active</span></h2><span class="v-secondary">Activation paid · single use</span></div><div id="v-operators" class="v-grid"></div>
