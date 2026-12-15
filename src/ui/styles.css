@@ -2240,3 +2240,6 @@ select {
     flex: 1 1 0;
   }
 }
+#vice-smart :is(.v-character, .v-catalog-card, .v-opening-choice)[style*="--v-card-color:#eee9d9"] {
+  border-color: #a29e93;
+}
