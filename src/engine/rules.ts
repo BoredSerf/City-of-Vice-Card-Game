@@ -124,11 +124,19 @@ export function checkWin(s: GameState): boolean {
       return true;
     }
   for (const who of [0, 1] as const)
-    if (bizCount(s.players[who]) >= 12 && legitCount(s.players[who]) >= 3) {
+    if (
+      s.tutorial
+        ? illegalCount(s.players[who]) >= 3
+        : bizCount(s.players[who]) >= 12 && legitCount(s.players[who]) >= 3
+    ) {
       s.winner = who;
       s.winReason = "expansion";
       s.phase = "over";
-      record(s, (who === 0 ? "You win" : "Rival wins") + " with 12 active businesses.");
+      record(
+        s,
+        (who === 0 ? "You win" : "Rival wins") +
+          (s.tutorial ? " with 3 active distributors." : " with 12 active businesses."),
+      );
       return true;
     }
   return false;

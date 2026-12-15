@@ -23,7 +23,7 @@ const crewBonusReference = (): string =>
 
 /** Counts a finished game towards achievements, once. */
 export function recordAchievements(ui: Ui, session: Session): void {
-  if (session.game.winner === null || session.achievementsRecorded) return;
+  if (session.game.tutorial || session.game.winner === null || session.achievementsRecorded) return;
   session.achievementsRecorded = true;
   const { record, unlocked } = recordOutcome(ui.achievements, session.game);
   ui.achievements = record;
@@ -32,7 +32,7 @@ export function recordAchievements(ui: Ui, session: Session): void {
 }
 
 function rulesPage(ui: Ui): string {
-  const rules = el(ui, "v-rules").querySelector(".v-rules");
+  const rules = el(ui, "v-standard-rules");
   return (
     '<div class="v-rules-page"><div class="v-rules-page-head"><h1>Rules</h1><button type="button" class="v-button v-dark-button" data-action="main-menu">Main menu</button></div><div class="v-rules">' +
     (rules ? rules.innerHTML : "") +
@@ -119,15 +119,20 @@ function titlePage(ui: Ui): string {
         ? "VICTORY"
         : "EMPIRE LOST"
     : "City of Vice";
-  const detail = over
-    ? violent
-      ? won
-        ? "Your rival has no active distributors remaining."
-        : "You have no active distributors remaining."
-      : won
-        ? "The city is yours. You reached 12 active businesses."
-        : "Your rival rules the city with 12 active businesses."
-    : "Make deals. Crush rivals. Seize the city.";
+  const tutorial = over && session?.game.tutorial === true;
+  const detail = tutorial
+    ? won
+      ? "Tutorial complete. Start a new game to play with the full deck."
+      : "Your rival won this practice match. Try again or head to the main menu."
+    : over
+      ? violent
+        ? won
+          ? "Your rival has no active distributors remaining."
+          : "You have no active distributors remaining."
+        : won
+          ? "The city is yours. You reached 12 active businesses."
+          : "Your rival rules the city with 12 active businesses."
+      : "Make deals. Crush rivals. Seize the city.";
   const artAlt = over
     ? won
       ? "A victorious crew celebrates above the city."
@@ -165,9 +170,14 @@ function titlePage(ui: Ui): string {
     "</p>" +
     unlocks +
     unreadable +
-    '<div class="v-lobby-actions"><button type="button" class="v-button v-primary" data-action="opening">' +
-    (over ? (won ? "Play again" : "Try again") : "New game") +
+    '<div class="v-lobby-actions"><button type="button" class="v-button v-primary" data-action="' +
+    (tutorial
+      ? 'tutorial">Try tutorial again'
+      : 'opening">' + (over ? (won ? "Play again" : "Try again") : "New game")) +
     "</button>" +
+    (!over
+      ? '<button type="button" class="v-button v-dark-button" data-action="tutorial">Tutorial</button>'
+      : "") +
     (resumable
       ? '<button type="button" class="v-button v-dark-button" data-action="resume">Resume game</button>'
       : "") +

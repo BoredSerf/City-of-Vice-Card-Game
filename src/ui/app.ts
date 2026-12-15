@@ -5,7 +5,7 @@
  * this call's closure, so several mounts can coexist.
  */
 import {
-  COLORS,
+  gameColors,
   activationCost,
   apply,
   autoPayment,
@@ -16,6 +16,7 @@ import {
   isColor,
   legalTurn,
   newGame,
+  newTutorial,
   resourceLimit,
   rivalStep,
   total,
@@ -24,6 +25,7 @@ import {
 import type { Color, Command, GameState, LogEntry } from "../engine/index.ts";
 import { loadAchievements } from "../app/achievements.ts";
 import { clearSession, loadSession, newSession, saveSession } from "../app/storage.ts";
+import type { Session } from "../app/storage.ts";
 import { renderBoard, renderCatalog } from "./board.ts";
 import { el, focusOn, scrollTo } from "./context.ts";
 import type { Panel, Screen, Ui } from "./context.ts";
@@ -109,6 +111,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   const seed = options.seed ?? randomSeed;
   const pending = new Set<() => void>();
   let rivalTimer: (() => void) | null = null;
+  let beforeTutorial: Session | null = null;
 
   applyCardArt(root);
   const loaded = loadSession(storage);
@@ -175,7 +178,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   }
 
   function save(): void {
-    if (ui.session) saveSession(storage, ui.session);
+    if (ui.session && !ui.session.game.tutorial) saveSession(storage, ui.session);
   }
 
   function render(): void {
@@ -250,8 +253,26 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
 
   function show(screen: Screen): void {
     stopRival();
+    if (screen === "menu" && ui.session?.game.tutorial) {
+      ui.session = beforeTutorial;
+      beforeTutorial = null;
+      ui.fxQueue = [];
+      ui.catalogPage = 0;
+    }
     ui.panel = null;
     ui.screen = screen;
+    render();
+  }
+
+  function startTutorial(): void {
+    stopRival();
+    if (!ui.session?.game.tutorial) beforeTutorial = ui.session;
+    ui.session = newSession(newTutorial(seed()));
+    ui.fxQueue = [];
+    ui.catalogPage = 0;
+    ui.panel = null;
+    ui.screen = "game";
+    tell("Start by collecting Leaf. Use it to activate Drew Moss or cash a card for another resource.");
     render();
   }
 
@@ -375,6 +396,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (pressed === "show-rules") return show("rules");
     if (pressed === "show-achievements") return show("achievements");
     if (pressed === "opening") return openingScreen();
+    if (pressed === "tutorial") return startTutorial();
     if (pressed === "resume") {
       const session = ui.session;
       if (!session || session.game.winner !== null) return;
@@ -437,20 +459,25 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     }
     if (action === "catalog-page") {
       const direction = Number(button.dataset.direction) || 0;
-      ui.catalogPage = Math.max(0, Math.min(2, ui.catalogPage + direction));
+      ui.catalogPage = Math.max(0, Math.min(game.tutorial ? 1 : 2, ui.catalogPage + direction));
       const focus = focusedAction();
       renderCatalog(ui);
       restoreFocus(focus);
       return;
     }
     if (action === "new") return showPanel({ type: "new" });
-    if (action === "restart") return openingScreen();
+    if (action === "restart") return game.tutorial ? startTutorial() : openingScreen();
 
     // Turn flow.
     if (action === "end") {
       if (game.winner !== null || game.current !== 0) return;
       if (game.phase === "ready")
-        return act({ type: "collect_income" }, "Income collected. Take as many actions as you can afford.");
+        return act(
+          { type: "collect_income" },
+          game.tutorial
+            ? "You collected Leaf. Activate Drew Moss, or cash a card to get another color."
+            : "Income collected. Take as many actions as you can afford.",
+        );
       if (game.phase === "trim") return showPanel({ type: "trim" });
       if (legalTurn(game, 0)) beginRival();
       return;
@@ -540,22 +567,22 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       return;
     }
     if (action === "draw-confirm" && panel?.type === "draw") {
-      const payment = COLORS.flatMap((c) => Array<Color>(panel.picks[c]).fill(c));
+      const payment = gameColors(game).flatMap((c) => Array<Color>(panel.picks[c]).fill(c));
       return act({ type: "draw", payment, useDocksBonus: panel.useDocksBonus });
     }
 
     // Trading.
     if (action === "trade") {
       const rate = tradeRate(p);
-      const from = COLORS.find((c) => p.res[c] >= rate);
+      const from = gameColors(game).find((c) => p.res[c] >= rate);
       if (!from) return refuse(tradeReason(game));
-      showPanel({ type: "trade", from, to: COLORS.find((c) => c !== from) });
+      showPanel({ type: "trade", from, to: gameColors(game).find((c) => c !== from) });
       return;
     }
     if (action === "trade-from" && panel?.type === "trade") {
       if (!isColor(color)) return;
       panel.from = color;
-      if (panel.to === color) panel.to = COLORS.find((c) => c !== color);
+      if (panel.to === color) panel.to = gameColors(game).find((c) => c !== color);
       refreshPanel();
       return;
     }

@@ -359,3 +359,25 @@ it("shows and allows free operator activation with The Burbs", () => {
   click('[data-action="activate"][data-id="30"]');
   expect(find('#v-operators [data-id="30"]')).not.toBeNull();
 });
+
+it("starts the three-color tutorial from the main menu without replacing a saved game", () => {
+  saveSession(localStorage, newSession(dealt(9, 0)));
+  const before = localStorage.getItem(SAVE_KEY);
+  start();
+  const buttons = [...document.querySelectorAll("#v-lobby .v-lobby-actions button")];
+  expect(buttons.slice(0, 2).map((b) => b.textContent)).toEqual(["New game", "Tutorial"]);
+  click('[data-action="tutorial"]');
+  expect(text("#v-game-mode")).toContain("Tutorial");
+  expect(text("#v-game-goal")).toBe("Win with 3 active distributors");
+  expect(document.querySelectorAll("#v-resources .v-resource")).toHaveLength(3);
+  expect(text("#v-resources")).not.toContain("Tar");
+  click("#v-end");
+  click('#v-hand [data-action="activate"][data-id="19"]');
+  expect(text("#v-player-score")).toBe("2 / 3");
+  expect(localStorage.getItem(SAVE_KEY)).toBe(before);
+  click('#v-game-board [data-action="main-menu"]');
+  click('[data-action="resume"]');
+  expect(text("#v-game-mode")).toBe("36-card base game");
+  expect(document.querySelectorAll("#v-resources .v-resource")).toHaveLength(6);
+  expect(localStorage.getItem(ACHIEVEMENT_KEY)).toBeNull();
+});

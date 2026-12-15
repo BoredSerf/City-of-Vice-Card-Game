@@ -1,6 +1,6 @@
 /** The decision box: payment choices, targets, card details and forced steps. */
 import {
-  COLORS,
+  gameColors,
   CREW_BONUSES,
   activationCost,
   capacity,
@@ -54,6 +54,7 @@ interface PanelView {
 
 function panelView(game: GameState, panel: Panel): PanelView {
   const p = game.players[0];
+  const colors = gameColors(game);
   const rival = game.players[1];
   switch (panel.type) {
     case "draw": {
@@ -76,28 +77,30 @@ function panelView(game: GameState, panel: Panel): PanelView {
               "</button></div>"
             : "") +
           '<div class="v-payment">' +
-          COLORS.map(
-            (c) =>
-              '<div class="v-pay-option"><span>' +
-              token(c) +
-              " · " +
-              p.res[c] +
-              ' held</span><div class="v-stepper"><button type="button" data-action="pay-minus" data-color="' +
-              c +
-              '" aria-label="Spend one less ' +
-              resourceName(c) +
-              '"' +
-              blockedAttr(!panel.picks[c]) +
-              ">&minus;</button><b>" +
-              panel.picks[c] +
-              '</b><button type="button" data-action="pay-plus" data-color="' +
-              c +
-              '" aria-label="Spend one more ' +
-              resourceName(c) +
-              '"' +
-              blockedAttr(panel.picks[c] >= p.res[c] || spent >= p.drawPrice) +
-              ">+</button></div></div>",
-          ).join("") +
+          colors
+            .map(
+              (c) =>
+                '<div class="v-pay-option"><span>' +
+                token(c) +
+                " · " +
+                p.res[c] +
+                ' held</span><div class="v-stepper"><button type="button" data-action="pay-minus" data-color="' +
+                c +
+                '" aria-label="Spend one less ' +
+                resourceName(c) +
+                '"' +
+                blockedAttr(!panel.picks[c]) +
+                ">&minus;</button><b>" +
+                panel.picks[c] +
+                '</b><button type="button" data-action="pay-plus" data-color="' +
+                c +
+                '" aria-label="Spend one more ' +
+                resourceName(c) +
+                '"' +
+                blockedAttr(panel.picks[c] >= p.res[c] || spent >= p.drawPrice) +
+                ">+</button></div></div>",
+            )
+            .join("") +
           '</div><button type="button" class="v-button v-primary" data-action="draw-confirm"' +
           blockedAttr(spent !== p.drawPrice) +
           ">Spend " +
@@ -136,21 +139,23 @@ function panelView(game: GameState, panel: Panel): PanelView {
         body:
           costTokens(fixed) +
           '<div class="v-choice-row">' +
-          COLORS.map((c) => {
-            const available =
-              p.res[c] - fixed.filter((x) => x === c).length - panel.picks.filter((x) => x === c).length;
-            return (
-              '<button type="button" class="v-button" data-action="generic-pick" data-color="' +
-              c +
-              '"' +
-              blockedAttr(available <= 0 || panel.picks.length >= count) +
-              ">" +
-              token(c) +
-              " · " +
-              Math.max(0, available) +
-              " available</button>"
-            );
-          }).join("") +
+          colors
+            .map((c) => {
+              const available =
+                p.res[c] - fixed.filter((x) => x === c).length - panel.picks.filter((x) => x === c).length;
+              return (
+                '<button type="button" class="v-button" data-action="generic-pick" data-color="' +
+                c +
+                '"' +
+                blockedAttr(available <= 0 || panel.picks.length >= count) +
+                ">" +
+                token(c) +
+                " · " +
+                Math.max(0, available) +
+                " available</button>"
+              );
+            })
+            .join("") +
           "</div><p>Chosen: " +
           (panel.picks.length ? costText(panel.picks) : "None") +
           '</p><div class="v-choice-row"><button type="button" class="v-button" data-action="generic-reset">Clear</button><button type="button" class="v-button v-primary" data-action="generic-confirm"' +
@@ -165,33 +170,37 @@ function panelView(game: GameState, panel: Panel): PanelView {
         text: "Give " + rate + " resources of one type to receive one of another.",
         body:
           '<p>Give:</p><div class="v-choice-row">' +
-          COLORS.map(
-            (c) =>
-              '<button type="button" class="v-button' +
-              (c === panel.from ? " v-card-primary" : "") +
-              '" data-action="trade-from" data-color="' +
-              c +
-              '"' +
-              blockedAttr(p.res[c] < rate) +
-              ">" +
-              inlineToken(c, rate + " " + resourceName(c)) +
-              " · " +
-              p.res[c] +
-              " held</button>",
-          ).join("") +
+          colors
+            .map(
+              (c) =>
+                '<button type="button" class="v-button' +
+                (c === panel.from ? " v-card-primary" : "") +
+                '" data-action="trade-from" data-color="' +
+                c +
+                '"' +
+                blockedAttr(p.res[c] < rate) +
+                ">" +
+                inlineToken(c, rate + " " + resourceName(c)) +
+                " · " +
+                p.res[c] +
+                " held</button>",
+            )
+            .join("") +
           '</div><p>Receive:</p><div class="v-choice-row">' +
-          COLORS.map(
-            (c) =>
-              '<button type="button" class="v-button' +
-              (c === panel.to ? " v-card-primary" : "") +
-              '" data-action="trade-to" data-color="' +
-              c +
-              '"' +
-              blockedAttr(c === panel.from) +
-              ">" +
-              inlineToken(c, "1 " + resourceName(c)) +
-              "</button>",
-          ).join("") +
+          colors
+            .map(
+              (c) =>
+                '<button type="button" class="v-button' +
+                (c === panel.to ? " v-card-primary" : "") +
+                '" data-action="trade-to" data-color="' +
+                c +
+                '"' +
+                blockedAttr(c === panel.from) +
+                ">" +
+                inlineToken(c, "1 " + resourceName(c)) +
+                "</button>",
+            )
+            .join("") +
           '</div><div class="v-choice-row"><button type="button" class="v-button v-primary" data-action="trade-confirm"' +
           blockedAttr(!panel.from || !panel.to || panel.from === panel.to) +
           ">Confirm trade</button></div>",
@@ -249,7 +258,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
             ? ""
             : "<p>You receive " + inlineToken(c.color, "1 " + resourceName(c.color)) + ".</p>") +
           '<div class="v-choice-row">' +
-          (c.type === "legit" ? COLORS : [c.color])
+          (c.type === "legit" ? colors : [c.color])
             .map(
               (color) =>
                 '<button type="button" class="v-button v-primary" data-action="cash-confirm" data-id="' +
@@ -410,7 +419,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
               (c.ability === "buy" ? "twice the target’s cost." : "the target’s cost.") +
               "</p>"
             : "") +
-          (c.type === "illegal"
+          (c.type === "illegal" && !game.tutorial
             ? '<button type="button" class="v-button" data-action="crew" data-id="' +
               c.id +
               '">' +
@@ -453,18 +462,20 @@ function panelView(game: GameState, panel: Panel): PanelView {
           "Discard " + excess + " excess resource" + (excess === 1 ? "" : "s") + " before taking actions.",
         body:
           '<div class="v-choice-row">' +
-          COLORS.map(
-            (color) =>
-              '<button type="button" class="v-button" data-action="trim" data-color="' +
-              color +
-              '"' +
-              blockedAttr(!p.res[color]) +
-              ">Discard " +
-              inlineToken(color, "1 " + resourceName(color)) +
-              " · " +
-              p.res[color] +
-              " held</button>",
-          ).join("") +
+          colors
+            .map(
+              (color) =>
+                '<button type="button" class="v-button" data-action="trim" data-color="' +
+                color +
+                '"' +
+                blockedAttr(!p.res[color]) +
+                ">Discard " +
+                inlineToken(color, "1 " + resourceName(color)) +
+                " · " +
+                p.res[color] +
+                " held</button>",
+            )
+            .join("") +
           "</div>",
       };
     }
@@ -473,7 +484,10 @@ function panelView(game: GameState, panel: Panel): PanelView {
       return {
         heading: "Cash one legit business",
         text: "You drew a fourth legit business. Choose any inactive legit business, including the one just drawn, and take one resource.",
-        body: '<div class="v-forced-legit-grid">' + choices.map(forcedLegitCardView).join("") + "</div>",
+        body:
+          '<div class="v-forced-legit-grid">' +
+          choices.map((id) => forcedLegitCardView(game, id)).join("") +
+          "</div>",
       };
     }
     case "new":

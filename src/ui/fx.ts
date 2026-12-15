@@ -11,6 +11,7 @@ import { escapeHTML, portrait } from "./html.ts";
  * Returns true while the announcement is waiting for its OK.
  */
 export function showVictoryWarning(ui: Ui, session: Session): boolean {
+  if (session.game.tutorial) return false;
   const [you, rival] = session.game.players;
   const nearWin = (p: typeof you) => bizCount(p) >= 11 && legitCount(p) >= 2;
   const near: [boolean, boolean] = [nearWin(you), nearWin(rival)];

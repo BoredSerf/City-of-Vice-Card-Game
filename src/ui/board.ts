@@ -1,8 +1,10 @@
 /** Fills the game board from the current session. Reads state; never changes it. */
 import {
   CARDS,
-  COLORS,
-  bizCount,
+  TUTORIAL_CARDS,
+  gameColors,
+  victoryTarget,
+  victoryProgress,
   capacity,
   card,
   crewBonus,
@@ -33,8 +35,8 @@ function setAction(ui: Ui, id: string, label: string, reason: string): void {
   el(ui, id + "-help").textContent = reason || "";
 }
 
-const pips = (count: number): string =>
-  Array.from({ length: 12 }, (_, i) => '<span class="v-pip ' + (i < count ? "on" : "") + '"></span>').join(
+const pips = (count: number, goal = 12): string =>
+  Array.from({ length: goal }, (_, i) => '<span class="v-pip ' + (i < count ? "on" : "") + '"></span>').join(
     "",
   );
 
@@ -61,7 +63,9 @@ export function renderRecap(ui: Ui, session: Session): void {
 
 export function renderCatalog(ui: Ui): void {
   const page = ui.catalogPage;
-  el(ui, "v-roster").innerHTML = CARDS.slice(page * 12, page * 12 + 12)
+  const cards = ui.session?.game.tutorial ? TUTORIAL_CARDS : CARDS;
+  el(ui, "v-roster").innerHTML = cards
+    .slice(page * 12, page * 12 + 12)
     .map(
       (c) =>
         '<button type="button" class="v-catalog-card ' +
@@ -81,9 +85,10 @@ export function renderCatalog(ui: Ui): void {
         "</span></span></button>",
     )
     .join("");
-  el(ui, "v-page-label").textContent = page * 12 + 1 + "–" + (page * 12 + 12) + " of 36";
+  el(ui, "v-page-label").textContent =
+    page * 12 + 1 + "–" + Math.min(page * 12 + 12, cards.length) + " of " + cards.length;
   buttonEl(ui, "v-prev-page").disabled = page === 0;
-  buttonEl(ui, "v-next-page").disabled = page === 2;
+  buttonEl(ui, "v-next-page").disabled = (page + 1) * 12 >= cards.length;
 }
 
 function endLabel(game: GameState): string {
@@ -127,10 +132,21 @@ export function renderBoard(ui: Ui, session: Session): void {
     )
     .join("");
 
-  el(ui, "v-player-score").textContent = bizCount(p) + " / 12";
-  el(ui, "v-player-pips").innerHTML = pips(bizCount(p));
-  el(ui, "v-rival-score").textContent = bizCount(a) + " / 12";
-  el(ui, "v-rival-pips").innerHTML = pips(bizCount(a));
+  const goal = victoryTarget(game);
+  const playerProgress = victoryProgress(game, p);
+  const rivalProgress = victoryProgress(game, a);
+  el(ui, "v-game-mode").textContent = game.tutorial
+    ? "Tutorial · Leaf, Crystal & Powder"
+    : "36-card base game";
+  el(ui, "v-game-goal").textContent = game.tutorial
+    ? "Win with 3 active distributors"
+    : "Win with 12 businesses, including 3 legit businesses";
+  el(ui, "v-standard-rules").hidden = game.tutorial === true;
+  el(ui, "v-tutorial-rules").hidden = game.tutorial !== true;
+  el(ui, "v-player-score").textContent = playerProgress + " / " + goal;
+  el(ui, "v-player-pips").innerHTML = pips(playerProgress, goal);
+  el(ui, "v-rival-score").textContent = rivalProgress + " / " + goal;
+  el(ui, "v-rival-pips").innerHTML = pips(rivalProgress, goal);
 
   el(ui, "v-resource-total").textContent = total(p.res) + " / " + resourceLimit(p);
   el(ui, "v-next-income").textContent =
@@ -138,24 +154,26 @@ export function renderBoard(ui: Ui, session: Session): void {
     total(inc) +
     " resources" +
     (hasCrewBonus(p, "Night Shift") ? " + 1 Night Shift bonus" : "");
-  el(ui, "v-resources").innerHTML = COLORS.map(
-    (c) =>
-      '<div class="v-resource" style="' +
-      colorStyle(c) +
-      '"><span class="v-resource-title">' +
-      dot(c) +
-      resourceName(c) +
-      "</span><strong>" +
-      p.res[c] +
-      '</strong><span class="v-secondary">+' +
-      inc[c] +
-      " / turn</span></div>",
-  ).join("");
+  el(ui, "v-resources").innerHTML = gameColors(game)
+    .map(
+      (c) =>
+        '<div class="v-resource" style="' +
+        colorStyle(c) +
+        '"><span class="v-resource-title">' +
+        dot(c) +
+        resourceName(c) +
+        "</span><strong>" +
+        p.res[c] +
+        '</strong><span class="v-secondary">+' +
+        inc[c] +
+        " / turn</span></div>",
+    )
+    .join("");
 
   setAction(ui, "v-draw", "Draw 1 (Cost " + p.drawPrice + ")", drawReason(game));
   setAction(ui, "v-trade", "Trade " + tradeRate(p) + " for 1", tradeReason(game));
   buttonEl(ui, "v-swap").disabled = !!swapReason(game);
-  el(ui, "v-new-game").hidden = over;
+  el(ui, "v-new-game").hidden = over || game.tutorial === true;
   const end = buttonEl(ui, "v-end");
   end.textContent = endLabel(game);
   end.disabled = game.current === 1 && !over;
@@ -168,27 +186,29 @@ export function renderBoard(ui: Ui, session: Session): void {
   el(ui, "v-hand").innerHTML =
     p.hand.map((id) => cardView(game, id)).join("") ||
     '<p class="v-empty">No cards in hand. Draw a card to grow your businesses.</p>';
-  el(ui, "v-empire-count").textContent = bizCount(p) + " / 12";
-  el(ui, "v-capacity").textContent =
-    "Legit businesses: " +
-    legitPossessionCount(p) +
-    " / 3 possessed · " +
-    legitCount(p) +
-    " / 3 active to win · " +
-    (hasCrewBonus(p, "Arts District")
-      ? "Distributor slots: unlimited"
-      : "Distributor slots: " +
-        illegalCount(p) +
-        " / " +
-        capacity(p) +
-        " · " +
-        Math.max(0, capacity(p) - illegalCount(p)) +
-        " open");
+  el(ui, "v-empire-count").textContent = playerProgress + " / " + goal;
+  el(ui, "v-capacity").textContent = game.tutorial
+    ? "Build 3 active distributors to win this practice match."
+    : "Legit businesses: " +
+      legitPossessionCount(p) +
+      " / 3 possessed · " +
+      legitCount(p) +
+      " / 3 active to win · " +
+      (hasCrewBonus(p, "Arts District")
+        ? "Distributor slots: unlimited"
+        : "Distributor slots: " +
+          illegalCount(p) +
+          " / " +
+          capacity(p) +
+          " · " +
+          Math.max(0, capacity(p) - illegalCount(p)) +
+          " open");
   el(ui, "v-empire").innerHTML =
     p.active
       .filter((id) => card(id).type !== "operator")
       .map((id) => cardView(game, id, "active"))
       .join("") || '<p class="v-empty">No active businesses.</p>';
+  el(ui, "v-crew-status").hidden = game.tutorial === true;
   const bonuses = crewBonus(p);
   el(ui, "v-crew-status").textContent = bonuses
     ? bonuses + " crew bonus" + (bonuses === 1 ? "" : "es") + " active"
@@ -200,8 +220,10 @@ export function renderBoard(ui: Ui, session: Session): void {
   el(ui, "v-operators").innerHTML = operators.map((id) => cardView(game, id, "operator")).join("");
 
   el(ui, "v-rival-count").textContent =
-    bizCount(a) +
-    " / 12 businesses · " +
+    rivalProgress +
+    " / " +
+    goal +
+    (game.tutorial ? " distributors · " : " businesses · ") +
     a.hand.length +
     " / 7 in hand · " +
     legitPossessionCount(a) +
@@ -210,9 +232,9 @@ export function renderBoard(ui: Ui, session: Session): void {
     " / " +
     operatorLimit(a) +
     " operators";
-  el(ui, "v-rival-resources").innerHTML = COLORS.map((c) => token(c, a.res[c] + " " + resourceName(c))).join(
-    "",
-  );
+  el(ui, "v-rival-resources").innerHTML = gameColors(game)
+    .map((c) => token(c, a.res[c] + " " + resourceName(c)))
+    .join("");
   el(ui, "v-rival-cards").innerHTML =
     a.active.map((id) => cardView(game, id, "active", 1)).join("") ||
     '<p class="v-empty">No active businesses.</p>';
@@ -232,7 +254,12 @@ export function renderBoard(ui: Ui, session: Session): void {
           "</li>",
       )
       .join("") || "<li>No actions yet.</li>";
-  el(ui, "v-catalog-title").textContent = "Card gallery · 36 cards · " + game.deck.length + " in draw pile";
+  el(ui, "v-catalog-title").textContent =
+    "Card gallery · " +
+    (game.tutorial ? TUTORIAL_CARDS.length : CARDS.length) +
+    " cards · " +
+    game.deck.length +
+    " in draw pile";
 
   const winner = el(ui, "v-winner");
   winner.hidden = !over;
@@ -245,6 +272,8 @@ export function renderBoard(ui: Ui, session: Session): void {
         ? game.winner === 0
           ? "The rival has no active distributors."
           : "You have no active distributors."
-        : "12 active businesses, including 3 legit businesses.") +
+        : game.tutorial
+          ? "3 active distributors reached."
+          : "12 active businesses, including 3 legit businesses.") +
       "</p>";
 }

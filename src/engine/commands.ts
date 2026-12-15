@@ -3,9 +3,9 @@
  * `apply`. Both are pure — they never modify the state passed in, and a refused
  * command returns an error and no new state.
  */
-import { card, findCard, isColor } from "./cards.ts";
+import { TUTORIAL_CARDS, TUTORIAL_COLORS, card, findCard, isColor } from "./cards.ts";
 import type { Color } from "./cards.ts";
-import { createRng } from "./rng.ts";
+import { createRng, shuffle } from "./rng.ts";
 import type { Rng } from "./rng.ts";
 import * as rules from "./rules.ts";
 import { capacity, clone, illegalCount, legalTurn, resourceLimit, total } from "./state.ts";
@@ -36,8 +36,33 @@ export function newGame(seed: number, openingId: number): Result {
   return { ok: true, state };
 }
 
+/** Practice uses real cards and normal turns, with a fixed opening for the first moves. */
+export function newTutorial(seed: number): GameState {
+  const rng = createRng(seed);
+  const state = rules.newState(rng.next);
+  state.tutorial = true;
+  state.players[0].active = [0]; // Leaf income
+  state.players[0].hand = [19, 4, 20]; // one of each tutorial color
+  state.players[1].active = [13]; // Crystal income
+  state.players[1].hand = [16, 2, 24];
+  const dealt = new Set(state.players.flatMap((p) => [...p.active, ...p.hand]));
+  state.deck = shuffle(
+    TUTORIAL_CARDS.map((c) => c.id).filter((id) => !dealt.has(id)),
+    rng.next,
+  );
+  state.rngState = rng.state;
+  return state;
+}
+
 function run(s: GameState, who: Side, cmd: Command, rng: Rng): string | null {
   const p = s.players[who];
+  const allowed = (color: unknown) => (TUTORIAL_COLORS as readonly unknown[]).includes(color);
+  if (
+    s.tutorial &&
+    ((cmd.type === "trade" && (!allowed(cmd.from) || !allowed(cmd.to))) ||
+      ((cmd.type === "cash" || cmd.type === "cash_pending_legit") && !allowed(cmd.color)))
+  )
+    return "Tutorial uses only Leaf, Crystal and Powder.";
   switch (cmd.type) {
     case "collect_income":
       // Only the opening turn collects by hand; later turns collect on hand-off.

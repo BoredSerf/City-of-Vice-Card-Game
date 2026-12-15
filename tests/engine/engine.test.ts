@@ -10,6 +10,8 @@ import {
   emptyBank,
   legalTurn,
   newGame,
+  newTutorial,
+  TUTORIAL_CARDS,
   resourceLimit,
   rivalStep,
   runRivalTurn,
@@ -382,5 +384,32 @@ describe("revised crew bonuses", () => {
     s = must(s, 0, { type: "use_operator", opId: 30, targetIds: [18] });
     expect(s.players[1].active).toHaveLength(3);
     expect(s.players[1].suspended).toEqual([2]);
+  });
+});
+
+describe("tutorial", () => {
+  it("deals only Leaf, Crystal and Powder cards and blocks trading into other colors", () => {
+    const s = newTutorial(7);
+    const cards = [...s.players.flatMap((p) => [...p.active, ...p.hand]), ...s.deck];
+    expect(new Set(cards).size).toBe(TUTORIAL_CARDS.length);
+    expect(cards.slice().sort((a, b) => a - b)).toEqual(TUTORIAL_CARDS.map((c) => c.id));
+    expect(cards.every((id) => ["Green", "Blue", "White"].includes(card(id).color))).toBe(true);
+    const ready = must(s, 0, { type: "collect_income" });
+    ready.players[0].res.Green = 4;
+    expect(apply(ready, 0, { type: "trade", from: "Green", to: "Black" }).ok).toBe(false);
+    expect(apply(ready, 0, { type: "trade", from: "Green", to: "White" }).ok).toBe(true);
+  });
+
+  it("ends at three active distributors without changing the base game's goal", () => {
+    let s = newTutorial(7);
+    s = must(s, 0, { type: "collect_income" });
+    s = must(s, 0, { type: "activate", id: 19 });
+    expect(s.winner).toBeNull();
+    s = must(s, 0, { type: "cash", id: 20, color: "White" });
+    s.players[0].res.Blue = 1;
+    const standard = structuredClone(s);
+    delete standard.tutorial;
+    expect(must(standard, 0, { type: "activate", id: 4 }).winner).toBeNull();
+    expect(must(s, 0, { type: "activate", id: 4 }).winner).toBe(0);
   });
 });

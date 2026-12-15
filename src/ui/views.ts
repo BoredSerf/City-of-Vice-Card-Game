@@ -1,5 +1,12 @@
 /** Card and crew markup that depends on the current game. */
-import { COLORS, activationCost, card, crewMembers, hasCrewBonus, resourceName } from "../engine/index.ts";
+import {
+  gameColors,
+  activationCost,
+  card,
+  crewMembers,
+  hasCrewBonus,
+  resourceName,
+} from "../engine/index.ts";
 import type { Card, GameState, Side } from "../engine/index.ts";
 import {
   CREW_SYMBOLS,
@@ -20,7 +27,7 @@ export type CardZone = "hand" | "active" | "operator";
 
 /** The crew seal on a distributor: how much of its crew `who` has active. */
 export function connectionView(game: GameState, c: Card, who: Side = 0): string {
-  if (c.type !== "illegal") return "";
+  if (c.type !== "illegal" || game.tutorial) return "";
   const count = crewMembers(c.crew).filter((x) => game.players[who].active.includes(x.id)).length;
   return (
     '<button type="button" class="v-crew-seal ' +
@@ -140,7 +147,7 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
 }
 
 /** A legit business in the forced "cash one legit business" decision. */
-export function forcedLegitCardView(id: number): string {
+export function forcedLegitCardView(game: GameState, id: number): string {
   const c = card(id);
   let content =
     '<div class="v-type-strip"><span>' + typeLabel(c) + "</span><span>" + token(c.color) + "</span></div>";
@@ -159,20 +166,22 @@ export function forcedLegitCardView(id: number): string {
   content += '<div class="v-protected">Protected from all operators</div>';
   content +=
     '<div class="v-card-actions"><strong>Cash for one resource</strong><div class="v-choice-row">' +
-    COLORS.map(
-      (color) =>
-        '<button type="button" class="v-button" data-action="legit-cash-confirm" data-id="' +
-        id +
-        '" data-color="' +
-        color +
-        '" aria-label="Cash ' +
-        escapeHTML(c.name) +
-        " for 1 " +
-        resourceName(color) +
-        '">' +
-        inlineToken(color, "1 " + resourceName(color)) +
-        "</button>",
-    ).join("") +
+    gameColors(game)
+      .map(
+        (color) =>
+          '<button type="button" class="v-button" data-action="legit-cash-confirm" data-id="' +
+          id +
+          '" data-color="' +
+          color +
+          '" aria-label="Cash ' +
+          escapeHTML(c.name) +
+          " for 1 " +
+          resourceName(color) +
+          '">' +
+          inlineToken(color, "1 " + resourceName(color)) +
+          "</button>",
+      )
+      .join("") +
     "</div></div>";
   return (
     '<article class="v-character ' +

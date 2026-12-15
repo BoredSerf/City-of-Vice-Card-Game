@@ -1,4 +1,4 @@
-import { COLORS, CREW_NAMES, card, crewMembers } from "./cards.ts";
+import { COLORS, CREW_NAMES, TUTORIAL_COLORS, card, crewMembers } from "./cards.ts";
 import type { Card, Color, CostColor } from "./cards.ts";
 
 export type Side = 0 | 1;
@@ -42,6 +42,7 @@ export const STATE_VERSION = 1;
 /** The complete, JSON-serializable game. */
 export interface GameState {
   version: number;
+  tutorial?: true;
   turn: number;
   current: Side;
   phase: Phase;
@@ -74,6 +75,11 @@ export const bizCount = (p: HasActive): number =>
   p.active.filter((id) => card(id).type !== "operator").length;
 export const illegalCount = (p: HasActive): number => countType(p.active, "illegal");
 export const legitCount = (p: HasActive): number => countType(p.active, "legit");
+export const gameColors = (game: Pick<GameState, "tutorial">): readonly Color[] =>
+  game.tutorial ? TUTORIAL_COLORS : COLORS;
+export const victoryTarget = (game: Pick<GameState, "tutorial">): number => (game.tutorial ? 3 : 12);
+export const victoryProgress = (game: Pick<GameState, "tutorial">, p: HasActive): number =>
+  game.tutorial ? illegalCount(p) : bizCount(p);
 export const operatorCount = (p: HasActive): number => countType(p.active, "operator");
 export const legitPossessionCount = (p: HasHand): number => countType([...p.active, ...p.hand], "legit");
 

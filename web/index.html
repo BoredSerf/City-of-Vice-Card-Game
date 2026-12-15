@@ -14,14 +14,14 @@
 <section id="v-victory-alert" class="v-big-alert" role="alertdialog" aria-modal="true" aria-labelledby="v-alert-title" hidden></section>
 <div id="v-game-board" hidden>
   <header class="v-header">
-    <div><span class="v-eyebrow">36-card base game</span><h1>City of <em>Vice</em></h1></div>
+    <div><span id="v-game-mode" class="v-eyebrow">36-card base game</span><h1>City of <em>Vice</em></h1></div>
     <div class="v-header-actions"><span id="v-turn" class="v-turn">Turn 1 · You</span><button type="button" class="v-button v-dark-button" data-action="rules">How to play</button><button type="button" class="v-button v-dark-button" data-action="main-menu">Main menu</button><button type="button" class="v-button v-dark-button" id="v-new-game" data-action="new">New game</button></div>
   </header>
   <div class="v-main">
     <div id="v-last-business" class="v-last-business" role="alert" hidden></div>
     <div class="v-race" aria-label="Business totals">
       <div><div class="v-race-title"><span>Your businesses</span><strong id="v-player-score">1 / 12</strong></div><div id="v-player-pips" class="v-pips" aria-hidden="true"></div></div>
-      <p class="v-goal"><strong>Win with 12 businesses, including 3 legit businesses</strong><span>No distributors loses</span></p>
+      <p class="v-goal"><strong id="v-game-goal">Win with 12 businesses, including 3 legit businesses</strong><span>No distributors loses</span></p>
       <div class="v-enemy"><div class="v-race-title"><span>Rival’s businesses</span><strong id="v-rival-score">1 / 12</strong></div><div id="v-rival-pips" class="v-pips" aria-hidden="true"></div></div>
     </div>
     <section id="v-winner" class="v-victory" aria-live="polite" hidden></section>
@@ -67,7 +67,11 @@
     </aside>
     </div>
     <footer class="v-footer">
-      <details id="v-rules"><summary>Rules &amp; card actions</summary><div class="v-rules">
+      <details id="v-rules"><summary>Rules &amp; card actions</summary><div id="v-tutorial-rules" class="v-rules" hidden>
+        <div><h3>Practice match</h3><p>Build 3 active distributors to win. Only Leaf, Crystal and Powder are in this deck. Crew bonuses aren’t used in this match.</p></div>
+        <div><h3>Your first turn</h3><p>Collect your income. Activate a distributor with one resource of its color, or cash a card for a resource. When you’re done, end your turn and let the rival play.</p></div>
+        <div><h3>Keep playing</h3><p>Draw cards, trade 4 of one resource for 1 of another, or use operators. The usual activation costs apply. A side with no active distributors loses. This match doesn’t replace your saved game or count toward achievements.</p></div>
+      </div><div id="v-standard-rules" class="v-rules">
         <div><h3>Start &amp; win</h3><p>Each player chooses one distributor to start active, then receives three cards in hand and no resources. Reach 12 active businesses, including 3 active legit businesses, to win by expansion. A player with no active distributors loses immediately, even if they still control legit businesses. Operators do not count as businesses.</p></div>
         <div><h3>Income &amp; crews</h3><p>Collect income at the start of each turn. Each active distributor produces one resource of its color. Each complete three-person crew grants the unique bonus shown on its crew seal. Legit businesses and operators produce nothing.</p></div>
         <div><h3>Activate or cash</h3><p>Pay a card’s activation cost to put it in play. A distributor or operator costs one of its color. The Burbs makes operator activation free, but ability costs still apply. A legit business costs one matching resource plus one of any color. Cash an unactivated card for one resource of its color; a legit card can be cashed for any color. Cashed cards are discarded.</p></div>

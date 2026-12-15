@@ -89,6 +89,15 @@ async function playThrough(browser, url, { offline }) {
   assert.match(await text(page, ".v-achievements-intro"), /0 of 16 earned/);
   await page.locator('#v-lobby [data-action="main-menu"]').click();
 
+  await page.locator('[data-action="tutorial"]').click();
+  assert.match(await text(page, "#v-game-mode"), /Tutorial/);
+  assert.equal(await page.locator("#v-resources .v-resource").count(), 3);
+  await page.locator(endButton).click();
+  await page.locator('#v-hand [data-action="activate"][data-id="19"]').click();
+  assert.equal((await text(page, "#v-player-score")).trim(), "2 / 3");
+  await page.locator('#v-game-board [data-action="main-menu"]').click();
+  assert.equal(await page.locator('[data-action="resume"]').count(), 0, "tutorial is not a saved game");
+
   await newGame.click();
   assert.equal(await page.locator('[data-action="choose-opening"]').count(), 24);
   await page.locator('[data-action="choose-opening"][data-id="0"]').click();
