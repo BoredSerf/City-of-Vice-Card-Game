@@ -170,7 +170,7 @@ export function renderBoard(ui: Ui, session: Session): void {
     '<p class="v-empty">No cards in hand. Draw a card to grow your businesses.</p>';
   el(ui, "v-empire-count").textContent = bizCount(p) + " / 12";
   el(ui, "v-capacity").textContent =
-    "Legit: " +
+    "Legit businesses: " +
     legitPossessionCount(p) +
     " / 3 possessed · " +
     legitCount(p) +
@@ -205,7 +205,7 @@ export function renderBoard(ui: Ui, session: Session): void {
     a.hand.length +
     " / 7 in hand · " +
     legitPossessionCount(a) +
-    " / 3 legit possessed · " +
+    " / 3 legit businesses held · " +
     operatorCount(a) +
     " / " +
     operatorLimit(a) +
@@ -245,6 +245,6 @@ export function renderBoard(ui: Ui, session: Session): void {
         ? game.winner === 0
           ? "The rival has no active distributors."
           : "You have no active distributors."
-        : "12 active businesses, including 3 locations.") +
+        : "12 active businesses, including 3 legit businesses.") +
       "</p>";
 }

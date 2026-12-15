@@ -28,7 +28,7 @@ export function showVictoryWarning(ui: Ui, session: Session): boolean {
   box.innerHTML =
     '<h1 id="v-alert-title">' +
     title +
-    '</h1><p>12 businesses, including 3 locations, to win</p><button type="button" class="v-button v-primary" data-action="warning-ok">OK</button>';
+    '</h1><p>12 businesses, including 3 legit businesses, to win</p><button type="button" class="v-button v-primary" data-action="warning-ok">OK</button>';
   box.hidden = false;
   el(ui, "v-game-board").hidden = true;
   el(ui, "v-lobby").hidden = true;

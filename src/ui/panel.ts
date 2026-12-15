@@ -391,7 +391,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
           c.type === "illegal"
             ? c.biz
             : c.type === "legit"
-              ? "One of the three locations needed for expansion victory. Normally adds three distributor slots. Protected from operators."
+              ? "You need three active legit businesses for an expansion win. Normally adds three distributor slots. Protected from operators."
               : "Maximum two active operators per player. Produces no resources and does not count toward victory. Discarded after use, freeing a slot.",
         body:
           (c.type === "illegal"

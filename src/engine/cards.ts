@@ -170,6 +170,6 @@ export const CREW_BONUSES: Readonly<Record<string, string>> = {
   Pipeline: "Once per turn, swap an active distributor with your rival. Pay both cards’ activation costs.",
   "Night Shift": "Gain 1 extra resource each turn and hold up to 12.",
   "Arts District":
-    "Play distributors without location cards. You still need 3 active locations to win by expansion.",
+    "Play distributors without legit businesses. You still need 3 active legit businesses to win by expansion.",
   "Hill Country": "Trade 2 resources for 1 instead of 4 for 1.",
 };

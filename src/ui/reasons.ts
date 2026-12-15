@@ -54,7 +54,7 @@ export function activationReason(game: GameState, c: Card): string {
     (c.type === "operator" && operatorCount(p) >= operatorLimit(p)
       ? "Use an operator first (" + operatorCount(p) + "/" + operatorLimit(p) + " active)"
       : c.type === "legit" && legitCount(p) >= 3
-        ? "Legit limit reached (3/3)"
+        ? "Legit business limit reached (3/3)"
         : c.type === "illegal" && illegalCount(p) >= capacity(p)
           ? "Need a legit business for more slots"
           : missingPayment(p, activationCost(c, p)))
