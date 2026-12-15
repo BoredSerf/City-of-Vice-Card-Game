@@ -3,13 +3,15 @@ name: Verify
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: verify-${{ github.ref }}
-  cancel-in-progress: true
+  # A run on main may be publishing the site, so it is left to finish.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   verify:
@@ -27,3 +29,44 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # Formatting, types, engine/UI tests, prototype tests, both builds, browser smoke test.
       - run: npm run verify
+      # The build that was just checked is the one the publish job puts online.
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  # Publishing needs the repository's Pages source set to "GitHub Actions"
+  # (Settings > Pages). Until then the publish job is skipped, not failed.
+  pages-source:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      build-type: ${{ steps.read.outputs.build-type }}
+    steps:
+      - id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "build-type=$build_type" >> "$GITHUB_OUTPUT"
+          if [ "$build_type" != workflow ]; then
+            echo "::notice::Not publishing: the Pages source is \"$build_type\", not GitHub Actions."
+          fi
+
+  # Puts the checked build from main online at the repository's Pages address.
+  publish:
+    needs: [verify, pages-source]
+    if: needs.pages-source.outputs.build-type == 'workflow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

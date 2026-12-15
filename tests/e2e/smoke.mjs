@@ -16,11 +16,16 @@ const TYPES = {
   ".webp": "image/webp",
 };
 
+// GitHub Pages serves a project site from a subdirectory, so the test does too.
+const SUBDIRECTORY = "/city-of-vice/";
+
 function serve(dir) {
   const server = createServer(async (req, res) => {
-    const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
-    const file = join(dir, path.endsWith("/") ? path + "index.html" : path);
+    const requested = decodeURIComponent(new URL(req.url, "http://x").pathname);
     try {
+      if (!requested.startsWith(SUBDIRECTORY)) throw new Error("outside");
+      const path = normalize("/" + requested.slice(SUBDIRECTORY.length));
+      const file = join(dir, path.endsWith("/") ? path + "index.html" : path);
       if (!file.startsWith(dir)) throw new Error("outside");
       const body = await readFile(file);
       res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
@@ -143,7 +148,7 @@ for (const path of [join(dist, "index.html"), standalone])
 const server = await serve(dist);
 const browser = await chromium.launch();
 try {
-  const hosted = `http://127.0.0.1:${server.address().port}/`;
+  const hosted = `http://127.0.0.1:${server.address().port}${SUBDIRECTORY}`;
   await playThrough(browser, hosted, { offline: false });
   console.log("ok  hosted build       " + hosted);
   await playThrough(browser, pathToFileURL(standalone).href, { offline: true });
