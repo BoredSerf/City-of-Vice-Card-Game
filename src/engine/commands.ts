@@ -36,20 +36,29 @@ export function newGame(seed: number, openingId: number): Result {
   return { ok: true, state };
 }
 
-/** Practice uses real cards and normal turns, with a fixed opening for the first moves. */
+/** Deal random starters and a hand with a distributor of each tutorial color. */
 export function newTutorial(seed: number): GameState {
   const rng = createRng(seed);
   const state = rules.newState(rng.next);
-  state.tutorial = true;
-  state.players[0].active = [0]; // Leaf income
-  state.players[0].hand = [19, 4, 20]; // one of each tutorial color
-  state.players[1].active = [13]; // Crystal income
-  state.players[1].hand = [16, 2, 24];
-  const dealt = new Set(state.players.flatMap((p) => [...p.active, ...p.hand]));
-  state.deck = shuffle(
-    TUTORIAL_CARDS.map((c) => c.id).filter((id) => !dealt.has(id)),
+  const deck = shuffle(
+    TUTORIAL_CARDS.map((c) => c.id),
     rng.next,
   );
+  const take = (matches: (id: number) => boolean): number => {
+    const index = deck.findIndex(matches);
+    if (index < 0) throw new Error("Tutorial deck is missing a starter card.");
+    return deck.splice(index, 1)[0]!;
+  };
+  const opening = take((id) => card(id).type === "illegal");
+  const rivalOpening = take((id) => card(id).type === "illegal" && card(id).color !== card(opening).color);
+  state.tutorial = true;
+  state.players[0].active = [opening];
+  state.players[1].active = [rivalOpening];
+  for (const p of state.players)
+    p.hand = TUTORIAL_COLORS.map((color) =>
+      take((id) => card(id).type === "illegal" && card(id).color === color),
+    );
+  state.deck = deck;
   state.rngState = rng.state;
   return state;
 }

@@ -272,7 +272,9 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     ui.catalogPage = 0;
     ui.panel = null;
     ui.screen = "game";
-    tell("Start by collecting Leaf. Use it to activate Drew Moss or cash a card for another resource.");
+    tell(
+      "Start by collecting income from your starting distributor. Then activate a matching card or cash a card for another resource.",
+    );
     render();
   }
 
@@ -475,7 +477,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
         return act(
           { type: "collect_income" },
           game.tutorial
-            ? "You collected Leaf. Activate Drew Moss, or cash a card to get another color."
+            ? "Use your income to activate the matching distributor, or cash a card to get another color."
             : "Income collected. Take as many actions as you can afford.",
         );
       if (game.phase === "trim") return showPanel({ type: "trim" });

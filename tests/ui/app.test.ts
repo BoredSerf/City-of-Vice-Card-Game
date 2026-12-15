@@ -5,7 +5,15 @@ import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ACHIEVEMENT_KEY } from "../../src/app/achievements.ts";
 import { SAVE_KEY, loadSession, newSession, saveSession } from "../../src/app/storage.ts";
-import { CARDS, activationCost, apply, card, emptyBank, newGame } from "../../src/engine/index.ts";
+import {
+  CARDS,
+  activationCost,
+  apply,
+  card,
+  emptyBank,
+  newGame,
+  newTutorial,
+} from "../../src/engine/index.ts";
 import type { GameState } from "../../src/engine/index.ts";
 import { mount } from "../../src/ui/app.ts";
 
@@ -372,7 +380,10 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   expect(document.querySelectorAll("#v-resources .v-resource")).toHaveLength(3);
   expect(text("#v-resources")).not.toContain("Tar");
   click("#v-end");
-  click('#v-hand [data-action="activate"][data-id="19"]');
+  const practice = newTutorial(7);
+  const starterColor = card(practice.players[0].active[0]!).color;
+  const matching = practice.players[0].hand.find((id) => card(id).color === starterColor)!;
+  click(`#v-hand [data-action="activate"][data-id="${matching}"]`);
   expect(text("#v-player-score")).toBe("2 / 3");
   expect(localStorage.getItem(SAVE_KEY)).toBe(before);
   click('#v-game-board [data-action="main-menu"]');

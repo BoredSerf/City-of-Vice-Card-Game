@@ -395,21 +395,39 @@ describe("tutorial", () => {
     expect(cards.slice().sort((a, b) => a - b)).toEqual(TUTORIAL_CARDS.map((c) => c.id));
     expect(cards.every((id) => ["Green", "Blue", "White"].includes(card(id).color))).toBe(true);
     const ready = must(s, 0, { type: "collect_income" });
-    ready.players[0].res.Green = 4;
+    ready.players[0].res = { ...emptyBank(), Green: 4 };
     expect(apply(ready, 0, { type: "trade", from: "Green", to: "Black" }).ok).toBe(false);
     expect(apply(ready, 0, { type: "trade", from: "Green", to: "White" }).ok).toBe(true);
+  });
+
+  it("deals random starters and guarantees a matching first move for both sides", () => {
+    const starts = new Set<number>();
+    for (let seed = 1; seed <= 50; seed++) {
+      const s = newTutorial(seed);
+      starts.add(s.players[0].active[0]!);
+      for (const p of s.players) {
+        expect(p.active).toHaveLength(1);
+        const starter = card(p.active[0]!);
+        expect(starter.type).toBe("illegal");
+        expect(p.hand.map((id) => card(id).color)).toEqual(["Green", "Blue", "White"]);
+        expect(p.hand.some((id) => card(id).color === starter.color)).toBe(true);
+      }
+    }
+    expect(starts.size).toBeGreaterThan(1);
   });
 
   it("ends at three active distributors without changing the base game's goal", () => {
     let s = newTutorial(7);
     s = must(s, 0, { type: "collect_income" });
-    s = must(s, 0, { type: "activate", id: 19 });
+    const color = card(s.players[0].active[0]!).color;
+    const first = s.players[0].hand.find((id) => card(id).color === color)!;
+    s = must(s, 0, { type: "activate", id: first });
     expect(s.winner).toBeNull();
-    s = must(s, 0, { type: "cash", id: 20, color: "White" });
-    s.players[0].res.Blue = 1;
+    const next = s.players[0].hand[0]!;
+    s.players[0].res[card(next).color] = 1;
     const standard = structuredClone(s);
     delete standard.tutorial;
-    expect(must(standard, 0, { type: "activate", id: 4 }).winner).toBeNull();
-    expect(must(s, 0, { type: "activate", id: 4 }).winner).toBe(0);
+    expect(must(standard, 0, { type: "activate", id: next }).winner).toBeNull();
+    expect(must(s, 0, { type: "activate", id: next }).winner).toBe(0);
   });
 });
