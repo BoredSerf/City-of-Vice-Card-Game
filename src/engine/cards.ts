@@ -166,8 +166,8 @@ export const crewMembers = (crew: string): readonly Card[] =>
 
 export const CREW_BONUSES: Readonly<Record<string, string>> = {
   "The Docks": "Whenever you pay to draw, you may draw 2 cards, then discard 1.",
-  "Club Circuit": "If you can afford each target cost, operators may affect up to 2 targets.",
-  "Trailer Park": "When a distributor would be killed or bought, it returns to your hand instead.",
+  "Club Circuit": "Cash an inactive legit business for two resources of your choice.",
+  "Trailer Park": "When a distributor would be killed or stolen, it returns to your hand instead.",
   "The Burbs": "Activate operators for free. You still pay to use their abilities.",
   Pipeline: "Once per turn, swap an active distributor with your rival. Pay both cards’ activation costs.",
   "Night Shift": "Gain 1 extra resource each turn and hold up to 12.",

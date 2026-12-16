@@ -16,6 +16,7 @@ import {
   autoPayment,
   bizCount,
   capacity,
+  cashPayout,
   complete,
   clone,
   emptyBank,
@@ -63,7 +64,8 @@ export function viewFor(s: GameState, who: Side): PlayerView {
   return view;
 }
 
-type FundingStep = { kind: "cash"; id: number; color: Color } | { kind: "trade"; from: Color; to: Color };
+type FundingStep =
+  { kind: "cash"; id: number; color: Color; extraColor?: Color } | { kind: "trade"; from: Color; to: Color };
 
 const scoreCardForDiscard = (id: number): number =>
   card(id).type === "legit" ? 80 : card(id).type === "illegal" ? 60 : 20;
@@ -76,8 +78,12 @@ export function chooseCommand(v: PlayerView): Command | null {
     const ids = [...v.pendingDrawDiscard].sort((a, b) => scoreCardForDiscard(a) - scoreCardForDiscard(b));
     return { type: "discard_draw_choice", id: ids[0] as number };
   }
-  if (v.phase === "legit_cash" && v.pendingLegitCash !== undefined)
-    return { type: "cash_pending_legit", id: v.pendingLegitCash, color: card(v.pendingLegitCash).color };
+  if (v.phase === "legit_cash" && v.pendingLegitCash !== undefined) {
+    const c = card(v.pendingLegitCash);
+    return cashPayout(p, c) === 2
+      ? { type: "cash_pending_legit", id: c.id, color: c.color, extraColor: c.color }
+      : { type: "cash_pending_legit", id: c.id, color: c.color };
+  }
   const legal =
     v.phase === "play" && v.winner === null && v.current === v.who && total(p.res) <= resourceLimit(p);
   if (!legal) return null;
@@ -178,20 +184,31 @@ export function chooseCommand(v: PlayerView): Command | null {
           continue;
         }
       }
-      const index = missing
-        ? donors.findIndex((id) => card(id).color === missing || card(id).type === "legit")
-        : 0;
-      if (index < 0 || !donors.length || total(bank) >= resourceLimit(p)) return null;
+      const index = donors.findIndex(
+        (id) =>
+          (!missing || card(id).color === missing || card(id).type === "legit") &&
+          total(bank) + cashPayout(p, card(id)) <= resourceLimit(p),
+      );
+      if (index < 0) return null;
       const id = donors.splice(index, 1)[0] as number;
       const color = missing ?? card(id).color;
       bank[color]++;
-      steps.push({ kind: "cash", id, color });
+      if (cashPayout(p, card(id)) === 2) {
+        const extraColor = COLORS.find((c) => bank[c] < fixed[c]) ?? color;
+        bank[extraColor]++;
+        steps.push({ kind: "cash", id, color, extraColor });
+      } else steps.push({ kind: "cash", id, color });
     }
     return null;
   };
   const toCommand = (step: FundingStep): Command =>
     step.kind === "cash"
-      ? { type: "cash", id: step.id, color: step.color }
+      ? {
+          type: "cash",
+          id: step.id,
+          color: step.color,
+          ...(step.extraColor === undefined ? {} : { extraColor: step.extraColor }),
+        }
       : { type: "trade", from: step.from, to: step.to };
 
   for (const id of businesses) {
@@ -230,16 +247,19 @@ export function chooseCommand(v: PlayerView): Command | null {
     })
     .sort((a, b) => score(a) - score(b));
   const needed = Math.max(0, p.drawPrice - total(p.res));
+  const cashable = spare.filter((id) => total(p.res) + cashPayout(p, card(id)) <= resourceLimit(p));
   if (
     v.cardsLeft > 0 &&
-    spare.length &&
-    total(p.res) < resourceLimit(p) &&
+    cashable.length &&
     p.drawPrice <= 10 &&
-    spare.length >= needed &&
+    cashable.reduce((count, id) => count + cashPayout(p, card(id)), 0) >= needed &&
     (needed > 0 || p.hand.length === 7)
   ) {
-    const id = spare[0] as number;
-    return { type: "cash", id, color: card(id).color };
+    const id = cashable[0] as number;
+    const c = card(id);
+    return cashPayout(p, c) === 2
+      ? { type: "cash", id, color: c.color, extraColor: c.color }
+      : { type: "cash", id, color: c.color };
   }
   return null;
 }

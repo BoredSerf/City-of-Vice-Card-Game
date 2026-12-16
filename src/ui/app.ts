@@ -621,9 +621,27 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     }
     if (action === "draw-discard")
       return act({ type: "discard_draw_choice", id }, "Card discarded. Continue your turn.");
-    if (action === "legit-cash-confirm") {
-      if (isColor(color))
-        act({ type: "cash_pending_legit", id, color }, "Legit business cashed. Continue your turn.");
+    if (action === "legit-cash-confirm" || action === "cash-confirm") {
+      const choices = button.closest(".v-cash-choices");
+      const [first, extra] = Array.from(
+        choices?.querySelectorAll<HTMLSelectElement>("[data-cash-choice]") ?? [],
+        (select) => select.value,
+      );
+      const selected = choices ? first : color;
+      if (choices && (!isColor(first) || !isColor(extra))) {
+        const missing = Array.from(choices.querySelectorAll<HTMLSelectElement>("select")).find(
+          (select) => !select.value,
+        );
+        focusOn(missing);
+        return;
+      }
+      if (isColor(selected))
+        act({
+          type: action === "legit-cash-confirm" ? "cash_pending_legit" : "cash",
+          id,
+          color: selected,
+          ...(isColor(extra) ? { extraColor: extra } : {}),
+        });
       return;
     }
     if (!legalTurn(game, 0)) return;
@@ -659,10 +677,6 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       return act({ type: "activate", id: panel.id, picks: panel.picks });
     if (action === "cash") {
       if (findCard(id)) showPanel({ type: "cash", id });
-      return;
-    }
-    if (action === "cash-confirm") {
-      if (isColor(color)) act({ type: "cash", id, color });
       return;
     }
 
@@ -741,13 +755,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       return;
     }
     if (action === "target" && panel?.type === "operator") {
-      if (findCard(id)) showPanel({ type: "preview", opId: panel.id, targetId: id, targetIds: [id] });
-      return;
-    }
-    if (action === "target-add" && panel?.type === "preview") {
-      if (!findCard(id)) return;
-      panel.targetIds = [panel.targetId, id];
-      refreshPanel();
+      if (findCard(id)) showPanel({ type: "preview", opId: panel.id, targetIds: [id] });
       return;
     }
     if (action === "operator-confirm" && panel?.type === "preview") {

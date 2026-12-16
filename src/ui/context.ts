@@ -14,7 +14,7 @@ export type Panel =
   | { type: "swap"; ownId?: number }
   | { type: "cash"; id: number }
   | { type: "operator"; id: number }
-  | { type: "preview"; opId: number; targetId: number; targetIds: number[] }
+  | { type: "preview"; opId: number; targetIds: number[] }
   | { type: "crew"; id: number }
   | { type: "inspect"; id: number }
   | { type: "trim" }

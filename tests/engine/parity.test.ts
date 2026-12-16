@@ -137,14 +137,14 @@ function publicGate(s: GameState, cmd: Command): boolean {
 }
 
 // Compare against the archived prototype only until one of the revised bonuses activates.
-const revisedCrews = ["The Burbs", "Pipeline", "Arts District"];
+const revisedCrews = ["The Burbs", "Pipeline", "Arts District", "Club Circuit"];
 const revisedCrewPresent = (s: GameState): boolean =>
   s.players.some((p) => revisedCrews.some((crew) => hasCrewBonus(p, crew)));
 
 function compareBoard(s: unknown): any {
   const board = comparable(s);
   for (const log of board.logs) {
-    const crew = revisedCrews.find((name) => log.msg.startsWith(name + " complete!"));
+    const crew = [...revisedCrews, "Trailer Park"].find((name) => log.msg.startsWith(name + " complete!"));
     if (crew) log.msg = crew + " complete!";
   }
   return board;
@@ -323,6 +323,9 @@ describe("recorded prototype scenarios", () => {
     "S01-CREW-MULTI-001",
     "S01-CREW-ARTS-001",
     "S01-CREW-ARTS-002",
+    "S01-CREW-CLUB-001",
+    "S01-RUFFIAN-002",
+    "S01-OPERATOR-REJECT-004",
   ]);
   const exported = scenarios.filter((s) => s.execution === "exported_rules" && !superseded.has(s.id));
 
@@ -428,7 +431,7 @@ describe("recorded prototype scenarios", () => {
         expect(mine.pendingOperatorFX ?? null, `step ${index + 1} fx`).toEqual(
           proto.pendingOperatorFX ?? null,
         );
-        expect(comparable(mine), `step ${index + 1} state`).toEqual(comparable(proto));
+        expect(compareBoard(mine), `step ${index + 1} state`).toEqual(compareBoard(proto));
       }
     });
   }

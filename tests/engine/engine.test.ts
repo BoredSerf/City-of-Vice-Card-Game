@@ -318,6 +318,65 @@ describe("validateGame", () => {
 });
 
 describe("revised crew bonuses", () => {
+  it("Club Circuit cashes an inactive legit for two chosen resources, including matching colors", () => {
+    const s = arrange(deal(), { active0: [3, 4, 5], hand0: [24, 25, 6], active1: [22] });
+    s.phase = "play";
+    s.players[0].res = emptyBank();
+    expect(apply(s, 0, { type: "cash", id: 24, color: "Purple" }).ok).toBe(false);
+    expect(apply(s, 0, { type: "cash", id: 6, color: card(6).color, extraColor: "Blue" }).ok).toBe(false);
+    const mixed = must(s, 0, { type: "cash", id: 24, color: "Purple", extraColor: "Blue" });
+    expect(mixed.discard).toEqual([24]);
+    expect(mixed.players[0].res).toMatchObject({ Purple: 1, Blue: 1, Green: 0 });
+    const same = must(mixed, 0, { type: "cash", id: 25, color: "Yellow", extraColor: "Yellow" });
+    expect(same.players[0].res.Yellow).toBe(2);
+    expect(same.discard).toEqual([24, 25]);
+    const ordinary = must(same, 0, { type: "cash", id: 6, color: card(6).color });
+    expect(total(ordinary.players[0].res)).toBe(5);
+    const short = arrange(s, { active0: [3, 4], hand0: [24], active1: [22] });
+    expect(apply(short, 0, { type: "cash", id: 24, color: "Purple", extraColor: "Blue" }).ok).toBe(false);
+    expect(must(short, 0, { type: "cash", id: 24, color: "Purple" }).players[0].res.Purple).toBe(1);
+    s.players[0].res.Green = 9;
+    expect(apply(s, 0, { type: "cash", id: 24, color: "Purple", extraColor: "Blue" }).ok).toBe(false);
+  });
+
+  it("still resolves a forced legit cash with Club Circuit and trims excess for either side", () => {
+    const s = arrange(deal(), { active0: [3, 4, 5, 24, 25, 26], hand0: [27], active1: [22] });
+    s.phase = "legit_cash";
+    s.pendingLegitCash = { who: 0, drawnId: 27 };
+    s.players[0].res = { ...emptyBank(), Green: 10 };
+    let cashed = must(s, 0, { type: "cash_pending_legit", id: 27, color: "Blue", extraColor: "White" });
+    expect(cashed.pendingLegitCash).toBeUndefined();
+    expect(cashed.discard).toContain(27);
+    expect(cashed.players[0].res).toMatchObject({ Blue: 1, White: 1 });
+    expect(cashed.phase).toBe("trim");
+    cashed = must(cashed, 0, { type: "trim", color: "Green" });
+    cashed = must(cashed, 0, { type: "trim", color: "Green" });
+    expect(cashed.phase).toBe("play");
+    const rival = structuredClone(s);
+    rival.players.reverse();
+    rival.current = 1;
+    rival.pendingLegitCash = { who: 1, drawnId: 27 };
+    const step = rivalStep(rival, 0);
+    expect(step.command).toMatchObject({ type: "cash_pending_legit", id: 27, extraColor: "White" });
+    expect(step.state.phase).toBe("play");
+    expect(step.state.players[1].res.White).toBe(2);
+    expect(total(step.state.players[1].res)).toBe(10);
+  });
+
+  it("Club Circuit no longer gives operators a second target; Trailer Park still blocks theft", () => {
+    let s = arrange(deal(), { active0: [3, 4, 5, 30, 34], active1: [6, 7, 8] });
+    s.phase = "play";
+    s.players[0].res = { ...emptyBank(), Green: 2, White: 2 };
+    expect(apply(s, 0, { type: "use_operator", opId: 30, targetIds: [6, 7] })).toEqual({
+      ok: false,
+      error: "Choose one target.",
+    });
+    s = must(s, 0, { type: "use_operator", opId: 34, targetIds: [8] });
+    expect(s.players[1].active).not.toContain(8);
+    expect(s.players[1].hand).toContain(8);
+    expect(s.players[0].active).not.toContain(8);
+  });
+
   it("The Burbs waives activation, not the ability cost, and no longer draws at income", () => {
     let s = arrange(deal(), { active0: [9, 10, 11], hand0: [30], active1: [3, 4] });
     s = must(s, 0, { type: "collect_income" });

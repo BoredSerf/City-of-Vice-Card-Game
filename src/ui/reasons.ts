@@ -6,6 +6,7 @@
 import {
   COLORS,
   capacity,
+  cashPayout,
   card,
   hasCrewBonus,
   illegalCount,
@@ -61,11 +62,17 @@ export function activationReason(game: GameState, c: Card): string {
   );
 }
 
-export function cashReason(game: GameState): string {
+export function cashReason(game: GameState, c: Card): string {
   const p = you(game);
   const limit = resourceLimit(p);
+  const payout = cashPayout(p, c);
   return (
-    gateReason(game) || (total(p.res) >= limit ? "Spend a resource first (" + limit + "/" + limit + ")" : "")
+    gateReason(game) ||
+    (total(p.res) + payout > limit
+      ? payout === 2
+        ? "Make room for two resources (limit " + limit + ")"
+        : "Spend a resource first (" + limit + "/" + limit + ")"
+      : "")
   );
 }
 

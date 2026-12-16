@@ -4,6 +4,7 @@ import {
   CREW_BONUSES,
   activationCost,
   capacity,
+  cashPayout,
   card,
   crewMembers,
   crewmatesInPlay,
@@ -30,7 +31,7 @@ import {
   token,
 } from "./html.ts";
 import { activationReason, cashReason, gateReason, missingPayment, operatorReason } from "./reasons.ts";
-import { crewCards, forcedLegitCardView, publicLocation } from "./views.ts";
+import { cashResourcePicker, crewCards, forcedLegitCardView, publicLocation } from "./views.ts";
 
 /** The step the player must finish before anything else, if there is one. */
 export function forcedPanel(game: GameState): Panel | null {
@@ -248,6 +249,12 @@ function panelView(game: GameState, panel: Panel): PanelView {
     }
     case "cash": {
       const c = card(panel.id);
+      if (cashPayout(p, c) === 2)
+        return {
+          heading: "Cash " + c.name,
+          text: "Club Circuit: choose two resources. They can be the same type.",
+          body: cashResourcePicker(game, c.id, "cash-confirm"),
+        };
       return {
         heading: "Cash " + c.name,
         text:
@@ -326,13 +333,9 @@ function panelView(game: GameState, panel: Panel): PanelView {
               ? "Your hand"
               : "Your businesses"
             : "Rival’s hand";
-      const extraTargets =
-        hasCrewBonus(p, "Club Circuit") && targetIds.length === 1
-          ? rival.active.map(card).filter((c) => c.type === "illegal" && !targetIds.includes(c.id))
-          : [];
       return {
         heading: abilityLabel(op),
-        text: op.name + " · " + op.biz + (targetIds.length === 2 ? " · 2 targets" : ""),
+        text: op.name + " · " + op.biz,
         body:
           '<div class="v-payment-summary"><div><span>Activation already paid</span>' +
           costTokens(op.cost) +
@@ -356,20 +359,6 @@ function panelView(game: GameState, panel: Panel): PanelView {
             })
             .join("") +
           "</div>" +
-          (extraTargets.length
-            ? '<p>Club Circuit: optionally add a second target.</p><div class="v-choice-row">' +
-              extraTargets
-                .map(
-                  (c) =>
-                    '<button type="button" class="v-button" data-action="target-add" data-id="' +
-                    c.id +
-                    '">Add ' +
-                    escapeHTML(c.name) +
-                    "</button>",
-                )
-                .join("") +
-              "</div>"
-            : "") +
           '<p class="v-secondary">' +
           escapeHTML(op.name) +
           ' is discarded after use.</p><div class="v-choice-row"><button type="button" class="v-button" data-action="operator" data-id="' +
@@ -440,7 +429,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
               '>Activate</button><button type="button" class="v-button" data-action="cash" data-id="' +
               c.id +
               '"' +
-              blockedAttr(cashReason(game)) +
+              blockedAttr(cashReason(game, c)) +
               ">Cash card</button></div>"
             : "") +
           (c.type === "operator" && p.active.includes(c.id)
@@ -483,7 +472,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
       const choices = p.hand.filter((id) => card(id).type === "legit");
       return {
         heading: "Cash one legit business",
-        text: "You drew a fourth legit business. Choose any inactive legit business, including the one just drawn, and take one resource.",
+        text: "You drew a fourth legit business. Choose any inactive legit business, including the one just drawn, and take your resources.",
         body:
           '<div class="v-forced-legit-grid">' +
           choices.map((id) => forcedLegitCardView(game, id)).join("") +

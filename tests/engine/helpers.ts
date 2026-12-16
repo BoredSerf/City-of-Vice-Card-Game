@@ -54,11 +54,11 @@ export function execMine(s: GameState, who: Side, cmd: Command, rng: Rng): strin
     case "discard_draw_choice":
       return rules.discardDrawChoice(s, who, cmd.id);
     case "cash_pending_legit":
-      return rules.cashPendingLegit(s, who, cmd.id, cmd.color);
+      return rules.cashPendingLegit(s, who, cmd.id, cmd.color, false, cmd.extraColor);
     case "activate":
       return rules.activateCard(s, who, cmd.id, cmd.picks);
     case "cash":
-      return rules.cashCard(s, who, cmd.id, cmd.color);
+      return rules.cashCard(s, who, cmd.id, cmd.color, cmd.extraColor);
     case "trade":
       return rules.tradeResources(s, who, cmd.from, cmd.to);
     case "trade_distributors":

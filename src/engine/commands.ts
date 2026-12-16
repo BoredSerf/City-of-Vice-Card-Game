@@ -8,16 +8,16 @@ import type { Color } from "./cards.ts";
 import { createRng, shuffle } from "./rng.ts";
 import type { Rng } from "./rng.ts";
 import * as rules from "./rules.ts";
-import { capacity, clone, illegalCount, legalTurn, resourceLimit, total } from "./state.ts";
+import { capacity, cashPayout, clone, illegalCount, legalTurn, resourceLimit, total } from "./state.ts";
 import type { GameState, OperatorFx, Side } from "./state.ts";
 
 export type Command =
   | { type: "collect_income" }
   | { type: "draw"; payment: Color[]; useDocksBonus?: boolean }
   | { type: "discard_draw_choice"; id: number }
-  | { type: "cash_pending_legit"; id: number; color: Color }
+  | { type: "cash_pending_legit"; id: number; color: Color; extraColor?: Color }
   | { type: "activate"; id: number; picks?: Color[] }
-  | { type: "cash"; id: number; color: Color }
+  | { type: "cash"; id: number; color: Color; extraColor?: Color }
   | { type: "trade"; from: Color; to: Color }
   | { type: "trade_distributors"; ownId: number; rivalId: number; picks?: Color[] }
   | { type: "use_operator"; opId: number; targetIds: number[]; picks?: Color[] }
@@ -80,7 +80,8 @@ function run(s: GameState, who: Side, cmd: Command, rng: Rng): string | null {
   if (
     s.tutorial &&
     ((cmd.type === "trade" && (!allowed(cmd.from) || !allowed(cmd.to))) ||
-      ((cmd.type === "cash" || cmd.type === "cash_pending_legit") && !allowed(cmd.color)))
+      ((cmd.type === "cash" || cmd.type === "cash_pending_legit") &&
+        (!allowed(cmd.color) || (cmd.extraColor !== undefined && !allowed(cmd.extraColor)))))
   )
     return "Tutorial uses only Leaf, Crystal and Powder.";
   switch (cmd.type) {
@@ -95,14 +96,19 @@ function run(s: GameState, who: Side, cmd: Command, rng: Rng): string | null {
       return rules.drawCard(s, who, cmd.payment, cmd.useDocksBonus === true, rng);
     case "discard_draw_choice":
       return rules.discardDrawChoice(s, who, cmd.id);
-    case "cash_pending_legit":
+    case "cash_pending_legit": {
       // The prototype refused this at the resource limit and offered no other
       // move, leaving the player stuck. The human cashes anyway, then trims.
-      return rules.cashPendingLegit(s, who, cmd.id, cmd.color, who === 0);
+      const c = findCard(cmd.id);
+      const boosted = c !== undefined && cashPayout(p, c) === 2;
+      const error = rules.cashPendingLegit(s, who, cmd.id, cmd.color, who === 0 || boosted, cmd.extraColor);
+      if (error === null && who === 1 && boosted) rules.trimAI(p);
+      return error;
+    }
     case "activate":
       return rules.activateCard(s, who, cmd.id, cmd.picks);
     case "cash":
-      return rules.cashCard(s, who, cmd.id, cmd.color);
+      return rules.cashCard(s, who, cmd.id, cmd.color, cmd.extraColor);
     case "trade":
       return rules.tradeResources(s, who, cmd.from, cmd.to);
     case "trade_distributors":
@@ -148,7 +154,7 @@ export function apply(state: GameState, who: Side, cmd: Command): Result {
   s.rngState = rng.state;
   if (who === 0 && cmd.type === "use_operator" && s.tutorialLesson?.operatorId === cmd.opId)
     s.tutorialLesson.operatorUsed = true;
-  // After the forced cash above the human can hold one resource too many;
+  // After the forced cash above the human can hold excess resources;
   // that becomes an ordinary trim instead of a frozen turn.
   const human = s.players[0];
   if (

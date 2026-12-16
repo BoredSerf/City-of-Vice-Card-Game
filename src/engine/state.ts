@@ -96,6 +96,8 @@ export const complete = (p: HasActive, crew: string): boolean => {
   return members.length > 0 && members.every((c) => p.active.includes(c.id));
 };
 export const hasCrewBonus = complete;
+export const cashPayout = (p: HasActive, c: Card): 1 | 2 =>
+  c.type === "legit" && hasCrewBonus(p, "Club Circuit") ? 2 : 1;
 export const crewBonus = (p: HasActive): number => CREW_NAMES.filter((crew) => complete(p, crew)).length;
 
 export const operatorLimit = (_p?: unknown): number => 2;

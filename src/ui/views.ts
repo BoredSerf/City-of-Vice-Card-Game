@@ -3,6 +3,7 @@ import {
   gameColors,
   activationCost,
   card,
+  cashPayout,
   crewMembers,
   hasCrewBonus,
   resourceName,
@@ -120,7 +121,7 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
           (c.type === "legit"
             ? inlineToken("Any", "1 Any")
             : inlineToken(c.color, "1 " + resourceName(c.color))),
-        cashReason(game),
+        cashReason(game, c),
       ) +
       "</div>";
   if (zone === "operator")
@@ -146,6 +147,33 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
   );
 }
 
+/** Club Circuit's two independent resource choices, including repeats. */
+export function cashResourcePicker(
+  game: GameState,
+  id: number,
+  action: "cash-confirm" | "legit-cash-confirm",
+): string {
+  const options =
+    '<option value="">Choose a resource</option>' +
+    gameColors(game)
+      .map((color) => '<option value="' + color + '">' + resourceName(color) + "</option>")
+      .join("");
+  return (
+    '<div class="v-choice-row v-cash-choices">' +
+    "<label>First resource <select data-cash-choice>" +
+    options +
+    "</select></label>" +
+    "<label>Second resource <select data-cash-choice>" +
+    options +
+    "</select></label>" +
+    '<button type="button" class="v-button v-primary" data-action="' +
+    action +
+    '" data-id="' +
+    id +
+    '">Cash for two resources</button></div>'
+  );
+}
+
 /** A legit business in the forced "cash one legit business" decision. */
 export function forcedLegitCardView(game: GameState, id: number): string {
   const c = card(id);
@@ -165,24 +193,26 @@ export function forcedLegitCardView(game: GameState, id: number): string {
     "</span></div>";
   content += '<div class="v-protected">Protected from all operators</div>';
   content +=
-    '<div class="v-card-actions"><strong>Cash for one resource</strong><div class="v-choice-row">' +
-    gameColors(game)
-      .map(
-        (color) =>
-          '<button type="button" class="v-button" data-action="legit-cash-confirm" data-id="' +
-          id +
-          '" data-color="' +
-          color +
-          '" aria-label="Cash ' +
-          escapeHTML(c.name) +
-          " for 1 " +
-          resourceName(color) +
-          '">' +
-          inlineToken(color, "1 " + resourceName(color)) +
-          "</button>",
-      )
-      .join("") +
-    "</div></div>";
+    cashPayout(game.players[0], c) === 2
+      ? '<div class="v-card-actions">' + cashResourcePicker(game, id, "legit-cash-confirm") + "</div>"
+      : '<div class="v-card-actions"><strong>Cash for one resource</strong><div class="v-choice-row">' +
+        gameColors(game)
+          .map(
+            (color) =>
+              '<button type="button" class="v-button" data-action="legit-cash-confirm" data-id="' +
+              id +
+              '" data-color="' +
+              color +
+              '" aria-label="Cash ' +
+              escapeHTML(c.name) +
+              " for 1 " +
+              resourceName(color) +
+              '">' +
+              inlineToken(color, "1 " + resourceName(color)) +
+              "</button>",
+          )
+          .join("") +
+        "</div></div>";
   return (
     '<article class="v-character ' +
     typeClass(c) +
