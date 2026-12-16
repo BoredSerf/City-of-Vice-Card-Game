@@ -15,7 +15,6 @@ import {
   STATE_VERSION,
   activationCost,
   afford,
-  bizCount,
   capacity,
   complete,
   emptyBank,
@@ -33,6 +32,8 @@ import {
   resourceLimit,
   total,
   tradeRate,
+  victoryProgress,
+  victoryTarget,
 } from "./state.ts";
 import type { GameState, PlayerState, Side } from "./state.ts";
 
@@ -125,9 +126,8 @@ export function checkWin(s: GameState): boolean {
     }
   for (const who of [0, 1] as const)
     if (
-      s.tutorial
-        ? bizCount(s.players[who]) >= 3
-        : bizCount(s.players[who]) >= 12 && legitCount(s.players[who]) >= 3
+      victoryProgress(s, s.players[who]) >= victoryTarget(s) &&
+      (s.tutorial || legitCount(s.players[who]) >= 3)
     ) {
       s.winner = who;
       s.winReason = "expansion";
@@ -135,7 +135,7 @@ export function checkWin(s: GameState): boolean {
       record(
         s,
         (who === 0 ? "You win" : "Rival wins") +
-          (s.tutorial ? " with 3 active businesses." : " with 12 active businesses."),
+          (s.tutorial ? " with 5 active distributors." : " with 12 active businesses."),
       );
       return true;
     }

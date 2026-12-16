@@ -376,7 +376,7 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   expect(buttons.slice(0, 2).map((b) => b.textContent)).toEqual(["New game", "Tutorial"]);
   click('[data-action="tutorial"]');
   expect(text("#v-game-mode")).toContain("Tutorial");
-  expect(text("#v-game-goal")).toBe("Win with 3 active businesses");
+  expect(text("#v-game-goal")).toBe("First to 5 active distributors wins");
   expect(document.querySelectorAll("#v-resources .v-resource")).toHaveLength(3);
   expect(text("#v-resources")).not.toContain("Tar");
   expect(find("#v-end.v-tutorial-focus")).not.toBeNull();
@@ -389,7 +389,7 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   const starterColor = card(practice.players[0].active[0]!).color;
   const matching = practice.players[0].hand.find((id) => card(id).color === starterColor)!;
   click(`#v-hand [data-action="activate"][data-id="${matching}"]`);
-  expect(text("#v-player-score")).toBe("2 / 3");
+  expect(text("#v-player-score")).toBe("2 / 5");
   expect(find("#v-end.v-tutorial-focus")).not.toBeNull();
   click("#v-end");
   untilPlayerTurn();
@@ -408,12 +408,14 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   expect(handIds()).not.toContain(lesson.cashId);
   expect(text("#v-tutorial-tip-title")).toContain("third business");
   click(`#v-hand [data-action="activate"][data-id="${lesson.activateId}"].v-tutorial-focus`);
-  expect(text("#v-player-score")).toBe("3 / 3");
+  expect(text("#v-player-score")).toBe("3 / 5");
   expect(find("#v-tutorial-done[open]")).not.toBeNull();
   expect(shown("#v-tutorial-tip")).toBe(false);
-  click('[data-action="tutorial-finish"]');
+  click('[data-action="tutorial-continue"]');
   expect(localStorage.getItem(SAVE_KEY)).toBe(before);
-  click('#v-lobby [data-action="main-menu"]');
+  expect(shown("#v-game-board")).toBe(true);
+  expect(find(".v-tutorial-focus")).toBeNull();
+  click('#v-game-board [data-action="main-menu"]');
   click('[data-action="resume"]');
   expect(text("#v-game-mode")).toBe("36-card base game");
   expect(document.querySelectorAll("#v-resources .v-resource")).toHaveLength(6);

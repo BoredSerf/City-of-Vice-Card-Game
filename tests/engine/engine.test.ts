@@ -423,18 +423,20 @@ describe("tutorial", () => {
     expect(starts.size).toBeGreaterThan(1);
   });
 
-  it("ends at three active distributors without changing the base game's goal", () => {
-    let s = newTutorial(7);
-    s = must(s, 0, { type: "collect_income" });
-    const color = card(s.players[0].active[0]!).color;
-    const first = s.players[0].hand.find((id) => card(id).color === color)!;
-    s = must(s, 0, { type: "activate", id: first });
+  it("keeps playing after the third distributor and wins at five, without counting legit businesses", () => {
+    let s = arrange(newTutorial(7), { active0: [0, 2], hand0: [4, 5, 8, 24], active1: [13] });
+    s.phase = "play";
+    s.players[0].res = { ...emptyBank(), Green: 3, Blue: 1, White: 1 };
+    s = must(s, 0, { type: "activate", id: 4 });
     expect(s.winner).toBeNull();
-    const next = s.players[0].hand[0]!;
-    s.players[0].res[card(next).color] = 1;
+    // The same distributor slot rules apply: a legit business opens room for more.
+    expect(apply(s, 0, { type: "activate", id: 5 }).ok).toBe(false);
+    s = must(s, 0, { type: "activate", id: 24, picks: ["Green"] });
+    s = must(s, 0, { type: "activate", id: 5 });
+    expect(s.winner).toBeNull();
     const standard = structuredClone(s);
     delete standard.tutorial;
-    expect(must(standard, 0, { type: "activate", id: next }).winner).toBeNull();
-    expect(must(s, 0, { type: "activate", id: next }).winner).toBe(0);
+    expect(must(standard, 0, { type: "activate", id: 8 }).winner).toBeNull();
+    expect(must(s, 0, { type: "activate", id: 8 }).winner).toBe(0);
   });
 });

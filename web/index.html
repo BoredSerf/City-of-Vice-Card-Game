@@ -18,8 +18,8 @@
 <aside id="v-tutorial-tip" aria-live="polite" hidden><strong id="v-tutorial-tip-title"></strong><p id="v-tutorial-tip-copy"></p></aside>
 <dialog id="v-tutorial-done" aria-labelledby="v-tutorial-done-title">
   <h2 id="v-tutorial-done-title">You’ve got the tools to take over the city.</h2>
-  <p>You built three active businesses. Your tutorial is complete.</p>
-  <button type="button" class="v-button v-primary" data-action="tutorial-finish" autofocus>Finish tutorial</button>
+  <p>The hints are done. Keep playing: first to five active distributors wins.</p>
+  <button type="button" class="v-button v-primary" data-action="tutorial-continue" autofocus>Keep playing</button>
 </dialog>
 <section id="v-victory-alert" class="v-big-alert" role="alertdialog" aria-modal="true" aria-labelledby="v-alert-title" hidden></section>
 <div id="v-game-board" hidden>
@@ -30,9 +30,9 @@
   <div class="v-main">
     <div id="v-last-business" class="v-last-business" role="alert" hidden></div>
     <div class="v-race" aria-label="Business totals">
-      <div><div class="v-race-title"><span>Your businesses</span><strong id="v-player-score">1 / 12</strong></div><div id="v-player-pips" class="v-pips" aria-hidden="true"></div></div>
+      <div><div class="v-race-title"><span id="v-player-score-label">Your businesses</span><strong id="v-player-score">1 / 12</strong></div><div id="v-player-pips" class="v-pips" aria-hidden="true"></div></div>
       <p class="v-goal"><strong id="v-game-goal">Win with 12 businesses, including 3 legit businesses</strong><span>No distributors loses</span></p>
-      <div class="v-enemy"><div class="v-race-title"><span>Rival’s businesses</span><strong id="v-rival-score">1 / 12</strong></div><div id="v-rival-pips" class="v-pips" aria-hidden="true"></div></div>
+      <div class="v-enemy"><div class="v-race-title"><span id="v-rival-score-label">Rival’s businesses</span><strong id="v-rival-score">1 / 12</strong></div><div id="v-rival-pips" class="v-pips" aria-hidden="true"></div></div>
     </div>
     <section id="v-winner" class="v-victory" aria-live="polite" hidden></section>
     <section class="v-section v-rival-section v-mobile-fold" data-mobile-expanded="false" aria-label="Rival’s active cards">
@@ -78,7 +78,7 @@
     </div>
     <footer class="v-footer">
       <details id="v-rules"><summary>Rules &amp; card actions</summary><div id="v-tutorial-rules" class="v-rules" hidden>
-        <div><h3>Practice match</h3><p>Build 3 active businesses to win. Distributors and legit businesses count, but operators don’t. Only Leaf, Crystal and Powder are in this deck. Crew bonuses aren’t used in this match.</p></div>
+        <div><h3>Practice match</h3><p>First to 5 active distributors wins. Legit businesses open more distributor slots, but do not count toward the goal. Only Leaf, Crystal and Powder are in this deck. Crew bonuses aren’t used in this match.</p></div>
         <div><h3>Your first turn</h3><p>Collect your income. Activate a distributor with one resource of its color, or cash a card for a resource. When you’re done, end your turn and let the rival play.</p></div>
         <div><h3>Keep playing</h3><p>Draw cards, trade 4 of one resource for 1 of another, or use operators. The usual activation costs apply. A side with no active distributors loses. This match doesn’t replace your saved game or count toward achievements.</p></div>
       </div><div id="v-standard-rules" class="v-rules">

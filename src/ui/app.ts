@@ -368,10 +368,6 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     render();
   }
 
-  function finishTutorial(): void {
-    if (ui.screen === "game" && ui.session?.game.tutorial && ui.session.game.winner === 0) show("outcome");
-  }
-
   /** Leaves the current game for the opening choice. */
   function openingScreen(): void {
     // An unreadable save stays put until a new game actually replaces it.
@@ -394,14 +390,9 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       tell(success || result.state.logs[0]?.msg || "Done.");
       ui.panel = null;
       save(); // before any result animation, so a reload cannot undo the action
-      if (finalLesson && result.state.winner === 0) {
-        clearTutorialControls();
-        renderBoard(ui, session);
-        if (!doneDialog.open) doneDialog.showModal();
-        return;
-      }
     }
     render();
+    if (finalLesson && result.ok && !doneDialog.open) doneDialog.showModal();
   }
 
   function refuse(reason: string): void {
@@ -474,9 +465,8 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
         : null;
     if (!button || button.disabled) return;
     const pressed = button.dataset.action;
-    if (pressed === "tutorial-finish") {
+    if (pressed === "tutorial-continue") {
       doneDialog.close();
-      finishTutorial();
       return;
     }
 
@@ -783,7 +773,6 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   layoutSelect?.addEventListener("change", changeLayout);
   phoneWidth?.addEventListener?.("change", syncLayout);
   syncLayout();
-  doneDialog.addEventListener("close", finishTutorial);
   viewport?.addEventListener("scroll", positionTutorialTip, { capture: true, passive: true });
   viewport?.addEventListener("resize", positionTutorialTip);
   root.addEventListener("click", onClick);
@@ -794,7 +783,6 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       layoutSelect?.removeEventListener("change", changeLayout);
       phoneWidth?.removeEventListener?.("change", syncLayout);
       root.removeEventListener("click", onClick);
-      doneDialog.removeEventListener("close", finishTutorial);
       viewport?.removeEventListener("scroll", positionTutorialTip, true);
       viewport?.removeEventListener("resize", positionTutorialTip);
       for (const cancel of [...pending]) cancel();

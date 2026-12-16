@@ -122,7 +122,7 @@ function titlePage(ui: Ui): string {
   const tutorial = over && session?.game.tutorial === true;
   const detail = tutorial
     ? won
-      ? "Tutorial complete. Start a new game to play with the full deck."
+      ? "You won the practice match. Start a new game to play with the full deck."
       : "Your rival won this practice match. Try again or head to the main menu."
     : over
       ? violent

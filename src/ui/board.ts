@@ -139,10 +139,12 @@ export function renderBoard(ui: Ui, session: Session): void {
     ? "Tutorial · Leaf, Crystal & Powder"
     : "36-card base game";
   el(ui, "v-game-goal").textContent = game.tutorial
-    ? "Win with 3 active businesses"
+    ? "First to 5 active distributors wins"
     : "Win with 12 businesses, including 3 legit businesses";
   el(ui, "v-standard-rules").hidden = game.tutorial === true;
   el(ui, "v-tutorial-rules").hidden = game.tutorial !== true;
+  el(ui, "v-player-score-label").textContent = game.tutorial ? "Your distributors" : "Your businesses";
+  el(ui, "v-rival-score-label").textContent = game.tutorial ? "Rival’s distributors" : "Rival’s businesses";
   el(ui, "v-player-score").textContent = playerProgress + " / " + goal;
   el(ui, "v-player-pips").innerHTML = pips(playerProgress, goal);
   el(ui, "v-rival-score").textContent = rivalProgress + " / " + goal;
@@ -188,7 +190,7 @@ export function renderBoard(ui: Ui, session: Session): void {
     '<p class="v-empty">No cards in hand. Draw a card to grow your businesses.</p>';
   el(ui, "v-empire-count").textContent = playerProgress + " / " + goal;
   el(ui, "v-capacity").textContent = game.tutorial
-    ? "Build 3 active businesses to win this practice match."
+    ? "Win with 5 active distributors. Activate a legit business for 3 more distributor slots."
     : "Legit businesses: " +
       legitPossessionCount(p) +
       " / 3 possessed · " +
@@ -223,7 +225,7 @@ export function renderBoard(ui: Ui, session: Session): void {
     rivalProgress +
     " / " +
     goal +
-    " businesses · " +
+    (game.tutorial ? " distributors · " : " businesses · ") +
     a.hand.length +
     " / 7 in hand · " +
     legitPossessionCount(a) +
@@ -273,7 +275,7 @@ export function renderBoard(ui: Ui, session: Session): void {
           ? "The rival has no active distributors."
           : "You have no active distributors."
         : game.tutorial
-          ? "3 active businesses reached."
+          ? "5 active distributors reached."
           : "12 active businesses, including 3 legit businesses.") +
       "</p>";
 }
