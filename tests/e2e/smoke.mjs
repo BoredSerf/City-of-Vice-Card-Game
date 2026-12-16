@@ -56,6 +56,40 @@ async function waitForPlayerTurn(page) {
   throw new Error("The rival's turn did not finish");
 }
 
+/** Follow all highlighted actions after collecting the opening income. */
+async function finishTutorialHints(page) {
+  await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
+  assert.equal((await text(page, "#v-player-score")).trim(), "2 / 6");
+  assert.equal(await page.locator(endButton + ".v-tutorial-focus").count(), 1);
+  await page.locator(endButton).click();
+  assert.equal(await waitForPlayerTurn(page), "play");
+  await page.locator("#v-draw.v-tutorial-focus").click();
+  await page.locator('[data-action="draw-confirm"].v-tutorial-focus').click();
+  assert.match(await text(page, "#v-tutorial-tip-title"), /cash a distributor/i);
+  assert.equal(await page.locator("#v-tutorial-done[open]").count(), 0);
+  await page.locator('#v-hand [data-action="cash"].v-tutorial-focus').click();
+  await page.locator('[data-action="cash-confirm"].v-tutorial-focus').click();
+  assert.match(await text(page, "#v-tutorial-tip-title"), /third business/i);
+  await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
+  assert.equal(await page.locator("#v-tutorial-done[open]").count(), 0);
+  await page.locator(endButton + ".v-tutorial-focus").click();
+  assert.equal(await waitForPlayerTurn(page), "play");
+  assert.match(await text(page, "#v-tutorial-tip-title"), /activate an operator/i);
+  await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
+  await page.locator('#v-operators [data-action="operator"].v-tutorial-focus').click();
+  await page.locator('[data-action="target"].v-tutorial-focus').click();
+  await page.locator('[data-action="operator-confirm"].v-tutorial-focus').click();
+  await page.locator('[data-action="operator-ok"]:enabled').click();
+  assert.match(await text(page, "#v-tutorial-tip-title"), /buy a legit business/i);
+  await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
+  await page.locator('[data-action="generic-pick"].v-tutorial-focus').click();
+  await page.locator('[data-action="generic-confirm"].v-tutorial-focus').click();
+  await page.locator("#v-tutorial-done[open]").waitFor();
+  assert.equal((await text(page, "#v-player-score")).trim(), "3 / 6");
+  await page.getByRole("button", { name: "Keep playing" }).click();
+  assert.equal(await page.locator(".v-tutorial-focus").count(), 0);
+}
+
 async function playThrough(browser, url, { offline }) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
@@ -101,23 +135,7 @@ async function playThrough(browser, url, { offline }) {
   await page.locator(endButton).click();
   assert.equal(await page.locator("#v-draw").isDisabled(), true);
   assert.equal(await page.locator(endButton).isDisabled(), true);
-  await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
-  assert.equal((await text(page, "#v-player-score")).trim(), "2 / 5");
-  assert.equal(await page.locator(endButton + ".v-tutorial-focus").count(), 1);
-  await page.locator(endButton).click();
-  assert.equal(await waitForPlayerTurn(page), "play");
-  await page.locator("#v-draw.v-tutorial-focus").click();
-  await page.locator('[data-action="draw-confirm"].v-tutorial-focus').click();
-  assert.match(await text(page, "#v-tutorial-tip-title"), /cash a distributor/i);
-  assert.equal(await page.locator("#v-tutorial-done[open]").count(), 0);
-  await page.locator('#v-hand [data-action="cash"].v-tutorial-focus').click();
-  await page.locator('[data-action="cash-confirm"].v-tutorial-focus').click();
-  assert.match(await text(page, "#v-tutorial-tip-title"), /third business/i);
-  await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
-  await page.locator("#v-tutorial-done[open]").waitFor();
-  assert.equal((await text(page, "#v-player-score")).trim(), "3 / 5");
-  await page.getByRole("button", { name: "Keep playing" }).click();
-  assert.equal(await page.locator(".v-tutorial-focus").count(), 0);
+  await finishTutorialHints(page);
   await page.locator('#v-game-board [data-action="main-menu"]').click();
   assert.equal(await page.locator('[data-action="resume"]').count(), 0, "tutorial is not a saved game");
 
@@ -229,6 +247,7 @@ async function checkPhone(browser, url) {
       await hand.scrollIntoViewIfNeeded();
       await page.screenshot({ path: snapshot, animations: "disabled" });
     }
+    if (width === 390) await finishTutorialHints(page);
     await context.close();
   }
 }

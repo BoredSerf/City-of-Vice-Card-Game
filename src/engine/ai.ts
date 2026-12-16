@@ -262,7 +262,16 @@ export const RIVAL_STEP_LIMIT = 100;
  */
 export function rivalStep(state: GameState, stepsTaken = 0): RivalStep {
   if (state.winner !== null || state.current !== 1) return { state, done: true };
-  if (stepsTaken < RIVAL_STEP_LIMIT) {
+  // Let the rival demonstrate activation, then leave its two distributors in
+  // place until the learner has a safe target for the operator lesson.
+  const guidedLimit = state.tutorial
+    ? state.turn === 1
+      ? 1
+      : state.turn === 2
+        ? 0
+        : RIVAL_STEP_LIMIT
+    : RIVAL_STEP_LIMIT;
+  if (stepsTaken < guidedLimit) {
     const command = chooseCommand(viewFor(state, 1));
     if (command) {
       const result = apply(state, 1, command);

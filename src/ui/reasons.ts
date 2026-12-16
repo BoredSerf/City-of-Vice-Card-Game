@@ -137,10 +137,10 @@ export function operatorAvailability(game: GameState, op: Card): string {
   );
 }
 
-/** Tutorial instructions follow the real actions through the third business. */
+/** Tutorial instructions follow real moves, including using an operator and buying a legit business. */
 export function tutorialHint(
   game: GameState,
-): "collect" | "activate" | "end" | "draw" | "cash" | "finish" | null {
+): "collect" | "activate" | "end" | "draw" | "cash" | "third" | "next-turn" | "hire" | "use" | "buy" | null {
   if (!game.tutorial || game.current !== 0 || game.winner !== null) return null;
   if (game.phase === "ready") return "collect";
   if (game.phase !== "play") return null;
@@ -150,7 +150,13 @@ export function tutorialHint(
     if (p.drawPrice === 1) return "draw";
     const lesson = game.tutorialLesson;
     if (lesson && p.hand.includes(lesson.cashId)) return "cash";
-    if (lesson && p.hand.includes(lesson.activateId)) return "finish";
+    if (lesson && p.hand.includes(lesson.activateId)) return "third";
+    return "next-turn";
+  }
+  const lesson = game.tutorialLesson;
+  if (lesson && !you(game).active.includes(lesson.legitId)) {
+    if (lesson.operatorUsed) return "buy";
+    return you(game).active.includes(lesson.operatorId) ? "use" : "hire";
   }
   return null;
 }
@@ -175,10 +181,30 @@ export function guidance(game: GameState): [heading: string, help: string] {
         "5 · Cash a distributor",
         "Discard the highlighted distributor to gain one resource of its color.",
       ];
-    case "finish":
+    case "third":
       return [
         "6 · Open your third business",
         "Spend the resource you just gained to activate the highlighted distributor.",
+      ];
+    case "next-turn":
+      return [
+        "7 · End your turn",
+        "Next turn, your three distributors will fund an operator and a legit business.",
+      ];
+    case "hire":
+      return [
+        "8 · Activate an operator",
+        "Pay the Hitman’s activation cost. Then you can send him after a rival distributor.",
+      ];
+    case "use":
+      return [
+        "9 · Use the operator",
+        "Choose the highlighted rival distributor and pay its cost to remove it. The Hitman is single-use.",
+      ];
+    case "buy":
+      return [
+        "10 · Buy a legit business",
+        "Pay the card’s cost to open three more distributor slots. The legit business itself doesn’t count toward six.",
       ];
   }
   if (game.winner !== null)

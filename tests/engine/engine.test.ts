@@ -416,17 +416,48 @@ describe("tutorial", () => {
         expect(p.active).toHaveLength(1);
         const starter = card(p.active[0]!);
         expect(starter.type).toBe("illegal");
-        expect(p.hand.map((id) => card(id).color)).toEqual(["Green", "Blue", "White"]);
+        expect(p.hand.filter((id) => card(id).type === "illegal").map((id) => card(id).color)).toEqual([
+          "Green",
+          "Blue",
+          "White",
+        ]);
         expect(p.hand.some((id) => card(id).color === starter.color)).toBe(true);
       }
     }
     expect(starts.size).toBeGreaterThan(1);
   });
 
-  it("keeps playing after the third distributor and wins at five, without counting legit businesses", () => {
-    let s = arrange(newTutorial(7), { active0: [0, 2], hand0: [4, 5, 8, 24], active1: [13] });
+  it("funds a real operator and legit business lesson for every starter color", () => {
+    const colors = new Set<string>();
+    for (let seed = 1; seed <= 50; seed++) {
+      let s = newTutorial(seed);
+      const lesson = s.tutorialLesson!;
+      const color = card(s.players[0].active[0]!).color;
+      colors.add(color);
+      const match = s.players[0].hand.find((id) => card(id).type === "illegal" && card(id).color === color)!;
+      s = must(s, 0, { type: "collect_income" });
+      s = must(s, 0, { type: "activate", id: match });
+      s = runRivalTurn(must(s, 0, { type: "end_turn" }));
+      expect(s.players[1].active).toHaveLength(2);
+      s = must(s, 0, { type: "draw", payment: [color] });
+      s = must(s, 0, { type: "cash", id: lesson.cashId, color: card(lesson.cashId).color });
+      s = must(s, 0, { type: "activate", id: lesson.activateId });
+      s = runRivalTurn(must(s, 0, { type: "end_turn" }));
+      s = must(s, 0, { type: "activate", id: lesson.operatorId });
+      s = must(s, 0, { type: "use_operator", opId: lesson.operatorId, targetIds: [lesson.targetId] });
+      expect(s.discard).toContain(lesson.operatorId);
+      expect(s.players[1].active).not.toContain(lesson.targetId);
+      s = must(s, 0, { type: "activate", id: lesson.legitId });
+      expect(s.players[0].active).toContain(lesson.legitId);
+      expect(s.winner).toBeNull();
+    }
+    expect(colors.size).toBe(3);
+  });
+
+  it("keeps playing after the third distributor and wins at six, without counting legit businesses", () => {
+    let s = arrange(newTutorial(7), { active0: [0, 2], hand0: [4, 5, 8, 11, 24], active1: [13] });
     s.phase = "play";
-    s.players[0].res = { ...emptyBank(), Green: 3, Blue: 1, White: 1 };
+    s.players[0].res = { ...emptyBank(), Green: 3, Blue: 1, White: 2 };
     s = must(s, 0, { type: "activate", id: 4 });
     expect(s.winner).toBeNull();
     // The same distributor slot rules apply: a legit business opens room for more.
@@ -437,6 +468,8 @@ describe("tutorial", () => {
     const standard = structuredClone(s);
     delete standard.tutorial;
     expect(must(standard, 0, { type: "activate", id: 8 }).winner).toBeNull();
-    expect(must(s, 0, { type: "activate", id: 8 }).winner).toBe(0);
+    s = must(s, 0, { type: "activate", id: 8 });
+    expect(s.winner).toBeNull();
+    expect(must(s, 0, { type: "activate", id: 11 }).winner).toBe(0);
   });
 });

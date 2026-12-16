@@ -135,7 +135,9 @@ export function checkWin(s: GameState): boolean {
       record(
         s,
         (who === 0 ? "You win" : "Rival wins") +
-          (s.tutorial ? " with 5 active distributors." : " with 12 active businesses."),
+          (s.tutorial
+            ? " with " + victoryTarget(s) + " active distributors."
+            : " with 12 active businesses."),
       );
       return true;
     }

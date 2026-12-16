@@ -6,7 +6,6 @@
  */
 import {
   gameColors,
-  RIVAL_STEP_LIMIT,
   activationCost,
   apply,
   autoPayment,
@@ -292,9 +291,25 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
         ? ui.panel?.type === "cash"
           ? '[data-action="cash-confirm"]:not(:disabled)'
           : '#v-hand [data-action="cash"][data-id="' + lesson.cashId + '"]:not(:disabled)'
-        : hint === "finish" && lesson
+        : hint === "third" && lesson
           ? '#v-hand [data-action="activate"][data-id="' + lesson.activateId + '"]:not(:disabled)'
-          : selector;
+          : hint === "hire" && lesson
+            ? '#v-hand [data-action="activate"][data-id="' + lesson.operatorId + '"]:not(:disabled)'
+            : hint === "use" && lesson
+              ? ui.panel?.type === "operator"
+                ? '[data-action="target"][data-id="' + lesson.targetId + '"]:not(:disabled)'
+                : ui.panel?.type === "preview"
+                  ? '[data-action="operator-confirm"]:not(:disabled)'
+                  : '#v-operators [data-action="operator"][data-id="' +
+                    lesson.operatorId +
+                    '"]:not(:disabled)'
+              : hint === "buy" && lesson
+                ? ui.panel?.type === "payment"
+                  ? (ui.panel.picks.length
+                      ? '[data-action="generic-confirm"]'
+                      : '[data-action="generic-pick"]') + ":not(:disabled)"
+                  : '#v-hand [data-action="activate"][data-id="' + lesson.legitId + '"]:not(:disabled)'
+                : selector;
     // Prefer the confirm button over the resource buttons once a payment is ready.
     const button =
       (hint === "draw" && ui.panel?.type === "draw"
@@ -303,7 +318,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (!button) return;
 
     for (const control of root.querySelectorAll<HTMLButtonElement>(
-      'button:is([data-action="end"], [data-action="activate"], [data-action="cash"], [data-action="draw"], [data-action="trade"], [data-action="swap"], [data-action="operator"])',
+      'button:is([data-action="end"], [data-action="activate"], [data-action="cash"], [data-action="draw"], [data-action="trade"], [data-action="swap"], [data-action="operator"], [data-action="target"], [data-action="generic-pick"])',
     )) {
       if (control === button || control.disabled) continue;
       control.disabled = true;
@@ -381,7 +396,10 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   function act(command: Command, success?: string): void {
     const session = ui.session;
     if (!session) return;
-    const finalLesson = tutorialHint(session.game) === "finish" && command.type === "activate";
+    const finalLesson =
+      tutorialHint(session.game) === "buy" &&
+      command.type === "activate" &&
+      command.id === session.game.tutorialLesson?.legitId;
     const result = apply(session.game, 0, command);
     if (!result.ok) tell(result.error, true);
     else {
@@ -432,13 +450,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
         return;
       }
       const before = session.game;
-      // Give the learner one rival move to watch, then hand the turn back for the draw lesson.
-      const result = rivalStep(
-        before,
-        before.tutorial && before.turn === 1 && session.rivalSteps > 0
-          ? RIVAL_STEP_LIMIT
-          : session.rivalSteps,
-      );
+      const result = rivalStep(before, session.rivalSteps);
       session.game = result.state;
       session.aiRecap?.events.push(...rivalEvents(before, result.state));
       if (result.fx) ui.fxQueue.push(result.fx);

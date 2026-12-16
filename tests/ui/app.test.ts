@@ -376,7 +376,7 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   expect(buttons.slice(0, 2).map((b) => b.textContent)).toEqual(["New game", "Tutorial"]);
   click('[data-action="tutorial"]');
   expect(text("#v-game-mode")).toContain("Tutorial");
-  expect(text("#v-game-goal")).toBe("First to 5 active distributors wins");
+  expect(text("#v-game-goal")).toBe("First to 6 active distributors wins");
   expect(document.querySelectorAll("#v-resources .v-resource")).toHaveLength(3);
   expect(text("#v-resources")).not.toContain("Tar");
   expect(find("#v-end.v-tutorial-focus")).not.toBeNull();
@@ -389,7 +389,7 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   const starterColor = card(practice.players[0].active[0]!).color;
   const matching = practice.players[0].hand.find((id) => card(id).color === starterColor)!;
   click(`#v-hand [data-action="activate"][data-id="${matching}"]`);
-  expect(text("#v-player-score")).toBe("2 / 5");
+  expect(text("#v-player-score")).toBe("2 / 6");
   expect(find("#v-end.v-tutorial-focus")).not.toBeNull();
   click("#v-end");
   untilPlayerTurn();
@@ -408,7 +408,23 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   expect(handIds()).not.toContain(lesson.cashId);
   expect(text("#v-tutorial-tip-title")).toContain("third business");
   click(`#v-hand [data-action="activate"][data-id="${lesson.activateId}"].v-tutorial-focus`);
-  expect(text("#v-player-score")).toBe("3 / 5");
+  expect(text("#v-player-score")).toBe("3 / 6");
+  expect(find("#v-tutorial-done[open]")).toBeNull();
+  click("#v-end.v-tutorial-focus");
+  untilPlayerTurn();
+  expect(text("#v-tutorial-tip-title")).toContain("Activate an operator");
+  click(`#v-hand [data-action="activate"][data-id="${lesson.operatorId}"].v-tutorial-focus`);
+  click('#v-operators [data-action="operator"].v-tutorial-focus');
+  click(`[data-action="target"][data-id="${lesson.targetId}"].v-tutorial-focus`);
+  click('[data-action="operator-confirm"].v-tutorial-focus');
+  for (let i = 0; i < 40 && !find('[data-action="operator-ok"]:not([disabled])'); i++)
+    vi.advanceTimersByTime(200);
+  click('[data-action="operator-ok"]');
+  expect(text("#v-tutorial-tip-title")).toContain("Buy a legit business");
+  click(`#v-hand [data-action="activate"][data-id="${lesson.legitId}"].v-tutorial-focus`);
+  click('[data-action="generic-pick"].v-tutorial-focus');
+  click('[data-action="generic-confirm"].v-tutorial-focus');
+  expect(text("#v-player-score")).toBe("3 / 6");
   expect(find("#v-tutorial-done[open]")).not.toBeNull();
   expect(shown("#v-tutorial-tip")).toBe(false);
   click('[data-action="tutorial-continue"]');

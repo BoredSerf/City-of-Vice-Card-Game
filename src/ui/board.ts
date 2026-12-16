@@ -139,7 +139,7 @@ export function renderBoard(ui: Ui, session: Session): void {
     ? "Tutorial · Leaf, Crystal & Powder"
     : "36-card base game";
   el(ui, "v-game-goal").textContent = game.tutorial
-    ? "First to 5 active distributors wins"
+    ? "First to " + victoryTarget(game) + " active distributors wins"
     : "Win with 12 businesses, including 3 legit businesses";
   el(ui, "v-standard-rules").hidden = game.tutorial === true;
   el(ui, "v-tutorial-rules").hidden = game.tutorial !== true;
@@ -190,7 +190,9 @@ export function renderBoard(ui: Ui, session: Session): void {
     '<p class="v-empty">No cards in hand. Draw a card to grow your businesses.</p>';
   el(ui, "v-empire-count").textContent = playerProgress + " / " + goal;
   el(ui, "v-capacity").textContent = game.tutorial
-    ? "Win with 5 active distributors. Activate a legit business for 3 more distributor slots."
+    ? "Win with " +
+      victoryTarget(game) +
+      " active distributors. Activate a legit business for 3 more distributor slots."
     : "Legit businesses: " +
       legitPossessionCount(p) +
       " / 3 possessed · " +
@@ -275,7 +277,7 @@ export function renderBoard(ui: Ui, session: Session): void {
           ? "The rival has no active distributors."
           : "You have no active distributors."
         : game.tutorial
-          ? "5 active distributors reached."
+          ? victoryTarget(game) + " active distributors reached."
           : "12 active businesses, including 3 legit businesses.") +
       "</p>";
 }

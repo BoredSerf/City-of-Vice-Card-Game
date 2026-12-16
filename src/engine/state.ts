@@ -43,7 +43,14 @@ export const STATE_VERSION = 1;
 export interface GameState {
   version: number;
   tutorial?: true;
-  tutorialLesson?: { cashId: number; activateId: number };
+  tutorialLesson?: {
+    cashId: number;
+    activateId: number;
+    operatorId: number;
+    targetId: number;
+    legitId: number;
+    operatorUsed?: true;
+  };
   turn: number;
   current: Side;
   phase: Phase;
@@ -78,7 +85,7 @@ export const illegalCount = (p: HasActive): number => countType(p.active, "illeg
 export const legitCount = (p: HasActive): number => countType(p.active, "legit");
 export const gameColors = (game: Pick<GameState, "tutorial">): readonly Color[] =>
   game.tutorial ? TUTORIAL_COLORS : COLORS;
-export const victoryTarget = (game: Pick<GameState, "tutorial">): number => (game.tutorial ? 5 : 12);
+export const victoryTarget = (game: Pick<GameState, "tutorial">): number => (game.tutorial ? 6 : 12);
 export const victoryProgress = (game: Pick<GameState, "tutorial">, p: HasActive): number =>
   game.tutorial ? illegalCount(p) : bizCount(p);
 export const operatorCount = (p: HasActive): number => countType(p.active, "operator");

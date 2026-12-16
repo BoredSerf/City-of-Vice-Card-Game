@@ -50,7 +50,8 @@ export function newTutorial(seed: number): GameState {
     return deck.splice(index, 1)[0]!;
   };
   const opening = take((id) => card(id).type === "illegal");
-  const rivalOpening = take((id) => card(id).type === "illegal" && card(id).color !== card(opening).color);
+  const startingColor = card(opening).color;
+  const rivalOpening = take((id) => card(id).type === "illegal" && card(id).color === startingColor);
   state.tutorial = true;
   state.players[0].active = [opening];
   state.players[1].active = [rivalOpening];
@@ -62,7 +63,12 @@ export function newTutorial(seed: number): GameState {
   const cashId = state.players[0].hand.find((id) => card(id).color !== card(opening).color)!;
   const activateId = take((id) => card(id).type === "illegal" && card(id).color === card(cashId).color);
   deck.push(activateId);
-  state.tutorialLesson = { cashId, activateId };
+  // Give the player a Hitman and a legit business whose real costs fit turn three.
+  const operatorColor = startingColor === "White" ? card(cashId).color : startingColor;
+  const operatorId = take((id) => card(id).ability === "kill" && card(id).color === operatorColor);
+  const legitId = take((id) => card(id).type === "legit" && card(id).color === startingColor);
+  state.players[0].hand.push(operatorId, legitId);
+  state.tutorialLesson = { cashId, activateId, operatorId, targetId: rivalOpening, legitId };
   state.deck = deck;
   state.rngState = rng.state;
   return state;
@@ -140,6 +146,8 @@ export function apply(state: GameState, who: Side, cmd: Command): Result {
   const error = run(s, who, cmd, rng.next);
   if (error !== null) return { ok: false, error };
   s.rngState = rng.state;
+  if (who === 0 && cmd.type === "use_operator" && s.tutorialLesson?.operatorId === cmd.opId)
+    s.tutorialLesson.operatorUsed = true;
   // After the forced cash above the human can hold one resource too many;
   // that becomes an ordinary trim instead of a frozen turn.
   const human = s.players[0];
