@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { chromium } from "playwright";
+import { chromium, errors } from "playwright";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const TYPES = {
@@ -69,12 +69,24 @@ async function waitForPlayerTurn(page) {
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
     if (await page.locator("#v-lobby").isVisible()) return "over";
+    let waitingForOverlay = false;
     for (const action of ["operator-ok", "warning-ok"]) {
       const ok = page.locator(`[data-action="${action}"]`);
-      if (await ok.isVisible()) await ok.click();
+      if (!(await ok.isVisible())) continue;
+      waitingForOverlay = true;
+      if (!(await ok.isEnabled())) continue;
+      try {
+        await ok.click({ timeout: 500 });
+      } catch (error) {
+        // The outcome can replace the overlay while its animation is running.
+        // Re-evaluate the lobby and the current overlay rather than clicking a stale button.
+        if (!(error instanceof errors.TimeoutError)) throw error;
+      }
     }
-    const label = await text(page, endButton);
-    if (/^End turn$|^Keep \d+ resources$/.test(label.trim())) return "play";
+    if (!waitingForOverlay) {
+      const label = await text(page, endButton);
+      if (/^End turn$|^Keep \d+ resources$/.test(label.trim())) return "play";
+    }
     await page.waitForTimeout(60);
   }
   throw new Error("The rival's turn did not finish");
