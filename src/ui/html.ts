@@ -108,7 +108,9 @@ export function portrait(c: Card): string {
   const w = (xs[col + 1] ?? 1024) - x - (col < 2 ? 5 : 0);
   const h = (ys[row + 1] ?? 1536) - y - (row < 3 ? 5 : 0);
   return (
-    '<div class="v-portrait" aria-hidden="true" style="background-image:var(--vice-art-' +
+    '<div class="v-portrait v-portrait-atlas" aria-hidden="true"><span class="v-portrait-art" style="--v-portrait-ratio:' +
+    w / h +
+    ";background-image:var(--vice-art-" +
     a +
     ");background-size:" +
     (1024 / w) * 100 +
@@ -118,7 +120,7 @@ export function portrait(c: Card): string {
     (x / (1024 - w)) * 100 +
     "% " +
     (y / (1536 - h)) * 100 +
-    '%"></div>'
+    '%"></span></div>'
   );
 }
 

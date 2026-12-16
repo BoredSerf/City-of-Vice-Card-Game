@@ -508,6 +508,22 @@ select {
   background-color: #d8cdb7;
   flex-shrink: 0;
 }
+/* Keep the atlas tile proportional inside the existing card frame. */
+#vice-smart .v-portrait-atlas {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+}
+#vice-smart .v-portrait-art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  width: max(100cqw, calc(100cqh * var(--v-portrait-ratio)));
+  aspect-ratio: var(--v-portrait-ratio);
+  background-repeat: no-repeat;
+}
 #vice-smart .v-biz {
   display: block;
   min-height: 30px;

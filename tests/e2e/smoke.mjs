@@ -40,6 +40,30 @@ function serve(dir) {
 const endButton = "#v-end";
 const text = (page, selector) => page.locator(selector).innerText();
 
+/** Every visible atlas tile covers the frame without stretching the source. */
+async function checkPortraits(tiles) {
+  const frames = await tiles.evaluateAll((nodes) =>
+    nodes
+      .filter((node) => node.getClientRects().length > 0)
+      .map((node) => {
+        const frame = node.parentElement.getBoundingClientRect();
+        const art = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return {
+          image: style.backgroundImage,
+          covers: art.width >= frame.width - 1 && art.height >= frame.height - 1,
+          uniform:
+            Math.abs(art.width / art.height - Number(style.getPropertyValue("--v-portrait-ratio"))) < 0.01,
+        };
+      }),
+  );
+  assert.ok(frames.length > 0, "portraits are visible");
+  assert.ok(
+    frames.every((frame) => frame.image.includes("url(") && frame.covers && frame.uniform),
+    "portrait art fills the frame at its native proportions",
+  );
+}
+
 /** Dismisses any result or warning dialog until it is the player's move again. */
 async function waitForPlayerTurn(page) {
   const deadline = Date.now() + 30_000;
@@ -141,15 +165,10 @@ async function playThrough(browser, url, { offline }) {
 
   await newGame.click();
   assert.equal(await page.locator('[data-action="choose-opening"]').count(), 24);
+  await checkPortraits(page.locator(".v-opening-choice .v-portrait-art"));
   await page.locator('[data-action="choose-opening"][data-id="0"]').click();
   await page.locator("#v-game-board").waitFor();
-  assert.ok(
-    await page
-      .locator("#v-empire .v-portrait, #v-empire [class*=portrait]")
-      .first()
-      .evaluate((node) => getComputedStyle(node).backgroundImage.includes("url(")),
-    "card artwork is applied",
-  );
+  await checkPortraits(page.locator("#v-empire .v-portrait-art"));
 
   assert.match(await text(page, endButton), /Collect income/);
   await page.locator(endButton).click();
@@ -209,6 +228,7 @@ async function checkPhone(browser, url) {
     const hand = page.locator("#v-hand");
     assert.ok(await hand.evaluate((el) => el.scrollWidth > el.clientWidth), "hand scrolls at phone width");
     const bottom = page.locator(".v-turn-actions");
+    await checkPortraits(hand.locator(".v-portrait-art"));
     assert.equal(await bottom.evaluate((el) => getComputedStyle(el).position), "fixed");
     if (width === 390) {
       const layout = page.locator("#v-layout");
