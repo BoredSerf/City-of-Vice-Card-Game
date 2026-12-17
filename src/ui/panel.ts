@@ -228,6 +228,19 @@ function panelView(game: GameState, panel: Panel): PanelView {
     }
     case "swap": {
       const distributors = (ids: readonly number[]) => ids.filter((id) => card(id).type === "illegal");
+      const choiceName = (id: number): string => {
+        const distributor = card(id);
+        return (
+          '<span class="v-swap-identity" title="' +
+          escapeHTML(resourceName(distributor.color) + " · " + distributor.crew) +
+          '">' +
+          suit(distributor.color) +
+          crewMark(distributor.crew) +
+          "<span>" +
+          escapeHTML(distributor.name) +
+          "</span></span>"
+        );
+      };
       return {
         heading: "Trade distributors",
         text: "Once per turn, swap one of your active distributors for one of the rival’s. Pay both activation costs.",
@@ -236,10 +249,14 @@ function panelView(game: GameState, panel: Panel): PanelView {
           distributors(p.active)
             .map(
               (id) =>
-                '<button class="v-button" data-action="swap-own" data-id="' +
+                '<button class="v-button v-swap-choice" data-action="swap-own" data-id="' +
                 id +
+                '" aria-label="' +
+                escapeHTML(card(id).name + ", " + resourceName(card(id).color) + ", " + card(id).crew) +
+                '" aria-pressed="' +
+                (panel.ownId === id) +
                 '">' +
-                escapeHTML(card(id).name) +
+                choiceName(id) +
                 "</button>",
             )
             .join("") +
@@ -250,15 +267,26 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 .map((id) => {
                   const cost = [...card(panel.ownId!).cost, ...card(id).cost];
                   return (
-                    '<button class="v-button" data-action="swap-confirm" data-id="' +
+                    '<button class="v-button v-swap-choice" data-action="swap-confirm" data-id="' +
                     id +
+                    '" aria-label="' +
+                    escapeHTML(
+                      "Swap for " +
+                        card(id).name +
+                        ", " +
+                        resourceName(card(id).color) +
+                        ", " +
+                        card(id).crew +
+                        ". Cost: " +
+                        costText(cost),
+                    ) +
                     '"' +
                     blockedAttr(missingPayment(p, cost)) +
-                    ">Trade for " +
-                    escapeHTML(card(id).name) +
-                    " · " +
+                    ">" +
+                    choiceName(id) +
+                    '<span class="v-swap-cost">Cost ' +
                     costTokens(cost) +
-                    "</button>"
+                    "</span></button>"
                   );
                 })
                 .join("") +

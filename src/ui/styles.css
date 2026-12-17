@@ -3847,8 +3847,34 @@ select {
   width: 17px;
   height: 17px;
 }
-#vice-smart:where([data-layout="mobile"]) #v-hand-crew-action:not([hidden]) {
+#vice-smart #v-hand-bonuses {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand-bonuses:not([hidden]) {
+  display: grid;
+  gap: 5px;
   margin-bottom: 6px;
+  padding: 6px 8px;
+  border: 1px solid #62745d;
+  border-radius: 7px;
+  background: #20352a;
+}
+#vice-smart #v-hand-bonus-title {
+  margin: 0;
+  color: #edd39c;
+  font-size: 12px;
+}
+#vice-smart #v-hand-bonus-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#vice-smart .v-hand-bonus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 4px 8px;
 }
 #vice-smart:where([data-layout="mobile"]) #v-swap-control > .v-button {
   align-self: flex-start;
@@ -4155,4 +4181,28 @@ select {
 }
 #vice-smart:where([data-layout="mobile"]) .v-distributor-limit {
   order: 2;
+}
+
+#vice-smart .v-swap-choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+  min-height: 44px;
+}
+#vice-smart .v-swap-choice[aria-pressed="true"] {
+  outline: 2px solid #79a484;
+  outline-offset: -2px;
+}
+#vice-smart .v-swap-identity,
+#vice-smart .v-swap-cost {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+#vice-smart .v-swap-cost {
+  border-inline-start: 1px solid currentColor;
+  padding-inline-start: 7px;
+  font-size: 12px;
 }

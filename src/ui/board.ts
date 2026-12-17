@@ -1,6 +1,7 @@
 /** Fills the game board from the current session. Reads state; never changes it. */
 import {
   CARDS,
+  CREW_NAMES,
   LEGIT_BUSINESSES_TO_WIN,
   RUST_BELT,
   TUTORIAL_CARDS,
@@ -318,7 +319,25 @@ export function renderBoard(ui: Ui, session: Session): void {
 
   setAction(ui, "v-draw", "Draw 1 (Cost " + p.drawPrice + ")", drawReason(game));
   setAction(ui, "v-trade", "Trade " + tradeRate(p) + " for 1", tradeReason(game));
-  el(ui, "v-hand-crew-action").hidden = game.tutorial === true || !hasCrewBonus(p, RUST_BELT);
+  const activeBonuses = game.tutorial ? [] : CREW_NAMES.filter((crew) => hasCrewBonus(p, crew));
+  el(ui, "v-hand-bonuses").hidden = activeBonuses.length === 0;
+  el(ui, "v-hand-bonus-list").innerHTML = activeBonuses
+    .map((crew) => {
+      const member = p.active.find((id) => card(id).type === "illegal" && card(id).crew === crew);
+      return (
+        '<button type="button" class="v-button v-hand-bonus" data-action="crew" data-id="' +
+        member +
+        '" aria-label="' +
+        escapeHTML(crew + " bonus") +
+        '">' +
+        crewMark(crew) +
+        "<span>" +
+        escapeHTML(crew) +
+        '</span><span aria-hidden="true">›</span></button>'
+      );
+    })
+    .join("");
+  el(ui, "v-hand-crew-action").hidden = !activeBonuses.includes(RUST_BELT);
   const swapHelp = swapReason(game);
   buttonEl(ui, "v-swap").disabled = !!swapHelp;
   el(ui, "v-swap-help").textContent = swapHelp;
