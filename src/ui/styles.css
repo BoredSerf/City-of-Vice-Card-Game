@@ -979,7 +979,7 @@ select {
   border-radius: 6px;
   overflow: hidden;
 }
-#vice-smart .v-inspect-grid > div > .v-tokens {
+#vice-smart .v-inspect-grid .v-inspect-cost > .v-tokens {
   display: flex;
   margin: 8px 0 18px;
 }
@@ -3978,4 +3978,53 @@ select {
   font-size: 11px;
   margin-top: 2px;
   white-space: nowrap;
+}
+
+/* Inspect the whole native image on a phone; compact hand and board art stay unchanged. */
+#vice-smart:where([data-layout="mobile"]) .v-inspect-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas: "art stats" "actions actions";
+  gap: 8px;
+  align-items: start;
+}
+#vice-smart:where([data-layout="mobile"]) .v-inspect-art {
+  grid-area: art;
+  width: 100%;
+  max-width: 300px;
+  margin: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-inspect-content {
+  display: contents;
+}
+#vice-smart:where([data-layout="mobile"]) .v-inspect-actions {
+  grid-area: actions;
+}
+#vice-smart:where([data-layout="mobile"]) .v-inspect-full {
+  display: block;
+}
+#vice-smart .v-full-card-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#vice-smart:where([data-layout="mobile"]) .v-inspect-stats {
+  grid-area: stats;
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+#vice-smart .v-inspect-stats > div {
+  padding: 3px 5px;
+  background: #e8dec3;
+  border-radius: 4px;
+  min-width: 0;
+}
+#vice-smart .v-inspect-stats dt {
+  color: #475747;
+  font-size: 11px;
+}
+#vice-smart .v-inspect-stats dd {
+  margin: 1px 0 0;
+  line-height: 1.2;
+  font-size: 13px;
 }

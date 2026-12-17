@@ -565,7 +565,16 @@ async function checkPhoneOperator(browser, url) {
       await page.locator('[data-action="resume"]').click();
       const choice = page.locator('#v-hand [data-action="inspect"][data-id="1"]');
       await choice.click();
-      await checkLandscape(page.locator("#v-decision .v-inspect-art .v-portrait"), "card details");
+      const fullArt = page.locator("#v-decision svg.v-full-card-portrait");
+      assert.ok(await fullArt.isVisible());
+      assert.equal(await fullArt.getAttribute("preserveAspectRatio"), "xMidYMid meet");
+      assert.equal(await fullArt.locator("svg").getAttribute("overflow"), "hidden");
+      const [, , nativeWidth, nativeHeight] = (await fullArt.getAttribute("viewBox")).split(" ").map(Number);
+      const fitted = await fullArt.boundingBox();
+      assert.ok(fitted && Math.abs(fitted.width / fitted.height - nativeWidth / nativeHeight) < 0.02);
+      for (const name of ["Type", "Resource", "Activation cost", "Income"]) {
+        assert.ok(await page.locator(".v-inspect-stats").getByText(name, { exact: true }).isVisible());
+      }
       await page.locator('#v-decision [data-action="crew"]').click();
       await checkLandscape(page.locator("#v-decision .v-crew-member .v-portrait"), "crew card rows");
       await page.getByRole("button", { name: "Close", exact: true }).click();
@@ -692,8 +701,18 @@ async function checkZombieCards(browser, url, mobile) {
     assert.equal(await alternate.evaluate((image) => getComputedStyle(image).filter), "none");
     assert.equal(await zombie.locator(".v-phone-portrait-image, .v-zombie-tag").count(), 0);
     assert.equal(await alternate.evaluate((image) => getComputedStyle(image).objectFit), "cover");
-    if (mobile && process.env.ZOMBIE_SCREENSHOT)
-      await page.screenshot({ path: process.env.ZOMBIE_SCREENSHOT });
+    if (mobile) {
+      if (process.env.ZOMBIE_SCREENSHOT) await page.screenshot({ path: process.env.ZOMBIE_SCREENSHOT });
+      await page.locator('#v-hand [data-action="inspect"][data-id="3"]').click();
+      const full = page.locator("#v-decision img.v-full-card-portrait");
+      assert.ok(await full.isVisible());
+      const uncropped = await full.evaluate(async (image) => {
+        await image.decode();
+        const box = image.getBoundingClientRect();
+        return Math.abs(box.width / box.height - image.naturalWidth / image.naturalHeight) < 0.02;
+      });
+      assert.ok(uncropped, "undead art is shown at its full native aspect ratio");
+    }
   } finally {
     await page.close();
   }

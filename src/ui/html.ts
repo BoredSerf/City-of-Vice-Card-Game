@@ -232,6 +232,47 @@ const ATLAS_Y: readonly (readonly number[])[] = [
   [0, 376, 754, 1138, 1536],
 ];
 
+function portraitTile(id: number): { x: number; y: number; w: number; h: number; art: string } {
+  const sheet = Math.floor(id / 12);
+  const n = id % 12;
+  const xs = ATLAS_X[sheet] ?? [];
+  const ys = ATLAS_Y[sheet] ?? [];
+  const col = n % 3;
+  const row = Math.floor(n / 3);
+  const x = xs[col] ?? 0;
+  const y = ys[row] ?? 0;
+  const w = (xs[col + 1] ?? 1024) - x - (col < 2 ? 5 : 0);
+  const h = (ys[row + 1] ?? 1536) - y - (row < 3 ? 5 : 0);
+  const art = CARD_SHEETS[sheet] ?? CARD_SHEETS[0];
+  return { x, y, w, h, art };
+}
+
+/** Show the entire native illustration, clipping only the neighboring atlas tiles. */
+export function fullCardPortrait(c: Card, zombie = false): string {
+  const art = (zombie ? undeadArt(c.id) : undefined) ?? (c.id === 34 ? LEON_ART : undefined);
+  if (art) return '<img class="v-full-card-portrait" src="' + escapeHTML(art) + '" alt="" draggable="false">';
+  const { x, y, w, h, art: atlas } = portraitTile(c.id);
+  return (
+    '<svg class="v-full-card-portrait" width="' +
+    w +
+    '" height="' +
+    h +
+    '" viewBox="0 0 ' +
+    w +
+    " " +
+    h +
+    '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><svg width="' +
+    w +
+    '" height="' +
+    h +
+    '" viewBox="' +
+    [x, y, w, h].join(" ") +
+    '" overflow="hidden"><image href="' +
+    escapeHTML(atlas) +
+    '" width="1024" height="1536"></image></svg></svg>'
+  );
+}
+
 export function portrait(c: Card, zombie = false): string {
   const alternate = zombie ? undeadArt(c.id) : undefined;
   if (alternate)
@@ -246,17 +287,7 @@ export function portrait(c: Card, zombie = false): string {
       escapeHTML(LEON_ART) +
       '" alt="" draggable="false"></div>'
     );
-  const sheet = Math.floor(c.id / 12);
-  const n = c.id % 12;
-  const xs = ATLAS_X[sheet] ?? [];
-  const ys = ATLAS_Y[sheet] ?? [];
-  const col = n % 3;
-  const row = Math.floor(n / 3);
-  const x = xs[col] ?? 0;
-  const y = ys[row] ?? 0;
-  const w = (xs[col + 1] ?? 1024) - x - (col < 2 ? 5 : 0);
-  const h = (ys[row + 1] ?? 1536) - y - (row < 3 ? 5 : 0);
-  const art = CARD_SHEETS[sheet] ?? CARD_SHEETS[0];
+  const { x, y, w, h, art } = portraitTile(c.id);
   return (
     '<div class="v-portrait v-portrait-atlas" aria-hidden="true"><svg class="v-portrait-art" viewBox="' +
     [x, y, w, h].join(" ") +

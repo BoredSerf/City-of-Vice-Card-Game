@@ -29,12 +29,15 @@ import {
   costText,
   costTokens,
   escapeHTML,
+  fullCardPortrait,
+  suit,
   inlineToken,
   phoneLabel,
   phoneOnly,
   mark,
   portrait,
   token,
+  typeLabel,
 } from "./html.ts";
 import {
   activationReason,
@@ -428,8 +431,38 @@ function panelView(game: GameState, panel: Panel): PanelView {
     case "inspect": {
       const c = card(panel.id);
       const activation = activationReason(game, c);
+      const isUndead = isZombie(game, c.id);
+      const cost = activationCost(c, p);
+      const mobileStats = [
+        ["Type", escapeHTML(typeLabel(c))],
+        ["Resource", suit(c.color) + " " + escapeHTML(resourceName(c.color))],
+        ["Activation cost", cost.length ? costTokens(cost) : "Free with The Burbs"],
+        [
+          "Income",
+          c.type === "illegal" ? inlineToken(c.color, "1 " + resourceName(c.color)) + " per turn" : "None",
+        ],
+        ...(c.type === "legit"
+          ? [["Distributor slots", hasCrewBonus(p, "Arts District") ? "No limit with Arts District" : "+3"]]
+          : []),
+        ...(c.type === "operator"
+          ? [
+              [
+                "Ability",
+                operatorBadge(c, true) + (c.ability === "buy" ? " · 2× target cost" : " · target cost"),
+              ],
+            ]
+          : []),
+      ]
+        .map(([label, value]) => "<div><dt>" + label + "</dt><dd>" + value + "</dd></div>")
+        .join("");
       return {
-        heading: c.name + (isZombie(game, c.id) ? " · Zombie" : ""),
+        heading: c.name + (isUndead ? " · Zombie" : ""),
+        phoneText:
+          c.type === "legit"
+            ? "Protected from operators."
+            : c.type === "operator"
+              ? "One use, then discarded."
+              : c.biz,
         text:
           c.type === "illegal"
             ? c.biz
@@ -438,21 +471,27 @@ function panelView(game: GameState, panel: Panel): PanelView {
               : "Maximum two active operators per player. Produces no resources and does not count toward victory. Discarded after use, freeing a slot.",
         body:
           (c.type === "illegal"
-            ? "<p>Produces " +
+            ? '<p class="v-desktop-word">Produces ' +
               inlineToken(c.color, "1 " + resourceName(c.color)) +
               " per turn while active.</p>"
             : "") +
-          '<div class="v-inspect-grid"><div class="v-inspect-art">' +
-          portrait(c, isZombie(game, c.id)) +
-          '</div><div><span class="v-secondary">Activation cost</span>' +
-          (activationCost(c, p).length ? costTokens(c.cost) : "Free with The Burbs") +
+          '<div class="v-inspect-grid"><div class="v-inspect-art"><div class="v-desktop-word">' +
+          portrait(c, isUndead) +
+          '</div><div class="v-phone-only v-inspect-full">' +
+          fullCardPortrait(c, isUndead) +
+          '</div></div><div class="v-inspect-content"><dl class="v-phone-only v-inspect-stats" aria-label="Card stats">' +
+          mobileStats +
+          '</dl><div class="v-desktop-word v-inspect-cost"><span class="v-secondary">Activation cost</span>' +
+          (cost.length ? costTokens(cost) : "Free with The Burbs") +
+          "</div>" +
           (c.type === "operator"
-            ? "<p>" +
+            ? '<p class="v-desktop-word">' +
               operatorBadge(c, true) +
               ". After activation, pay " +
               (c.ability === "buy" ? "twice the target’s cost." : "the target’s cost.") +
               "</p>"
             : "") +
+          '<div class="v-inspect-actions">' +
           (c.type === "illegal" && !game.tutorial
             ? '<button type="button" class="v-button" data-action="crew" data-id="' +
               c.id +
@@ -488,7 +527,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
               blockedAttr(gateReason(game)) +
               ">See Targets</button>"
             : "") +
-          "</div></div>",
+          "</div></div></div>",
       };
     }
     case "trim": {
