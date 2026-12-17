@@ -4178,8 +4178,7 @@ select {
   display: none;
 }
 #vice-smart:where([data-layout="mobile"]) #v-hand-crew-tracker:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 4px;
   margin-top: 7px;
   padding: 5px 6px;
@@ -4187,12 +4186,31 @@ select {
   border-radius: 7px;
   background: #20352a;
 }
+#vice-smart #v-active-cards-title {
+  margin: 0 2px;
+  color: #edd39c;
+  font-size: 12px;
+}
+#vice-smart #v-crew-track-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
 #vice-smart .v-crew-track-row {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 2px 4px;
+  border: 1px solid #506956;
+  border-radius: 6px;
+}
+#vice-smart .v-crew-track-card {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
   min-height: 44px;
-  gap: 4px;
-  padding: 3px 7px;
+  padding: 3px;
 }
 #vice-smart .v-crew-track-row .v-crew-mark {
   margin: 0 3px 0 0;

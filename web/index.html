@@ -65,7 +65,10 @@
       </section>
       <div id="v-hand" class="v-grid" tabindex="0" aria-label="Cards in hand"></div>
       <nav id="v-phone-jump" class="v-phone-only" aria-label="Choose a card"></nav>
-      <section id="v-hand-crew-tracker" aria-label="Your active distributors by crew" hidden></section>
+      <section id="v-hand-crew-tracker" aria-labelledby="v-active-cards-title" hidden>
+        <h3 id="v-active-cards-title">Active cards</h3>
+        <div id="v-crew-track-list"></div>
+      </section>
     </section>
     <section class="v-section v-empire-section v-mobile-fold" data-mobile-expanded="false" aria-label="Your active businesses">
       <div class="v-section-head"><h2>Your empire <span id="v-empire-count" class="v-count">1 / 12</span></h2><button type="button" class="v-button v-mobile-toggle" data-action="mobile-fold" aria-controls="v-empire-details" aria-expanded="false" aria-label="Toggle your empire cards"><span class="v-desktop-word">Show cards</span><span class="v-phone-only"><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span></button></div>

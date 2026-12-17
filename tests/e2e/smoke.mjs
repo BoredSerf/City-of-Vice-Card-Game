@@ -1050,17 +1050,37 @@ async function checkHandCrewSwap(browser, url) {
     const swap = page.locator("#v-swap");
     const tab = (v) => page.locator('.v-phone-nav [data-view="' + v + '"]');
     const tracker = page.locator("#v-hand-crew-tracker");
-    const rust = tracker.getByRole("button", { name: /The Rust Belt/ });
+    const rust = tracker.getByRole("group", { name: /The Rust Belt/ });
     assert.ok(await tracker.isVisible());
+    assert.ok(await tracker.getByRole("heading", { name: "Active cards", exact: true }).isVisible());
     assert.ok(await rust.locator('[data-crew-mark="The Rust Belt"]').isVisible());
     assert.equal(await rust.locator(".v-suit").count(), 2);
+    for (const [id, name] of [
+      [12, "Cinder Briggs"],
+      [13, "Dwight Waters"],
+    ]) {
+      const icon = rust.locator('[data-action="inspect"][data-id="' + id + '"]');
+      const bounds = await icon.boundingBox();
+      assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44);
+      await icon.click();
+      assert.equal(await text(page, "#v-decision-title"), name);
+      const portrait = page.locator("#v-decision .v-full-card-portrait");
+      await portrait.waitFor({ state: "visible" });
+      assert.ok(
+        await portrait.evaluate(async (img) => {
+          await img.decode();
+          return img.naturalWidth > 500;
+        }),
+      );
+      await page.locator('#v-decision [data-action="close"]').click();
+    }
     assert.equal(
       await rust.locator('.v-suit[aria-label="Speederol"]').count(),
       0,
       "in-hand member is absent",
     );
     assert.equal(
-      await tracker.getByRole("button", { name: /The Docks/ }).count(),
+      await tracker.getByRole("group", { name: /The Docks/ }).count(),
       0,
       "rival members are absent",
     );
@@ -1074,7 +1094,12 @@ async function checkHandCrewSwap(browser, url) {
     assert.equal(await page.locator("#v-hand-bonuses #v-swap").isEnabled(), true);
     assert.equal(await rust.locator(".v-suit").count(), 3);
     assert.ok(await rust.locator('.v-suit[aria-label="Speederol"]').isVisible());
-    assert.ok(await bonuses.getByRole("button", { name: "The Rust Belt bonus" }).isVisible());
+    await bonuses.getByRole("button", { name: "The Rust Belt bonus" }).click();
+    assert.ok(
+      await page.locator("#v-decision .v-crew-member").first().isVisible(),
+      "bonuses still open crew info",
+    );
+    await page.locator('#v-decision [data-action="close"]').click();
     assert.match(await cap.innerText(), /3\/3 distributor slots full.*Activate a legit business for 3 more/);
     await swap.click();
     assert.match(await text(page, "#v-decision"), /swap one of your active distributors/);
@@ -1109,7 +1134,7 @@ async function checkHandCrewSwap(browser, url) {
       0,
       "lost members leave no placeholder",
     );
-    assert.equal(await tracker.getByRole("button", { name: /The Docks/ }).count(), 1);
+    assert.equal(await tracker.getByRole("group", { name: /The Docks/ }).count(), 1);
     await page.locator('#v-hand [data-action="activate"][data-id="24"]').click();
     await page.locator('[data-action="generic-pick"][data-color="Green"]').click();
     await page.locator('[data-action="generic-confirm"]').click();

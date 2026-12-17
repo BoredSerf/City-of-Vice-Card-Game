@@ -149,25 +149,33 @@ function renderHandCrewTracker(ui: Ui, game: GameState): void {
     ? []
     : CREW_NAMES.flatMap((crew) => {
         const members = crewMembers(crew).filter((member) => active.includes(member.id));
-        const first = members[0];
-        if (!first) return [];
-        const description =
-          crew + ": active " + members.map((member) => resourceName(member.color)).join(", ");
+        if (!members.length) return [];
         return [
-          '<button type="button" class="v-button v-crew-track-row" data-action="crew" data-id="' +
-            first.id +
-            '" aria-label="' +
-            escapeHTML(description) +
-            '" title="' +
-            escapeHTML(description) +
+          '<div class="v-crew-track-row" role="group" aria-label="' +
+            escapeHTML(crew) +
             '">' +
             crewMark(crew) +
-            members.map((member) => suit(member.color)).join("") +
-            "</button>",
+            members
+              .map((member) => {
+                const label = "Inspect " + member.name + ", " + resourceName(member.color);
+                return (
+                  '<button type="button" class="v-button v-crew-track-card" data-action="inspect" data-id="' +
+                  member.id +
+                  '" aria-label="' +
+                  escapeHTML(label) +
+                  '" title="' +
+                  escapeHTML(label) +
+                  '">' +
+                  suit(member.color) +
+                  "</button>"
+                );
+              })
+              .join("") +
+            "</div>",
         ];
       });
   tracker.hidden = rows.length === 0;
-  tracker.innerHTML = rows.join("");
+  el(ui, "v-crew-track-list").innerHTML = rows.join("");
 }
 
 /** Rival log lines that count as an action (income and bookkeeping do not). */
