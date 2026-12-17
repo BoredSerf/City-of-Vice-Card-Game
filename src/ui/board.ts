@@ -25,7 +25,7 @@ import {
   total,
   tradeRate,
 } from "../engine/index.ts";
-import type { Color, GameState } from "../engine/index.ts";
+import type { Card, Color, GameState } from "../engine/index.ts";
 import type { Session } from "../app/storage.ts";
 import { buttonEl, el } from "./context.ts";
 import type { Ui } from "./context.ts";
@@ -142,6 +142,21 @@ function renderExpansionRace(ui: Ui, game: GameState): void {
       .join("");
 }
 
+function activeCardButton(member: Card): string {
+  const label = "Inspect " + member.name + ", " + resourceName(member.color);
+  return (
+    '<button type="button" class="v-button v-crew-track-card" data-action="inspect" data-id="' +
+    member.id +
+    '" aria-label="' +
+    escapeHTML(label) +
+    '" title="' +
+    escapeHTML(label) +
+    '">' +
+    suit(member.color) +
+    "</button>"
+  );
+}
+
 function renderHandCrewTracker(ui: Ui, game: GameState): void {
   const tracker = el(ui, "v-hand-crew-tracker");
   const active = game.players[0].active;
@@ -155,27 +170,21 @@ function renderHandCrewTracker(ui: Ui, game: GameState): void {
             escapeHTML(crew) +
             '">' +
             crewMark(crew) +
-            members
-              .map((member) => {
-                const label = "Inspect " + member.name + ", " + resourceName(member.color);
-                return (
-                  '<button type="button" class="v-button v-crew-track-card" data-action="inspect" data-id="' +
-                  member.id +
-                  '" aria-label="' +
-                  escapeHTML(label) +
-                  '" title="' +
-                  escapeHTML(label) +
-                  '">' +
-                  suit(member.color) +
-                  "</button>"
-                );
-              })
-              .join("") +
+            members.map(activeCardButton).join("") +
             "</div>",
         ];
       });
-  tracker.hidden = rows.length === 0;
+  const businesses = game.tutorial ? [] : active.map(card).filter((member) => member.type === "legit");
+  const businessGroup = el(ui, "v-active-legit-businesses");
+  tracker.hidden = rows.length === 0 && businesses.length === 0;
   el(ui, "v-crew-track-list").innerHTML = rows.join("");
+  businessGroup.hidden = businesses.length === 0;
+  businessGroup.innerHTML = businesses.length
+    ? '<span class="v-active-biz-mark" aria-hidden="true">' +
+      mark("board") +
+      "</span>" +
+      businesses.map(activeCardButton).join("")
+    : "";
 }
 
 /** Rival log lines that count as an action (income and bookkeeping do not). */

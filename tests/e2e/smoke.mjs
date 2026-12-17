@@ -1062,6 +1062,9 @@ async function checkHandCrewSwap(browser, url) {
     assert.ok(await tracker.getByRole("heading", { name: "Your active cards", exact: true }).isVisible());
     assert.ok(await rust.locator('[data-crew-mark="The Rust Belt"]').isVisible());
     assert.equal(await rust.locator(".v-suit").count(), 2);
+    const legit = tracker.locator("#v-active-legit-businesses");
+    assert.equal(await legit.isVisible(), false, "businesses in hand are not active");
+
     for (const [id, name] of [
       [12, "Cinder Briggs"],
       [13, "Dwight Waters"],
@@ -1146,6 +1149,14 @@ async function checkHandCrewSwap(browser, url) {
     await page.locator('[data-action="generic-pick"][data-color="Green"]').click();
     await page.locator('[data-action="generic-confirm"]').click();
     assert.equal(await cap.isVisible(), false, "a legit business opens three slots and clears the cue");
+    assert.ok(await legit.isVisible());
+    assert.equal(await rust.locator('[data-id="24"]').count(), 0, "legit business is outside crew groups");
+    assert.equal(await legit.locator(".v-active-biz-mark .v-mark").count(), 1);
+    const businessCard = legit.getByRole("button", { name: /Records & Games/ });
+    assert.ok(await businessCard.locator('.v-suit[aria-label="Leaf"]').isVisible());
+    await businessCard.click();
+    assert.equal(await text(page, "#v-decision-title"), "Records & Games");
+    assert.ok(await page.locator("#v-decision .v-full-card-portrait").isVisible());
   } finally {
     await page.close();
   }

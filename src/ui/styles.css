@@ -4181,7 +4181,7 @@ select {
   font-size: 12px;
 }
 
-/* Active distributors only, grouped by crew without placeholders. */
+/* Active cards only: crew groups and a separate legit-business row. */
 #vice-smart #v-hand-crew-tracker {
   display: none;
 }
@@ -4222,4 +4222,17 @@ select {
 }
 #vice-smart .v-crew-track-row .v-crew-mark {
   margin: 0 3px 0 0;
+}
+
+#vice-smart #v-active-legit-businesses:not([hidden]) {
+  justify-self: start;
+}
+#vice-smart #v-active-legit-businesses[hidden] {
+  display: none;
+}
+#vice-smart .v-active-biz-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  color: #edcf86;
 }
