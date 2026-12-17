@@ -424,7 +424,7 @@ describe("revised crew bonuses", () => {
     expect(s.discard).toContain(4);
   });
 
-  it("Pipeline lets you pay to swap active distributors only once in a turn", () => {
+  it("The Rust Belt lets you pay to swap active distributors only once in a turn", () => {
     let s = arrange(deal(), { active0: [12, 13, 14, 0, 24], active1: [3, 4] });
     s.phase = "play";
     s.players[0].res.Green = 2;
@@ -440,7 +440,7 @@ describe("revised crew bonuses", () => {
     expect(apply(s, 0, { type: "trade_distributors", ownId: 3, rivalId: 0 }).ok).toBe(true);
   });
 
-  it("Pipeline does not intercept a rival operator anymore", () => {
+  it("The Rust Belt does not intercept a rival operator anymore", () => {
     let s = arrange(deal(), { active0: [0, 30], active1: [12, 13, 14] });
     s.phase = "play";
     s.players[0].res.Black = 1;

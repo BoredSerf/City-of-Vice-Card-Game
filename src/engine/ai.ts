@@ -6,7 +6,7 @@
  * `Command` that goes through `apply` like a human's. A scripted, remote or
  * model-driven player can plug in the same way.
  */
-import { COLORS, card } from "./cards.ts";
+import { COLORS, RUST_BELT, card } from "./cards.ts";
 import type { Color, CostColor } from "./cards.ts";
 import { apply } from "./commands.ts";
 import type { Command } from "./commands.ts";
@@ -114,8 +114,8 @@ export function chooseCommand(v: PlayerView): Command | null {
   const available = businesses.find((id) => afford(p, activationCost(card(id), p)));
   if (available !== undefined) return { type: "activate", id: available };
 
-  // A Pipeline swap can complete one of our crews or break a rival's crew.
-  if (hasCrewBonus(p, "Pipeline") && !p.tradedDistributors) {
+  // A Rust Belt swap can complete one of our crews or break a rival's crew.
+  if (hasCrewBonus(p, RUST_BELT) && !p.tradedDistributors) {
     const ours = p.active.filter((id) => card(id).type === "illegal" && !complete(p, card(id).crew));
     const theirs = other.active.filter((id) => card(id).type === "illegal");
     for (const ownId of ours) {

@@ -5,6 +5,7 @@
  */
 import {
   COLORS,
+  RUST_BELT,
   capacity,
   cashPayout,
   card,
@@ -111,8 +112,8 @@ export function swapReason(game: GameState): string {
   const hasDistributor = (ids: readonly number[]) => ids.some((id) => card(id).type === "illegal");
   return (
     gateReason(game) ||
-    (!hasCrewBonus(p, "Pipeline")
-      ? "Complete Pipeline first"
+    (!hasCrewBonus(p, RUST_BELT)
+      ? "Complete " + RUST_BELT + " first"
       : p.tradedDistributors
         ? "Already traded this turn"
         : !hasDistributor(p.active) || !hasDistributor(a.active)

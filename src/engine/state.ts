@@ -19,7 +19,7 @@ export interface PlayerState {
   drawPrice: number;
   /** Cards in hand that lost their slot (capacity loss or a Fixer buy with no room). */
   suspended: number[];
-  /** Pipeline: already traded distributors this turn. */
+  /** The Rust Belt: already traded distributors this turn. */
   tradedDistributors?: boolean;
 }
 

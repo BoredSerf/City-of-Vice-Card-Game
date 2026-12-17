@@ -1,4 +1,4 @@
-import { CARDS, COLORS, findCard } from "./cards.ts";
+import { CARDS, COLORS, currentCrewText, findCard } from "./cards.ts";
 import { STATE_VERSION } from "./state.ts";
 import type { GameState, LogEntry, Phase, PlayerState, Side } from "./state.ts";
 
@@ -36,7 +36,7 @@ function readLogs(v: unknown): LogEntry[] | null {
   for (const entry of v) {
     if (!isObject(entry) || !isCount(entry.turn) || !isSide(entry.side) || typeof entry.msg !== "string")
       return null;
-    logs.push({ turn: entry.turn, side: entry.side, msg: entry.msg });
+    logs.push({ turn: entry.turn, side: entry.side, msg: currentCrewText(entry.msg) });
   }
   return logs;
 }

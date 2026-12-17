@@ -7,7 +7,17 @@
  * so callers of the public API never see a partial change. Tests compare this
  * file against the prototype where the approved rules have not changed.
  */
-import { CARDS, COLORS, CREW_BONUSES, CREW_NAMES, card, findCard, isColor, resourceName } from "./cards.ts";
+import {
+  CARDS,
+  COLORS,
+  CREW_BONUSES,
+  CREW_NAMES,
+  RUST_BELT,
+  card,
+  findCard,
+  isColor,
+  resourceName,
+} from "./cards.ts";
 import type { Card, Color, CostColor } from "./cards.ts";
 import { shuffle } from "./rng.ts";
 import type { Rng } from "./rng.ts";
@@ -445,7 +455,7 @@ export function tradeResources(s: GameState, who: Side, from: Color, to: Color):
   return null;
 }
 
-/** Pipeline: swap one of your active distributors for one of the rival's. */
+/** The Rust Belt: swap one of your active distributors for one of the rival's. */
 export function tradeDistributors(
   s: GameState,
   who: Side,
@@ -459,7 +469,7 @@ export function tradeDistributors(
   const own = findCard(ownId);
   const rival = findCard(rivalId);
   if (p.tradedDistributors) return "You may trade distributors only once per turn.";
-  if (!hasCrewBonus(p, "Pipeline")) return "Complete Pipeline to trade distributors.";
+  if (!hasCrewBonus(p, RUST_BELT)) return "Complete " + RUST_BELT + " to trade distributors.";
   if (
     own?.type !== "illegal" ||
     rival?.type !== "illegal" ||

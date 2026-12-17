@@ -31,6 +31,8 @@ export const resourceName = (color: CostColor): string => RESOURCE_NAMES[color];
 export const isColor = (value: unknown): value is Color => (COLORS as readonly unknown[]).includes(value);
 
 const INDEPENDENT = "Independent";
+export const RUST_BELT = "The Rust Belt";
+export const currentCrewText = (text: string): string => text.replace(/\bPipeline\b/g, RUST_BELT);
 
 const CREW_ROWS: readonly (readonly [
   crew: string,
@@ -69,7 +71,7 @@ const CREW_ROWS: readonly (readonly [
     ],
   ],
   [
-    "Pipeline",
+    RUST_BELT,
     [
       ["Cinder Briggs", "Black", "Scrapyard"],
       ["Dwight Waters", "Blue", "Car Wash"],
@@ -169,7 +171,7 @@ export const CREW_BONUSES: Readonly<Record<string, string>> = {
   "Club Circuit": "Cash an inactive legit business for two resources of your choice.",
   "Trailer Park": "When a distributor would be killed or stolen, it returns to your hand instead.",
   "The Burbs": "Activate operators for free. You still pay to use their abilities.",
-  Pipeline: "Once per turn, swap an active distributor with your rival. Pay both cards’ activation costs.",
+  [RUST_BELT]: "Once per turn, swap an active distributor with your rival. Pay both cards’ activation costs.",
   "Night Shift": "Gain 1 extra resource each turn and hold up to 12.",
   "Arts District":
     "Play distributors without legit businesses. You still need 3 active legit businesses to win by expansion.",

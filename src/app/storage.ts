@@ -1,4 +1,4 @@
-import { validateGame } from "../engine/index.ts";
+import { currentCrewText, validateGame } from "../engine/index.ts";
 import type { GameState } from "../engine/index.ts";
 
 /** A game in progress plus the interface state that should survive a reload. */
@@ -52,7 +52,7 @@ export function loadSession(storage: Storage): LoadResult {
     const session = newSession(game);
     const recap = saved.aiRecap as { turn?: unknown; events?: unknown } | undefined;
     if (recap && Number.isInteger(recap.turn) && isStrings(recap.events))
-      session.aiRecap = { turn: recap.turn as number, events: recap.events };
+      session.aiRecap = { turn: recap.turn as number, events: recap.events.map(currentCrewText) };
     const warnings = saved.victoryWarnings;
     if (Array.isArray(warnings) && warnings.length === 2)
       session.victoryWarnings = [warnings[0] === true, warnings[1] === true];

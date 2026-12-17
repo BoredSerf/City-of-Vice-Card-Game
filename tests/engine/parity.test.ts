@@ -10,6 +10,8 @@ import {
   COLORS,
   CREW_BONUSES,
   CREW_NAMES,
+  RUST_BELT,
+  currentCrewText,
   apply,
   autoPayment,
   capacity,
@@ -41,7 +43,7 @@ describe("card catalog", () => {
     expect(JSON.parse(JSON.stringify(CARDS))).toEqual(
       P.CARDS.map((c: any) => {
         const { flavor: _flavor, abilityCost: _abilityCost, ...rest } = c;
-        return rest;
+        return { ...rest, crew: currentCrewText(rest.crew) };
       }),
     );
     expect([...COLORS]).toEqual(P.COLORS);
@@ -49,7 +51,10 @@ describe("card catalog", () => {
 
   it("matches the prototype's crews and the recorded inventory", () => {
     expect(CREW_NAMES.map((crew) => [crew, crewMembers(crew).map((c) => c.name)])).toEqual(
-      P.CREWS.map(([crew, rows]: [string, [string][]]) => [crew, rows.map(([name]) => name)]),
+      P.CREWS.map(([crew, rows]: [string, [string][]]) => [
+        currentCrewText(crew),
+        rows.map(([name]) => name),
+      ]),
     );
     expect(Object.keys(CREW_BONUSES)).toEqual([...CREW_NAMES]);
     const inventory = JSON.parse(
@@ -137,20 +142,21 @@ function publicGate(s: GameState, cmd: Command): boolean {
 }
 
 // Compare against the archived prototype only until one of the revised bonuses activates.
-const revisedCrews = ["The Burbs", "Pipeline", "Arts District", "Club Circuit"];
+const revisedCrews = ["The Burbs", RUST_BELT, "Arts District", "Club Circuit"];
 const revisedCrewPresent = (s: GameState): boolean =>
   s.players.some((p) => revisedCrews.some((crew) => hasCrewBonus(p, crew)));
 
 function compareBoard(s: unknown): any {
   const board = comparable(s);
   for (const log of board.logs) {
+    log.msg = currentCrewText(log.msg);
     const crew = [...revisedCrews, "Trailer Park"].find((name) => log.msg.startsWith(name + " complete!"));
     if (crew) log.msg = crew + " complete!";
   }
   return board;
 }
 const normalizeSwapError = (error: string | null): string | null =>
-  error === "Complete Pipeline to trade distributors."
+  error === "Complete " + RUST_BELT + " to trade distributors."
     ? "Complete Arts District to trade distributors."
     : error;
 

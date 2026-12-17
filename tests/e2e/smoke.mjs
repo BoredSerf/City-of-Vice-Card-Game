@@ -859,6 +859,8 @@ async function checkSymbolGuide(browser, url) {
     await guide.locator("summary").click();
     assert.equal(await guide.locator(".v-suit").count(), 6);
     assert.equal(await guide.locator(".v-crew-mark").count(), 8);
+    assert.ok(await guide.getByText("The Rust Belt", { exact: true }).isVisible());
+    assert.equal(await guide.getByText("Pipeline", { exact: true }).count(), 0);
     assert.ok(await guide.getByText("Legit business", { exact: true }).isVisible());
     assert.ok(await guide.getByText("Killed portrait", { exact: true }).isVisible());
     assert.ok(await guide.getByText("No cost or payout", { exact: true }).isVisible());
