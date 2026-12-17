@@ -162,9 +162,9 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   // These are the original controls, not duplicates. On a phone they belong
   // with the tools; on desktop and in the lobby they keep their old homes.
   const toolsChrome = [
-    [root.querySelector(".v-layout-picker"), root.querySelector("#v-tools-match-controls")],
     [root.querySelector("#v-board-menu"), root.querySelector("#v-tools-match-controls")],
     [root.querySelector("#v-new-game"), root.querySelector("#v-tools-match-controls")],
+    [root.querySelector(".v-layout-picker"), root.querySelector("#v-tools-match-controls")],
     [root.querySelector("#v-recap"), root.querySelector("#v-tools-recap")],
   ].flatMap(([element, slot]) => {
     if (!element || !slot) return [];

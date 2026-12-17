@@ -3815,7 +3815,7 @@ select {
   margin-inline-end: 0.35em;
 }
 
-/* A phone Tools sheet: actions, reference, then match controls. */
+/* A phone Tools sheet: match controls, actions, then reference. */
 #vice-smart :is(.v-tool-heading, .v-tool-mark, #v-tools-match, #v-tools-recap, #v-swap-help) {
   display: none;
 }
@@ -3903,9 +3903,18 @@ select {
   > summary::after {
   transform: rotate(90deg);
 }
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-recap:has(#v-recap:not([hidden])),
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match {
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"])
+  #v-tools-recap:has(#v-recap:not([hidden])) {
   display: block;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match {
+  order: 5;
+  display: block;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #4f634f;
+  border-radius: 8px;
+  background: #213226;
 }
 #vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-recap {
   margin: 4px 0;
@@ -3925,7 +3934,6 @@ select {
 }
 #vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match .v-layout-picker {
   position: static;
-  order: 1;
   flex: 1 1 auto;
   margin: 0;
   padding: 0 2px;
