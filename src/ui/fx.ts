@@ -80,9 +80,9 @@ export function fadeToOutcome(ui: Ui, showOutcome: () => void, finished: () => v
 const FX_TITLES = {
   kill: "Hitman · Eliminate",
   coerce: "Ruffian · Bounce crew",
-  buy: "Fixer · Acquire",
+  buy: "Fixer · Steal",
 } as const;
-const FX_STAMPS = { kill: "ELIMINATED", coerce: "BOUNCED", buy: "ACQUIRED" } as const;
+const FX_STAMPS = { kill: "ELIMINATED", coerce: "BOUNCED", buy: "STOLEN" } as const;
 
 /**
  * Shows what an operator just did, next to the operator's card as it stood

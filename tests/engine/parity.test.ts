@@ -149,7 +149,9 @@ const revisedCrewPresent = (s: GameState): boolean =>
 function compareBoard(s: unknown): any {
   const board = comparable(s);
   for (const log of board.logs) {
-    log.msg = currentCrewText(log.msg);
+    log.msg = currentCrewText(log.msg)
+      .replace(" buys ", " steals ")
+      .replace("avoids the buyout", "avoids being stolen");
     const crew = [...revisedCrews, "Trailer Park"].find((name) => log.msg.startsWith(name + " complete!"));
     if (crew) log.msg = crew + " complete!";
   }

@@ -563,14 +563,14 @@ export function useOperator(
       record(s, op.name + " bounces " + fxIds.length + " active members of " + target.crew + ".");
     } else if (trailerBonus) {
       returnToHand(s, foe(who), targetId);
-      record(s, target.name + " avoids the buyout and returns to hand.");
+      record(s, target.name + " avoids being stolen and returns to hand.");
     } else if (illegalCount(p) >= capacity(p)) {
       p.hand.push(targetId);
       p.suspended.push(targetId);
-      record(s, op.name + " buys " + target.name + "; it waits in hand for capacity.");
+      record(s, op.name + " steals " + target.name + "; it waits in hand for capacity.");
     } else {
       p.active.push(targetId);
-      record(s, op.name + " buys " + target.name + " into the empire.");
+      record(s, op.name + " steals " + target.name + " into the empire.");
     }
   }
   removeFrom(p.active, opId);

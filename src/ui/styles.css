@@ -2473,9 +2473,7 @@ select {
 #vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resources {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
-#vice-smart:where([data-layout="mobile"])
-  .v-player-bank
-  .v-resources:has(.v-resource:nth-child(3):last-child) {
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resources[data-stockpile-colors="3"] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 #vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resource-title {
@@ -2782,8 +2780,7 @@ select {
   font-size: 17px;
 }
 #vice-smart:where([data-layout="mobile"]) #v-hand :is(.v-biz, .v-protected, .v-crew-seal),
-#vice-smart:where([data-layout="mobile"]) #v-hand .v-paper > .v-secondary,
-#vice-smart:where([data-layout="mobile"]) #v-hand .v-full-cash-label {
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-paper > .v-secondary {
   display: none;
 }
 #vice-smart:where([data-layout="mobile"]) #v-hand .v-benefit {
@@ -3036,7 +3033,7 @@ select {
   position: relative;
 }
 #vice-smart:where([data-layout="mobile"]) #v-hand .v-namebar {
-  padding-right: 87px;
+  padding-right: 40px;
   min-height: 40px;
 }
 #vice-smart:where([data-layout="mobile"]) #v-hand .v-type-strip {
@@ -3292,13 +3289,46 @@ select {
 #vice-smart:where([data-layout="mobile"]) .v-fx-operator .v-portrait {
   width: 66px;
 }
-#vice-smart:where([data-layout="mobile"]) .v-crew-member {
-  flex-direction: row;
-  align-items: center;
+#vice-smart:where([data-layout="mobile"]) .v-crew-members {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
 }
-#vice-smart:where([data-layout="mobile"]) .v-crew-member > span {
-  padding: 4px 7px;
-  gap: 2px;
+#vice-smart:where([data-layout="mobile"]) .v-crew-member {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 54px;
+  padding: 3px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-crew-member .v-portrait {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+#vice-smart:where([data-layout="mobile"]) .v-crew-member > .v-crew-member-copy {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name suit" "state suit";
+  align-items: center;
+  justify-items: start;
+  text-align: left;
+  padding: 0 3px 0 0;
+  gap: 2px 5px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-crew-member-copy strong {
+  grid-area: name;
+  font-size: 14px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-crew-member-copy .v-token {
+  grid-area: suit;
+}
+#vice-smart:where([data-layout="mobile"]) .v-crew-member-copy .v-location-state {
+  grid-area: state;
+  font-size: 11px;
 }
 #vice-smart:where([data-layout="mobile"]) .v-target {
   min-height: 50px;
@@ -4027,4 +4057,81 @@ select {
   margin: 1px 0 0;
   line-height: 1.2;
   font-size: 13px;
+}
+
+/* The phone stockpile doubles as a two-tap trade surface. */
+#vice-smart:where([data-layout="mobile"]) #v-resources {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#vice-smart:where([data-layout="mobile"]) #v-resources[data-stockpile-colors="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#vice-smart:where([data-layout="mobile"]) #v-resources .v-resource {
+  padding: 0;
+}
+#vice-smart:where([data-layout="mobile"]) #v-resources .v-resource > .v-desktop-word {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) #v-resources .v-stockpile-button {
+  position: relative;
+  appearance: none;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 44px;
+  padding: 2px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #f5edd9;
+  font: inherit;
+}
+#vice-smart:where([data-layout="mobile"]) #v-resources .v-stockpile-button:disabled {
+  opacity: 1;
+}
+#vice-smart:where([data-layout="mobile"]) #v-resources .v-stockpile-button:not(:disabled) {
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #8a9f82;
+}
+#vice-smart:where([data-layout="mobile"]) #v-resources .v-stockpile-button[aria-pressed="true"] {
+  background: #bfdbbe;
+  color: #233e2b;
+  font-weight: 700;
+}
+#vice-smart:where([data-layout="mobile"]) #v-resources .v-stockpile-button[aria-pressed="true"] > strong {
+  color: inherit;
+}
+#vice-smart .v-stockpile-trade-mark {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  line-height: 1;
+}
+#vice-smart .v-stockpile-trade-mark .v-mark {
+  width: 10px;
+  height: 10px;
+  color: #d6e8cb;
+}
+#vice-smart:where([data-layout="mobile"]) .v-stockpile-prompt {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  padding-inline-start: 7px;
+  border: 1px solid #7c9876;
+  border-radius: 5px;
+  background: #2c4734;
+  color: #edf4e6;
+  font-size: 12px;
+}
+#vice-smart .v-stockpile-prompt button {
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 23px;
+  cursor: pointer;
 }

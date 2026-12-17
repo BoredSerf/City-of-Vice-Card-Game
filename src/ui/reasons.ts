@@ -12,6 +12,7 @@ import {
   hasCrewBonus,
   illegalCount,
   income,
+  legalTurn,
   legitCount,
   operatorCost,
   operatorCount,
@@ -95,6 +96,11 @@ export function drawReason(game: GameState): string {
         ? "No cards left to draw"
         : missingPayment(p, Array<CostColor>(p.drawPrice).fill("Any")))
   );
+}
+
+/** Stockpile taps cannot skip a guided move or a mandatory choice. */
+export function stockpileTradeAllowed(game: GameState): boolean {
+  return legalTurn(game, 0) && !tutorialHint(game);
 }
 
 export function tradeReason(game: GameState): string {

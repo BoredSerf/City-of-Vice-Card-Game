@@ -26,7 +26,7 @@ import type { Color, Command, GameState, LogEntry } from "../engine/index.ts";
 import { loadAchievements } from "../app/achievements.ts";
 import { clearSession, loadSession, newSession, saveSession } from "../app/storage.ts";
 import type { Session } from "../app/storage.ts";
-import { renderBoard, renderCatalog } from "./board.ts";
+import { renderBoard, renderCatalog, renderStockpile } from "./board.ts";
 import { el, focusOn, scrollTo } from "./context.ts";
 import type { Panel, Screen, Ui } from "./context.ts";
 import { fadeToOutcome, playOperatorFX, showVictoryWarning } from "./fx.ts";
@@ -39,6 +39,7 @@ import {
   discardReason,
   guidance,
   operatorReason,
+  stockpileTradeAllowed,
   swapReason,
   tradeReason,
   tutorialHint,
@@ -217,8 +218,19 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (ui.session && !ui.session.game.tutorial) saveSession(storage, ui.session);
   }
 
+  let stockpileFrom: Color | undefined;
+
+  function updateStockpile(from?: Color): void {
+    stockpileFrom = from;
+    if (!ui.session || ui.screen !== "game") return;
+    const focus = focusedAction();
+    renderStockpile(ui, ui.session.game, from);
+    restoreFocus(focus);
+  }
+
   function render(): void {
     if (frozen()) return;
+    stockpileFrom = undefined;
     const focus = focusedAction();
     clearTutorialControls();
     // Keep the reusable effect panel outside card grids before they are redrawn.
@@ -266,6 +278,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     const forced = forcedPanel(session.game);
     if (forced) ui.panel = forced;
     else if (ui.panel && ["trim", "draw_discard", "legit_cash"].includes(ui.panel.type)) ui.panel = null;
+    renderStockpile(ui, session.game);
     renderPanel(ui, session.game);
     renderCatalog(ui);
     highlightTutorial(session.game);
@@ -299,6 +312,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   }
 
   function setPhoneView(view: "hand" | "board" | "operators" | "tools"): void {
+    if (stockpileFrom !== undefined) updateStockpile();
     root.dataset.phoneView = view;
     for (const tab of root.querySelectorAll<HTMLButtonElement>('[data-action="phone-view"]'))
       tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
@@ -438,6 +452,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (!ui.session) return;
     const focus = focusedAction();
     clearTutorialControls();
+    updateStockpile();
     renderPanel(ui, ui.session.game);
     highlightTutorial(ui.session.game);
     restoreFocus(focus);
@@ -877,7 +892,24 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       return act({ type: "draw", payment, useDocksBonus: panel.useDocksBonus });
     }
 
-    // Trading.
+    // A phone stockpile trade is two taps, with the price shown between taps.
+    if (action === "stockpile-cancel") return updateStockpile();
+    if (action === "stockpile-trade") {
+      if (
+        root.dataset.layout !== "mobile" ||
+        panel ||
+        !stockpileTradeAllowed(game) ||
+        !isColor(color) ||
+        !gameColors(game).includes(color)
+      )
+        return;
+      if (stockpileFrom === color) return updateStockpile();
+      if (stockpileFrom !== undefined) return act({ type: "trade", from: stockpileFrom, to: color });
+      if (p.res[color] >= tradeRate(p)) updateStockpile(color);
+      return;
+    }
+
+    // The Tools/desktop Trade panel remains available.
     if (action === "trade") {
       const rate = tradeRate(p);
       const from = gameColors(game).find((c) => p.res[c] >= rate);
@@ -951,7 +983,10 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (root.dataset.layout === "mobile") {
       warmCardArt(root.ownerDocument);
       root.querySelector(".v-guide-copy")?.appendChild(tutorialTip);
-    } else if (tutorialTip.parentElement !== root) root.prepend(tutorialTip);
+    } else {
+      if (tutorialTip.parentElement !== root) root.prepend(tutorialTip);
+      if (stockpileFrom !== undefined) updateStockpile();
+    }
     syncToolsChrome();
     syncHandNavigation();
   };

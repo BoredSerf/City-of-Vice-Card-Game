@@ -46,7 +46,7 @@ export function symbolLegend(game: GameState): string {
     group("Operator effects", [
       action(OPERATOR_EFFECTS.kill.icon, OPERATOR_EFFECTS.kill.name, "Kill a distributor"),
       action(OPERATOR_EFFECTS.coerce.icon, OPERATOR_EFFECTS.coerce.name, "Bounce a crew"),
-      action(OPERATOR_EFFECTS.buy.icon, OPERATOR_EFFECTS.buy.name, "Take a distributor"),
+      action(OPERATOR_EFFECTS.buy.icon, OPERATOR_EFFECTS.buy.name, "Steal a distributor"),
     ]) +
     group("Moves", [
       action("income", "Collect", "Take income"),

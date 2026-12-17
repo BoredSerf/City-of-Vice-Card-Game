@@ -551,18 +551,26 @@ async function checkPhoneOperator(browser, url) {
         game.current = 0;
         game.phase = "play";
         game.players[0].active = [0, 32];
-        game.players[0].hand = [1, 2];
+        game.players[0].hand = [1, 2, 25];
         game.players[0].res.Yellow = 2;
         game.players[1].active = [3, 4, 5, 22, 24];
         game.players[1].hand = [];
         game.deck = Array.from({ length: 36 }, (_, id) => id).filter(
-          (id) => ![0, 1, 2, 3, 4, 5, 22, 24, 32].includes(id),
+          (id) => ![0, 1, 2, 3, 4, 5, 22, 24, 25, 32].includes(id),
         );
         game.discard = [];
         localStorage.setItem(key, JSON.stringify(saved));
       });
       await page.reload();
       await page.locator('[data-action="resume"]').click();
+      assert.equal(await page.locator('#v-hand [data-card-id="1"] .v-suit:visible').count(), 1);
+      assert.equal(await page.locator('#v-hand [data-card-id="25"] .v-suit:visible').count(), 2);
+      await page.getByRole("button", { name: "Board", exact: true }).click();
+      await page.locator('[aria-controls="v-empire-details"]').click();
+      const active = page.locator('#v-empire [data-card-id="0"]');
+      assert.equal(await active.locator(".v-suit:visible").count(), 1);
+      assert.equal(await active.locator(".v-phone-number:visible").innerText(), "+1");
+      await page.getByRole("button", { name: "Hand", exact: true }).click();
       const choice = page.locator('#v-hand [data-action="inspect"][data-id="1"]');
       await choice.click();
       const fullArt = page.locator("#v-decision svg.v-full-card-portrait");
@@ -576,7 +584,37 @@ async function checkPhoneOperator(browser, url) {
         assert.ok(await page.locator(".v-inspect-stats").getByText(name, { exact: true }).isVisible());
       }
       await page.locator('#v-decision [data-action="crew"]').click();
-      await checkLandscape(page.locator("#v-decision .v-crew-member .v-portrait"), "crew card rows");
+      const crewRows = page.locator("#v-decision .v-crew-member");
+      assert.equal(await crewRows.count(), 3);
+      await checkLandscape(crewRows, "crew member buttons");
+      await checkLandscape(crewRows.locator(".v-portrait"), "crewmate portraits");
+      const rows = await crewRows.evaluateAll((items) =>
+        items.map((item) => {
+          const bounds = item.getBoundingClientRect();
+          const art = item.querySelector(".v-portrait").getBoundingClientRect();
+          const copy = item.querySelector(".v-crew-member-copy").getBoundingClientRect();
+          return {
+            x: bounds.x,
+            y: bounds.y,
+            width: bounds.width,
+            height: bounds.height,
+            sideBySide:
+              copy.x >= art.right &&
+              getComputedStyle(item.querySelector(".v-crew-member-copy")).display === "grid",
+          };
+        }),
+      );
+      assert.ok(
+        rows.every(
+          (row, i) =>
+            row.x === rows[0].x &&
+            row.width === rows[0].width &&
+            row.width > row.height * 3 &&
+            row.sideBySide &&
+            (i === 0 || row.y > rows[i - 1].y),
+        ),
+      );
+
       await page.getByRole("button", { name: "Close", exact: true }).click();
       const operatorsTab = page.getByRole("button", { name: "Operators, 1 active", exact: true });
       assert.equal(await operatorsTab.isVisible(), true, "active operators are visible from the hand");
@@ -973,12 +1011,71 @@ async function checkOperatorSymbols(browser, url) {
     await page.locator('[data-view="tools"]').click();
     const legend = page.locator("#v-symbol-guide");
     await legend.locator("summary").click();
-    for (const title of ["Hitman", "Ruffian", "Fixer", "Swap"]) {
+    for (const title of ["Hitman", "Ruffian", "Fixer", "Steal a distributor", "Swap"]) {
       assert.ok(await legend.getByText(title, { exact: true }).isVisible());
     }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   } finally {
     await page.close();
+  }
+}
+
+async function checkStockpileTrade(browser, url) {
+  for (const hillCountry of [false, true]) {
+    const page = await browser.newPage({ viewport: { width: 320, height: 844 }, isMobile: true });
+    try {
+      const rate = hillCountry ? 2 : 4;
+      await page.goto(url);
+      await page.locator("#v-layout").selectOption("mobile");
+      await page.locator('[data-action="opening"]').click();
+      await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+      await page.evaluate(
+        ({ hillCountry, rate }) => {
+          const key = "city-of-vice-save-v1";
+          const saved = JSON.parse(localStorage.getItem(key));
+          const game = saved.game;
+          game.phase = "play";
+          game.players[0].active = hillCountry ? [21, 22, 23] : [0];
+          game.players[0].hand = [];
+          game.players[0].res.Green = rate;
+          game.players[0].res.Blue = 0;
+          game.players[1].active = [1];
+          game.players[1].hand = [];
+          game.discard = [];
+          const used = game.players.flatMap((p) => p.active);
+          game.deck = Array.from({ length: 36 }, (_, id) => id).filter((id) => !used.includes(id));
+          localStorage.setItem(key, JSON.stringify(saved));
+        },
+        { hillCountry, rate },
+      );
+      await page.reload();
+      await page.locator('[data-action="resume"]').click();
+      const source = page.locator('[data-action="stockpile-trade"][data-color="Green"]');
+      const destination = page.locator('[data-action="stockpile-trade"][data-color="Blue"]');
+      assert.ok(await destination.isDisabled(), "resources without enough stock cannot start a trade");
+      assert.ok((await source.boundingBox()).height >= 44);
+      await source.click();
+      assert.match(
+        await page.locator(".v-stockpile-prompt").innerText(),
+        new RegExp("Trade " + rate + " Leaf"),
+      );
+      assert.equal(await destination.getAttribute("aria-label"), "Get 1 Crystal for " + rate + " Leaf");
+      assert.equal(await source.getAttribute("aria-pressed"), "true");
+      await page.getByRole("button", { name: "Cancel trade", exact: true }).click();
+      assert.ok(!(await page.locator(".v-stockpile-prompt").count()));
+      assert.equal(await source.locator("strong").innerText(), String(rate), "cancel does not spend");
+      await source.click();
+      await destination.click();
+      assert.equal(await source.locator("strong").innerText(), "0");
+      assert.equal(await destination.locator("strong").innerText(), "1");
+      assert.ok(!(await page.locator(".v-stockpile-prompt").count()));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.reload();
+      await page.locator('[data-action="resume"]').click();
+      assert.equal(await destination.locator("strong").innerText(), "1", "the trade is saved");
+    } finally {
+      await page.close();
+    }
   }
 }
 
@@ -1104,6 +1201,8 @@ try {
   console.log("ok  rival automatically continues after operator results and warnings");
   await checkFreeHandDiscard(browser, hosted);
   console.log("ok  free discard on phone and desktop with full hand and resource bank");
+  await checkStockpileTrade(browser, hosted);
+  console.log("ok  stockpile trades at 4:1 and 2:1, cancellation and reload");
   await checkClubCashing(browser, hosted);
   console.log("ok  Club Circuit cashing and Trailer Park wording");
   await playThrough(browser, pathToFileURL(standalone).href, { offline: true });

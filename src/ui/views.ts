@@ -12,13 +12,13 @@ import {
 import type { Card, GameState, Side } from "../engine/index.ts";
 import {
   crewMark,
+  abilityLabel,
   operatorBadge,
   actionCell,
   colorStyle,
   cardKind,
   phoneLabel,
   phoneOnly,
-  mark,
   costTokens,
   escapeHTML,
   inlineToken,
@@ -73,8 +73,8 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
       ? inlineToken(c.color, "+1 " + resourceName(c.color)) + '<span class="v-desktop-word"> / turn</span>'
       : c.type === "legit"
         ? hasCrewBonus(game.players[who], "Arts District")
-          ? '<span class="v-desktop-word">Required for expansion victory</span>' + phoneOnly(mark("board"))
-          : '<span class="v-desktop-word">+3 distributor slots</span>' + phoneOnly(mark("board") + " +3")
+          ? '<span class="v-desktop-word">Required for expansion victory</span>' + phoneOnly("Expansion")
+          : '<span class="v-desktop-word">+3 distributor slots</span>' + phoneOnly("+3 slots")
         : operatorBadge(c, true);
   let content =
     '<div class="v-type-strip"><span class="v-desktop-word v-kind-name"><span aria-hidden="true">' +
@@ -83,7 +83,6 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
     typeLabel(c) +
     "</span>" +
     phoneOnly(cardKind(c)) +
-    token(c.color) +
     "</div>";
   content +=
     '<button type="button" class="v-card-head" data-action="inspect" data-id="' +
@@ -111,19 +110,16 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
       escapeHTML(c.biz) +
       "</span>";
   content += "</button>";
-  if (!mini)
+  if (zone === "hand")
     content +=
-      '<div class="v-paper"><span class="v-benefit">' +
-      benefit +
-      '</span><span class="v-cost-line" title="Activation cost"><span class="v-desktop-word">Activate </span>' +
+      '<div class="v-paper">' +
+      (c.type === "operator" ? '<span class="v-benefit">' + escapeHTML(abilityLabel(c)) + "</span>" : "") +
+      '<span class="v-cost-line" title="Activation cost"><span class="v-desktop-word">Activate </span>' +
       (activationCost(c, game.players[who]).length ? costTokens(c.cost) : phoneLabel("free", "activate", 0)) +
-      "</span>" +
-      (c.type === "operator"
-        ? '<span class="v-secondary">Then pay ' +
-          (c.ability === "buy" ? "2 ×" : "1 ×") +
-          " target’s cost</span>"
-        : "") +
-      "</div>";
+      "</span></div>";
+  if (zone === "operator")
+    content +=
+      '<div class="v-paper"><span class="v-benefit">' + escapeHTML(abilityLabel(c)) + "</span></div>";
   content += connectionView(game, c, who);
   if (c.type === "legit") content += '<div class="v-protected">Protected from all operators</div>';
   if (zone === "hand")
@@ -136,17 +132,7 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
         activationReason(game, c),
         true,
       ) +
-      actionCell(
-        "cash",
-        id,
-        phoneLabel("Cash", "cash", undefined, "Cash") +
-          '<span class="v-full-cash-label"> · ' +
-          (c.type === "legit"
-            ? inlineToken("Any", "1 Any")
-            : inlineToken(c.color, "1 " + resourceName(c.color))) +
-          "</span>",
-        cashReason(game, c),
-      ) +
+      actionCell("cash", id, phoneLabel("Cash", "cash", undefined, "Cash"), cashReason(game, c)) +
       actionCell("discard", id, phoneLabel("Discard", "discard", undefined, "Discard"), discardReason(game)) +
       "</div>";
   if (zone === "operator")
@@ -274,7 +260,7 @@ export function crewCards(game: GameState, crew: string): string {
           c.id +
           '">' +
           portrait(c, isZombie(game, c.id)) +
-          "<span><strong>" +
+          '<span class="v-crew-member-copy"><strong>' +
           escapeHTML(c.name) +
           "</strong>" +
           token(c.color) +

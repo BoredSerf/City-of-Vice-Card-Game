@@ -22,7 +22,7 @@ import {
   total,
   tradeRate,
 } from "../engine/index.ts";
-import type { GameState } from "../engine/index.ts";
+import type { Color, GameState } from "../engine/index.ts";
 import type { Session } from "../app/storage.ts";
 import { buttonEl, el } from "./context.ts";
 import type { Ui } from "./context.ts";
@@ -41,7 +41,7 @@ import {
   typeClass,
   typeLabel,
 } from "./html.ts";
-import { drawReason, guidance, swapReason, tradeReason } from "./reasons.ts";
+import { drawReason, guidance, stockpileTradeAllowed, swapReason, tradeReason } from "./reasons.ts";
 import { cardView } from "./views.ts";
 import { symbolLegend } from "./symbols.ts";
 
@@ -131,7 +131,7 @@ function renderExpansionRace(ui: Ui, game: GameState): void {
 
 /** Rival log lines that count as an action (income and bookkeeping do not). */
 const isRivalAction = (msg: string): boolean =>
-  /Rival (cashes|draws|activates|trades)| kills | bounces | buys /.test(msg);
+  /Rival (cashes|draws|activates|trades)| kills | bounces | buys | steals /.test(msg);
 
 export function renderRecap(ui: Ui, session: Session): void {
   const recap = session.aiRecap;
@@ -194,6 +194,67 @@ function endLabel(game: GameState): string {
   return "End turn";
 }
 
+export function renderStockpile(ui: Ui, game: GameState, from?: Color): void {
+  const p = game.players[0];
+  const colors = gameColors(game);
+  const incomeNext = income(p);
+  const rate = tradeRate(p);
+  const allowed = stockpileTradeAllowed(game) && ui.panel === null;
+  const prompt = from
+    ? '<div class="v-phone-only v-stockpile-prompt"><span role="status">Trade ' +
+      rate +
+      " " +
+      escapeHTML(resourceName(from)) +
+      ' → 1. Tap what you want.</span><button type="button" data-action="stockpile-cancel" aria-label="Cancel trade">×</button></div>'
+    : "";
+  const stockpile = el(ui, "v-resources");
+  stockpile.dataset.stockpileColors = String(colors.length);
+  stockpile.innerHTML =
+    prompt +
+    colors
+      .map((c) => {
+        const name = resourceName(c);
+        const selected = from === c;
+        const enabled = allowed && (from !== undefined || p.res[c] >= rate);
+        const label = selected
+          ? "Cancel trade from " + name
+          : from
+            ? "Get 1 " + name + " for " + rate + " " + resourceName(from)
+            : name + ": " + p.res[c] + (enabled ? ". Trade " + rate + " for 1." : "");
+        return (
+          '<div class="v-resource" style="' +
+          colorStyle(c) +
+          '"><span class="v-resource-title v-desktop-word"><span class="v-token-desktop">' +
+          '<span aria-hidden="true">' +
+          suit(c) +
+          "</span>" +
+          escapeHTML(name) +
+          '</span></span><strong class="v-desktop-word">' +
+          p.res[c] +
+          '</strong><span class="v-secondary">+' +
+          incomeNext[c] +
+          ' / turn</span><button type="button" class="v-phone-only v-stockpile-button" data-action="stockpile-trade" data-color="' +
+          c +
+          '" aria-pressed="' +
+          selected +
+          '" aria-label="' +
+          escapeHTML(label) +
+          '"' +
+          (enabled ? "" : " disabled") +
+          ">" +
+          suit(c) +
+          '<strong aria-hidden="true">' +
+          p.res[c] +
+          "</strong>" +
+          (enabled && !from
+            ? '<span class="v-stockpile-trade-mark" aria-hidden="true">' + mark("trade") + "</span>"
+            : "") +
+          "</button></div>"
+        );
+      })
+      .join("");
+}
+
 export function renderBoard(ui: Ui, session: Session): void {
   const game = session.game;
   const p = game.players[0];
@@ -243,26 +304,6 @@ export function renderBoard(ui: Ui, session: Session): void {
     total(inc) +
     " resources" +
     (hasCrewBonus(p, "Night Shift") ? " + 1 Night Shift bonus" : "");
-  el(ui, "v-resources").innerHTML = gameColors(game)
-    .map(
-      (c) =>
-        '<div class="v-resource" style="' +
-        colorStyle(c) +
-        '"><span class="v-resource-title">' +
-        '<span class="v-token-desktop">' +
-        '<span aria-hidden="true">' +
-        suit(c) +
-        "</span>" +
-        escapeHTML(resourceName(c)) +
-        "</span>" +
-        phoneOnly(suit(c)) +
-        "</span><strong>" +
-        p.res[c] +
-        '</strong><span class="v-secondary">+' +
-        inc[c] +
-        " / turn</span></div>",
-    )
-    .join("");
 
   setAction(ui, "v-draw", "Draw 1 (Cost " + p.drawPrice + ")", drawReason(game));
   setAction(ui, "v-trade", "Trade " + tradeRate(p) + " for 1", tradeReason(game));

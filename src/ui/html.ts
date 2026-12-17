@@ -189,14 +189,14 @@ export const typeLabel = (c: Card): string =>
 const ABILITY_LABELS = {
   kill: "Kill a distributor",
   coerce: "Bounce a crew",
-  buy: "Take a distributor",
+  buy: "Steal a distributor",
 } as const;
 export const abilityLabel = (op: Card): string => (op.ability ? ABILITY_LABELS[op.ability] : "");
 
 export const OPERATOR_EFFECTS = {
   kill: { icon: "hitman", name: "Hitman", verb: "Kill" },
   coerce: { icon: "bounce", name: "Ruffian", verb: "Bounce" },
-  buy: { icon: "take", name: "Fixer", verb: "Take" },
+  buy: { icon: "take", name: "Fixer", verb: "Steal" },
 } as const;
 
 export const operatorIcon = (op: Card): PhoneMark =>
