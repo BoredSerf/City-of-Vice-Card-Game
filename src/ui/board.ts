@@ -144,69 +144,30 @@ function renderExpansionRace(ui: Ui, game: GameState): void {
 
 function renderHandCrewTracker(ui: Ui, game: GameState): void {
   const tracker = el(ui, "v-hand-crew-tracker");
-  const you = game.players[0];
-  const state = (id: number): "active" | "in hand" | "missing" =>
-    you.active.includes(id) ? "active" : you.hand.includes(id) ? "in hand" : "missing";
-  const stamp = (status: ReturnType<typeof state>) =>
-    status === "active"
-      ? mark("cityBlocks")
-      : status === "in hand"
-        ? mark("hand")
-        : '<span aria-hidden="true">−</span>';
+  const active = game.players[0].active;
   const rows = game.tutorial
     ? []
     : CREW_NAMES.flatMap((crew) => {
-        const members = crewMembers(crew);
-        const owned = members.find((c) => state(c.id) !== "missing");
-        if (!owned) return [];
-        const slots = members.map((c) => ({ card: c, status: state(c.id) }));
-        const description = [
-          crew,
-          ...slots.map(({ card, status }) => resourceName(card.color) + " " + status),
-        ].join(", ");
+        const members = crewMembers(crew).filter((member) => active.includes(member.id));
+        const first = members[0];
+        if (!first) return [];
+        const description =
+          crew + ": active " + members.map((member) => resourceName(member.color)).join(", ");
         return [
           '<button type="button" class="v-button v-crew-track-row" data-action="crew" data-id="' +
-            owned.id +
+            first.id +
             '" aria-label="' +
             escapeHTML(description) +
             '" title="' +
             escapeHTML(description) +
             '">' +
             crewMark(crew) +
-            slots
-              .map(
-                ({ card, status }) =>
-                  '<span class="v-crew-track-slot" data-status="' +
-                  status +
-                  '" aria-hidden="true">' +
-                  suit(card.color) +
-                  '<span class="v-crew-track-state">' +
-                  stamp(status) +
-                  "</span></span>",
-              )
-              .join("") +
+            members.map((member) => suit(member.color)).join("") +
             "</button>",
         ];
       });
   tracker.hidden = rows.length === 0;
-  tracker.innerHTML = rows.length
-    ? '<div class="v-crew-track-key" aria-label="Tracker key">' +
-      (["active", "in hand", "missing"] as const)
-        .map(
-          (status) =>
-            '<span title="' +
-            status +
-            '" aria-label="' +
-            status +
-            '" role="img">' +
-            stamp(status) +
-            "</span>",
-        )
-        .join("") +
-      '</div><div class="v-crew-track-grid">' +
-      rows.join("") +
-      "</div>"
-    : "";
+  tracker.innerHTML = rows.join("");
 }
 
 /** Rival log lines that count as an action (income and bookkeeping do not). */
