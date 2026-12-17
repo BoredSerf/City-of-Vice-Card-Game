@@ -1,6 +1,7 @@
 /** Markup primitives shared by every screen. None of them read game state. */
 import { COLORS, resourceName } from "../engine/index.ts";
 import type { Card, CostColor } from "../engine/index.ts";
+import { CARD_SHEETS, LEON_ART } from "./art.ts";
 
 export type Swatch = CostColor | "Operator";
 
@@ -182,31 +183,28 @@ const ATLAS_Y: readonly (readonly number[])[] = [
 
 export function portrait(c: Card): string {
   if (c.id === 34)
-    return '<div class="v-portrait" aria-hidden="true" style="background-image:var(--vice-leon);background-size:cover;background-position:center"></div>';
-  const a = Math.floor(c.id / 12);
+    return (
+      '<div class="v-portrait" aria-hidden="true"><img class="v-portrait-single" src="' +
+      escapeHTML(LEON_ART) +
+      '" alt="" draggable="false"></div>'
+    );
+  const sheet = Math.floor(c.id / 12);
   const n = c.id % 12;
-  const xs = ATLAS_X[a] ?? [];
-  const ys = ATLAS_Y[a] ?? [];
+  const xs = ATLAS_X[sheet] ?? [];
+  const ys = ATLAS_Y[sheet] ?? [];
   const col = n % 3;
   const row = Math.floor(n / 3);
   const x = xs[col] ?? 0;
   const y = ys[row] ?? 0;
   const w = (xs[col + 1] ?? 1024) - x - (col < 2 ? 5 : 0);
   const h = (ys[row + 1] ?? 1536) - y - (row < 3 ? 5 : 0);
+  const art = CARD_SHEETS[sheet] ?? CARD_SHEETS[0];
   return (
-    '<div class="v-portrait v-portrait-atlas" aria-hidden="true"><span class="v-portrait-art" style="--v-portrait-ratio:' +
-    w / h +
-    ";background-image:var(--vice-art-" +
-    a +
-    ");background-size:" +
-    (1024 / w) * 100 +
-    "% " +
-    (1536 / h) * 100 +
-    "%;background-position:" +
-    (x / (1024 - w)) * 100 +
-    "% " +
-    (y / (1536 - h)) * 100 +
-    '%"></span></div>'
+    '<div class="v-portrait v-portrait-atlas" aria-hidden="true"><svg class="v-portrait-art" viewBox="' +
+    [x, y, w, h].join(" ") +
+    '" preserveAspectRatio="xMidYMin slice" focusable="false"><image href="' +
+    escapeHTML(art) +
+    '" width="1024" height="1536"></image></svg></div>'
   );
 }
 

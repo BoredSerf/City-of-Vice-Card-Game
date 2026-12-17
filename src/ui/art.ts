@@ -3,18 +3,21 @@ import sheet1 from "./art/vice-art-1.webp";
 import sheet2 from "./art/vice-art-2.webp";
 import leon from "./art/vice-leon.webp";
 
-const SHEETS = {
-  "--vice-art-0": sheet0,
-  "--vice-art-1": sheet1,
-  "--vice-art-2": sheet2,
-  "--vice-leon": leon,
-};
+export const CARD_SHEETS = [sheet0, sheet1, sheet2] as const;
+export const LEON_ART = leon;
 
-/**
- * Portraits pick their sprite sheet through these CSS variables from inline
- * styles. A relative URL declared in the stylesheet would then resolve against
- * the page instead of the stylesheet, so the URLs are set here, page-relative.
- */
-export function applyCardArt(root: HTMLElement): void {
-  for (const [name, url] of Object.entries(SHEETS)) root.style.setProperty(name, `url("${url}")`);
+const warmed = new WeakSet<Document>();
+
+/** Start the shared images downloading before the player opens a card view. */
+export function warmCardArt(doc: Document): void {
+  if (warmed.has(doc) || !/^https?:/.test(doc.baseURI)) return;
+  warmed.add(doc);
+  for (const href of [...CARD_SHEETS, LEON_ART]) {
+    const link = doc.createElement("link");
+    link.rel = "preload";
+    link.as = "image";
+    link.setAttribute("fetchpriority", "low");
+    link.href = href;
+    doc.head.append(link);
+  }
 }

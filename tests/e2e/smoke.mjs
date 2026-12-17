@@ -40,7 +40,7 @@ function serve(dir) {
 const endButton = "#v-end";
 const text = (page, selector) => page.locator(selector).innerText();
 
-/** Every visible atlas tile covers the frame without stretching the source. */
+/** Check the native portrait viewports and decode their shared source once. */
 async function checkPortraits(tiles) {
   const frames = await tiles.evaluateAll((nodes) =>
     nodes
@@ -48,20 +48,40 @@ async function checkPortraits(tiles) {
       .map((node) => {
         const frame = node.parentElement.getBoundingClientRect();
         const art = node.getBoundingClientRect();
-        const style = getComputedStyle(node);
         return {
-          image: style.backgroundImage,
-          covers: art.width >= frame.width - 1 && art.height >= frame.height - 1,
-          uniform:
-            Math.abs(art.width / art.height - Number(style.getPropertyValue("--v-portrait-ratio"))) < 0.01,
+          image: node.querySelector("image")?.getAttribute("href"),
+          covers: Math.abs(frame.width - art.width) < 1 && Math.abs(frame.height - art.height) < 1,
+          aspect: node.getAttribute("preserveAspectRatio"),
+          region: node.getAttribute("viewBox")?.split(" ").map(Number),
         };
       }),
   );
   assert.ok(frames.length > 0, "portraits are visible");
   assert.ok(
-    frames.every((frame) => frame.image.includes("url(") && frame.covers && frame.uniform),
-    "portrait art fills the frame at its native proportions",
+    frames.every(
+      ({ image, covers, aspect, region }) =>
+        image &&
+        covers &&
+        aspect === "xMidYMin slice" &&
+        region?.length === 4 &&
+        region[2] > 0 &&
+        region[3] > 0,
+    ),
+    "portrait art fills its tile without stretching",
   );
+  const decoded = await tiles.first().evaluate(
+    async (_node, urls) =>
+      Promise.all(
+        urls.map(async (url) => {
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+          return image.naturalWidth > 0;
+        }),
+      ),
+    [...new Set(frames.map((frame) => frame.image))],
+  );
+  assert.ok(decoded.every(Boolean), "the native portraits' image sources decode");
 }
 
 async function checkLandscape(locator, label) {
@@ -402,7 +422,9 @@ async function checkSharpPhonePortraits(browser, url) {
     await page.locator('[data-action="resume"]').click();
     const portraits = page.locator("#v-hand .v-portrait");
     const backgrounds = () =>
-      portraits.evaluateAll((arts) => arts.map((art) => getComputedStyle(art, "::after").backgroundImage));
+      portraits.evaluateAll((arts) =>
+        arts.map((art) => art.querySelector(".v-phone-portrait-image")?.src ?? "none"),
+      );
     assert.deepEqual(await backgrounds(), ["none", "none", "none"], "desktop keeps the atlas");
     const sharpImages = [];
     page.on("response", (response) => {
@@ -418,6 +440,12 @@ async function checkSharpPhonePortraits(browser, url) {
       performance.getEntriesByType("resource").some((asset) => asset.name.includes("phone-art/card-8.webp")),
     );
     assert.equal(sharpImages.length, 1, "only the first highlighted portrait was served");
+    const sharp = page.locator("#v-hand .v-phone-portrait-image");
+    await sharp.waitFor();
+    assert.ok(
+      await sharp.evaluate((img) => img.complete && img.naturalWidth >= 1200),
+      "the focused native image decodes",
+    );
     const next = page.getByRole("button", { name: "Next card", exact: true });
     for (const [position, id] of [
       [2, 5],
@@ -443,7 +471,9 @@ async function checkSharpPhonePortraits(browser, url) {
     assert.deepEqual(
       await page
         .locator("#v-empire .v-portrait")
-        .evaluateAll((arts) => arts.map((art) => getComputedStyle(art, "::after").backgroundImage)),
+        .evaluateAll((arts) =>
+          arts.map((art) => art.querySelector(".v-phone-portrait-image")?.src ?? "none"),
+        ),
       ["none"],
       "board cards keep the atlas",
     );

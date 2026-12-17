@@ -30,7 +30,7 @@ import { renderBoard, renderCatalog } from "./board.ts";
 import { el, focusOn, scrollTo } from "./context.ts";
 import type { Panel, Screen, Ui } from "./context.ts";
 import { fadeToOutcome, playOperatorFX, showVictoryWarning } from "./fx.ts";
-import { applyCardArt } from "./art.ts";
+import { warmCardArt } from "./art.ts";
 import { recordAchievements, renderLobby } from "./lobby.ts";
 import { forcedPanel, renderPanel } from "./panel.ts";
 import {
@@ -122,7 +122,6 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   let beforeTutorial: Session | null = null;
   let previousTutorialHint: ReturnType<typeof tutorialHint> = null;
 
-  applyCardArt(root);
   const loaded = loadSession(storage);
   const ui: Ui = {
     root,
@@ -306,15 +305,31 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
         ? cards[index]
         : undefined;
     for (const item of cards) {
+      const existing = item.querySelector<HTMLImageElement>(".v-phone-portrait-image");
       if (item !== focused) {
-        item.classList.remove("v-sharp-focus");
+        existing?.remove();
         continue;
       }
       const id = item.dataset.cardId;
-      if (!id || !/^\d{1,2}$/.test(id) || Number(id) > 35) continue;
-      const url = new URL("phone-art/card-" + id + ".webp", uri);
-      item.style.setProperty("--v-phone-portrait", 'url("' + url.href + '")');
-      item.classList.add("v-sharp-focus");
+      if (existing || !id || !/^\d{1,2}$/.test(id) || Number(id) > 35) continue;
+      const portrait = item.querySelector(".v-portrait");
+      if (!portrait) continue;
+      // Native image loading avoids delayed CSS background paints in WebKit.
+      const image = root.ownerDocument.createElement("img");
+      image.className = "v-phone-portrait-image";
+      image.alt = "";
+      image.draggable = false;
+      image.hidden = true;
+      image.setAttribute("fetchpriority", "high");
+      image.addEventListener(
+        "load",
+        () => {
+          image.hidden = false;
+        },
+        { once: true },
+      );
+      image.src = new URL("phone-art/card-" + id + ".webp", uri).href;
+      portrait.append(image);
     }
   }
 
@@ -865,8 +880,10 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     const chosen = layoutSelect?.value;
     root.dataset.layout =
       chosen === "desktop" ? "desktop" : chosen === "mobile" || phoneWidth?.matches ? "mobile" : "auto";
-    if (root.dataset.layout === "mobile") root.querySelector(".v-guide-copy")?.appendChild(tutorialTip);
-    else if (tutorialTip.parentElement !== root) root.prepend(tutorialTip);
+    if (root.dataset.layout === "mobile") {
+      warmCardArt(root.ownerDocument);
+      root.querySelector(".v-guide-copy")?.appendChild(tutorialTip);
+    } else if (tutorialTip.parentElement !== root) root.prepend(tutorialTip);
     syncHandNavigation();
   };
   const changeLayout = (): void => {

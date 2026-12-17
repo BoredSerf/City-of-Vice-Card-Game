@@ -508,21 +508,26 @@ select {
   background-color: #d8cdb7;
   flex-shrink: 0;
 }
-/* Keep the atlas tile proportional inside the existing card frame. */
-#vice-smart .v-portrait-atlas {
+/* Native SVG clips exactly one atlas tile; no container-query units needed. */
+#vice-smart .v-portrait {
   position: relative;
   overflow: hidden;
-  container-type: size;
 }
-#vice-smart .v-portrait-art {
+#vice-smart :is(.v-portrait-art, .v-portrait-single, .v-phone-portrait-image) {
   position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  display: block;
+  inset: 0;
   width: 100%;
-  width: max(100cqw, calc(100cqh * var(--v-portrait-ratio)));
-  aspect-ratio: var(--v-portrait-ratio);
-  background-repeat: no-repeat;
+  height: 100%;
+  pointer-events: none;
+}
+#vice-smart .v-portrait-single {
+  object-fit: cover;
+  object-position: center;
+}
+#vice-smart .v-phone-portrait-image {
+  object-fit: cover;
+  object-position: center top;
 }
 #vice-smart .v-biz {
   display: block;
@@ -2892,19 +2897,6 @@ select {
   display: grid;
   grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
   align-items: center;
-}
-
-/* The focused phone card can cover its atlas sprite as soon as the HD crop loads. */
-#vice-smart:where([data-layout="mobile"][data-phone-view="hand"]) #v-hand .v-sharp-focus .v-portrait {
-  position: relative;
-  overflow: hidden;
-}
-#vice-smart:where([data-layout="mobile"][data-phone-view="hand"]) #v-hand .v-sharp-focus .v-portrait::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--v-phone-portrait) center top / cover no-repeat;
-  pointer-events: none;
 }
 
 /* Phone court: broad card faces, compact rows, and marks that read without color. */
