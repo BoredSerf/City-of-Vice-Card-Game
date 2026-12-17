@@ -580,7 +580,7 @@ async function checkPhoneOperator(browser, url) {
         await image.decode();
         return [image.naturalWidth, image.naturalHeight];
       });
-      assert.deepEqual(nativeSize, [337, 364], "use the original uncropped card, not the compressed atlas");
+      assert.deepEqual(nativeSize, [960, 1036], "use the restored uncropped card, not the compressed atlas");
       const fitted = await fullArt.boundingBox();
       assert.ok(fitted && Math.abs(fitted.width / fitted.height - nativeSize[0] / nativeSize[1]) < 0.02);
       for (const name of ["Type", "Resource", "Activation cost", "Income"]) {
