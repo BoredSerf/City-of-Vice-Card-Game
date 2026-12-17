@@ -80,7 +80,9 @@ function openingPage(): string {
         escapeHTML(crew) +
         '</h2><p class="v-desktop-word"><strong>Complete crew bonus:</strong> ' +
         escapeHTML(CREW_BONUSES[crew]) +
-        '</p><details class="v-phone-only v-opening-bonus-tip"><summary aria-label="Crew bonus">?</summary><p>' +
+        '</p><details class="v-phone-only v-opening-bonus-tip"><summary aria-label="Crew bonus: ' +
+        escapeHTML(crew) +
+        '">Crew bonus<span aria-hidden="true">⌄</span></summary><p>' +
         escapeHTML(CREW_BONUSES[crew]) +
         '</p></details></header><div class="v-opening-members">' +
         crewMembers(crew)

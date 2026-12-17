@@ -3240,12 +3240,24 @@ select {
   flex: 1 0 100%;
 }
 #vice-smart:where([data-layout="mobile"]) .v-opening-bonus-tip summary {
-  display: grid;
-  place-items: center;
-  width: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   min-height: 44px;
+  padding: 0 7px;
   cursor: pointer;
   list-style: none;
+  color: #f2d792;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-bonus-tip summary span {
+  font-size: 15px;
+  line-height: 1;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-bonus-tip[open] summary span {
+  transform: rotate(180deg);
 }
 #vice-smart:where([data-layout="mobile"]) .v-opening-bonus-tip summary::-webkit-details-marker {
   display: none;
@@ -3364,9 +3376,17 @@ select {
   border-color: #627065;
   padding: 2px 3px;
 }
+/* Blue is the current card; gold remains reserved for turn and card actions. */
 #vice-smart:where([data-layout="mobile"]) #v-phone-jump .v-button[aria-pressed="true"] {
-  background: #edcf86;
-  color: #2e2614;
+  --v-surface-ink: #102c40;
+  background: #a9d6ef;
+  color: #102c40;
+  border-color: #d2efff;
+  box-shadow: inset 0 -3px #44789b;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-character[data-phone-selected] {
+  outline: 3px solid #a9d6ef;
+  outline-offset: -3px;
 }
 #vice-smart:where([data-layout="mobile"]) #v-phone-jump .v-suit {
   width: 20px;
@@ -3546,10 +3566,11 @@ select {
   width: 14px;
   height: 14px;
 }
-#vice-smart:where([data-layout="mobile"]) :is(.v-phone-nav, #v-phone-jump) .v-button {
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav .v-button,
+#vice-smart:where([data-layout="mobile"]) #v-phone-jump .v-button {
   --v-surface-ink: #f5edd9;
 }
-#vice-smart:where([data-layout="mobile"]) :is(.v-phone-nav, #v-phone-jump) .v-button[aria-pressed="true"] {
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav .v-button[aria-pressed="true"] {
   --v-surface-ink: #2e2614;
 }
 

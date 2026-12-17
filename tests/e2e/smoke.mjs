@@ -321,6 +321,19 @@ async function checkPhone(browser, url) {
       document.querySelector("#v-phone-card-position")?.textContent?.startsWith("2/"),
     );
     assert.equal(await suits.nth(1).getAttribute("aria-pressed"), "true");
+    assert.equal(
+      await suits.nth(1).evaluate((button) => getComputedStyle(button).backgroundColor),
+      "rgb(169, 214, 239)",
+      "the card selection is blue, not action gold",
+    );
+    assert.equal(await suits.first().getAttribute("aria-pressed"), "false");
+    const selectedCard = hand.locator(".v-character[data-phone-selected]");
+    assert.equal(await selectedCard.count(), 1);
+    assert.equal(await selectedCard.getAttribute("data-card-id"), await suits.nth(1).getAttribute("data-id"));
+    assert.equal(
+      await selectedCard.evaluate((card) => getComputedStyle(card).outlineColor),
+      "rgb(169, 214, 239)",
+    );
     await suits.first().click();
     await page.waitForFunction(() =>
       document.querySelector("#v-phone-card-position")?.textContent?.startsWith("1/"),
@@ -877,6 +890,14 @@ async function checkOperatorSymbols(browser, url) {
     await page.goto(url);
     await page.locator("#v-layout").selectOption("mobile");
     await page.locator('[data-action="opening"]').click();
+    const crewBonuses = page.locator(".v-opening-bonus-tip summary");
+    assert.equal(await crewBonuses.count(), 8);
+    assert.match(await crewBonuses.first().innerText(), /^Crew bonus/);
+    await crewBonuses.first().click();
+    await page.locator(".v-opening-bonus-tip[open] p").waitFor();
+    assert.match(await page.locator(".v-opening-bonus-tip[open] p").innerText(), /draw 2 cards/);
+    await crewBonuses.first().click();
+    assert.equal(await page.locator(".v-opening-bonus-tip[open]").count(), 0);
     const nightShift = page.locator('.v-opening-crew-head [data-crew-mark="Night Shift"] path');
     assert.match(await nightShift.getAttribute("d"), /^M10 6a2/);
     await page.locator('[data-action="choose-opening"][data-id="0"]').click();
