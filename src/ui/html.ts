@@ -56,7 +56,7 @@ const MARKS = {
     '<path d="M12 3a7 7 0 0 0-4 13v4h8v-4a7 7 0 0 0-4-13Zm-2 14v3m4-3v3"/><circle cx="9" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="11" r="1.1" fill="currentColor" stroke="none"/><path d="m11.5 14 .5-1 .5 1"/>',
   bounce:
     '<path d="M5 14V8a2 2 0 0 1 2-2h1V5a1.5 1.5 0 0 1 3 0v1h1V4a1.5 1.5 0 0 1 3 0v2h1V5a1.5 1.5 0 0 1 3 0v8l-2 4v4H8v-4Z"/><path d="M8 8v3m3-4v3m4-3v3m-6 6 1-2h4a1.5 1.5 0 0 0 0-3h-3"/>',
-  take: '<rect x="3" y="5" width="15" height="11" rx="1"/><path d="M7 19h14V9M10.5 7.5v6m2-5H9.8a1 1 0 0 0 0 2h1.5a1 1 0 0 1 0 2H8.5"/>',
+  take: '<path d="M2 6l4 1-2 10-3-1M22 6l-4 1 2 10 3-1M6 8l4-1 2 1m6 0-4-1-5 4 1 1.5 3-1.5 4.7 4.4a1.2 1.2 0 0 1-1.7 1.7l-2.8-2.4m2.8 2.4a1.2 1.2 0 0 1-1.7 1.7l-2.2-1.9m2.2 1.9a1.2 1.2 0 0 1-1.7 1.2l-5-3.6-3-1m13-.3 2-.8"/>',
   swapCards: '<path d="M3 4h5v6H3zm13 10h5v6h-5zM11 7h9m-3-3 3 3-3 3m-4 7H4m3-3-3 3 3 3"/>',
   discard: '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
   cash: '<circle cx="12" cy="12" r="8"/><path d="M12 6v12m3-9h-5a1.5 1.5 0 0 0 0 3h4a1.5 1.5 0 0 1 0 3H9"/>',

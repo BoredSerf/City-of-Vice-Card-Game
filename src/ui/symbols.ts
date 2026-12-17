@@ -53,7 +53,7 @@ export function symbolLegend(game: GameState): string {
       action("draw", "Draw", "Pay for a card"),
       action("activate", "Activate", "Put a card in play"),
       action("cash", "Cash", "Card for resources"),
-      action("discard", "Discard", "No cost or payout"),
+      action("discard", "Discard", "Full hand only. No cost or payout."),
       action("trade", "Trade", "Exchange resources"),
       action("swapCards", "Swap", "Swap distributors"),
       action("target", "Targets", "Choose a rival"),

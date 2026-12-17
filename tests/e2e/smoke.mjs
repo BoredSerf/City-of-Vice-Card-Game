@@ -946,7 +946,7 @@ async function checkSymbolGuide(browser, url) {
     assert.equal(await guide.getByText("Pipeline", { exact: true }).count(), 0);
     assert.ok(await guide.getByText("Legit business", { exact: true }).isVisible());
     assert.equal(await guide.getByText("Killed portrait", { exact: true }).count(), 0);
-    assert.ok(await guide.getByText("No cost or payout", { exact: true }).isVisible());
+    assert.ok(await guide.getByText("Full hand only. No cost or payout.", { exact: true }).isVisible());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(await page.locator('#v-city-map, [data-view="map"], [data-action="map-toggle"]').count(), 0);
   } finally {
@@ -1001,7 +1001,9 @@ async function checkOperatorSymbols(browser, url) {
         .locator('#v-hand [data-card-id="' + id + '"] [data-operator-effect="' + effect + '"]:visible')
         .first();
       assert.ok(await mark.isVisible());
-      shapes.add(await mark.locator("path").first().getAttribute("d"));
+      const shape = await mark.locator("path").first().getAttribute("d");
+      if (effect === "buy") assert.ok(shape.startsWith("M2 6l4 1-2 10-3-1"), "Fixer uses the F12 handshake");
+      shapes.add(shape);
     }
     assert.equal(shapes.size, 3, "each effect has its own shape");
     await page.locator('[data-view="operators"]').click();
@@ -1156,7 +1158,9 @@ async function checkFreeHandDiscard(browser, url) {
       );
       const discard = page.locator('#v-hand [data-action="discard"][data-id="1"]');
       assert.equal(await discard.evaluate((button) => getComputedStyle(button).borderTopStyle), "dashed");
-      await discard.click();
+      await page.locator('#v-hand [data-action="inspect"][data-id="1"]').click();
+      assert.ok(await page.locator('#v-decision [data-action="discard"][data-id="1"]').isEnabled());
+      await page.locator('#v-decision [data-action="discard"][data-id="1"]').click();
       assert.match(await text(page, "#v-decision"), /No cost. No resources gained./);
       await page.locator('#v-decision [data-action="discard-confirm"]').click();
       const after = await saved((key) => JSON.parse(localStorage.getItem(key)).game);
@@ -1165,6 +1169,17 @@ async function checkFreeHandDiscard(browser, url) {
       assert.deepEqual(after.discard, [1]);
       assert.equal(after.turn, before.turn);
       assert.equal(await page.locator("#v-draw").isEnabled(), true, "discard makes room to draw");
+      assert.equal(
+        await page.locator('#v-hand [data-action="discard"]').count(),
+        0,
+        "hidden below hand limit",
+      );
+      await page.locator('#v-hand [data-action="inspect"][data-id="2"]').click();
+      assert.equal(
+        await page.locator('#v-decision [data-action="discard"]').count(),
+        0,
+        "also hidden in inspector",
+      );
     } finally {
       await context.close();
     }

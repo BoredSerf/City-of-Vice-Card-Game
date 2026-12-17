@@ -1,6 +1,7 @@
 /** Card and crew markup that depends on the current game. */
 import {
   gameColors,
+  HAND_LIMIT,
   activationCost,
   card,
   cashPayout,
@@ -133,7 +134,14 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
         true,
       ) +
       actionCell("cash", id, phoneLabel("Cash", "cash", undefined, "Cash"), cashReason(game, c)) +
-      actionCell("discard", id, phoneLabel("Discard", "discard", undefined, "Discard"), discardReason(game)) +
+      (game.players[who].hand.length >= HAND_LIMIT
+        ? actionCell(
+            "discard",
+            id,
+            phoneLabel("Discard", "discard", undefined, "Discard"),
+            discardReason(game),
+          )
+        : "") +
       "</div>";
   if (zone === "operator")
     content +=

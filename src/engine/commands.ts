@@ -93,7 +93,8 @@ function run(s: GameState, who: Side, cmd: Command, rng: Rng): string | null {
       rules.startTurn(s, who, rng);
       return null;
     case "draw":
-      if (legalTurn(s, who) && p.hand.length >= 7) return "Hand full: activate, cash, or discard a card.";
+      if (legalTurn(s, who) && p.hand.length >= rules.HAND_LIMIT)
+        return "Hand full: activate, cash, or discard a card.";
       return rules.drawCard(s, who, cmd.payment, cmd.useDocksBonus === true, rng);
     case "discard_draw_choice":
       return rules.discardDrawChoice(s, who, cmd.id);

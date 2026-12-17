@@ -1,6 +1,7 @@
 /** The decision box: payment choices, targets, card details and forced steps. */
 import {
   gameColors,
+  HAND_LIMIT,
   CREW_BONUSES,
   activationCost,
   capacity,
@@ -514,11 +515,15 @@ function panelView(game: GameState, panel: Panel): PanelView {
               c.id +
               '"' +
               blockedAttr(cashReason(game, c)) +
-              '>Cash card</button><button type="button" class="v-button" data-action="discard" data-id="' +
-              c.id +
-              '"' +
-              blockedAttr(discardReason(game)) +
-              ">Discard</button></div>"
+              ">Cash card</button>" +
+              (p.hand.length >= HAND_LIMIT
+                ? '<button type="button" class="v-button" data-action="discard" data-id="' +
+                  c.id +
+                  '"' +
+                  blockedAttr(discardReason(game)) +
+                  ">Discard</button>"
+                : "") +
+              "</div>"
             : "") +
           (c.type === "operator" && p.active.includes(c.id)
             ? '<button type="button" class="v-button v-danger-button" data-action="operator" data-id="' +

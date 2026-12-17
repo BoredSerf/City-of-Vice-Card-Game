@@ -5,6 +5,7 @@
  */
 import {
   COLORS,
+  HAND_LIMIT,
   RUST_BELT,
   capacity,
   cashPayout,
@@ -82,7 +83,8 @@ export function discardReason(game: GameState): string {
   return (
     gateReason(game) ||
     (game.phase === "draw_discard" ? "Choose one of the two drawn cards first" : "") ||
-    (tutorialHint(game) ? "Finish the guided moves first" : "")
+    (tutorialHint(game) ? "Finish the guided moves first" : "") ||
+    (you(game).hand.length < HAND_LIMIT ? "You can only discard when your hand is full" : "")
   );
 }
 
@@ -90,7 +92,7 @@ export function drawReason(game: GameState): string {
   const p = you(game);
   return (
     gateReason(game) ||
-    (p.hand.length >= 7
+    (p.hand.length >= HAND_LIMIT
       ? "Hand full: activate, cash, or discard"
       : !game.deck.length && !game.discard.length
         ? "No cards left to draw"
@@ -136,7 +138,7 @@ export function operatorReason(game: GameState, op: Card, target: Card | undefin
   if (!p.active.includes(op.id)) return "Activate this operator first";
   if (!target || target.type !== "illegal" || !a.active.includes(target.id))
     return "Choose an active rival distributor";
-  if (op.ability === "buy" && illegalCount(p) >= capacity(p) && p.hand.length >= 7)
+  if (op.ability === "buy" && illegalCount(p) >= capacity(p) && p.hand.length >= HAND_LIMIT)
     return "Your hand and distributor slots are full";
   return missingPayment(p, operatorCost(op, target));
 }
@@ -266,7 +268,7 @@ export function guidance(game: GameState): [heading: string, help: string] {
         (affordable === 1 ? " is" : "s are") +
         " ready to activate. You can keep drawing, cashing and acting until you end your turn.",
     ];
-  if (p.hand.length >= 7)
+  if (p.hand.length >= HAND_LIMIT)
     return ["Your hand is full", "Cash a card or activate one to open a space before drawing again."];
   if (illegalCount(p) >= capacity(p))
     return [

@@ -50,7 +50,7 @@ import {
 import type { GameState, PlayerState, Side } from "./state.ts";
 
 const LOG_LIMIT = 45;
-const HAND_LIMIT = 7;
+export const HAND_LIMIT = 7;
 
 export function record(s: GameState, msg: string): void {
   s.logs.unshift({ turn: s.turn, side: s.current, msg });
@@ -430,10 +430,11 @@ export function cashCard(
   return null;
 }
 
-/** Make space without a payment or a cash reward. */
+/** Make space in a full hand without payment or a cash reward. */
 export function discardFromHand(s: GameState, who: Side, id: number): string | null {
   if (!legalTurn(s, who)) return "Finish the current step first.";
   const p = s.players[who];
+  if (p.hand.length < HAND_LIMIT) return "You can only discard when your hand is full.";
   const c = findCard(id);
   if (!c || !p.hand.includes(id)) return "Card is not in your hand.";
   removeFrom(p.hand, id);

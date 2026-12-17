@@ -2793,6 +2793,9 @@ select {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions:not(:has([data-action="discard"])) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 #vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions .v-button {
   width: 100%;
 }
