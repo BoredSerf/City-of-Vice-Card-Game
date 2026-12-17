@@ -13,9 +13,11 @@
     "test:prototype": "node --test tests/*.test.cjs",
     "build": "vite build && node scripts/build-standalone.mjs",
     "test:e2e": "node tests/e2e/smoke.mjs",
-    "format": "prettier --write src web tests/engine tests/app tests/ui tests/e2e scripts .github \"*.ts\" package.json tsconfig.json",
-    "format:check": "prettier --check src web tests/engine tests/app tests/ui tests/e2e scripts .github \"*.ts\" package.json tsconfig.json",
-    "verify": "npm run format:check && npm run typecheck && npm test && npm run test:prototype && npm run build && npm run test:e2e"
+    "test:look": "node tests/e2e/look.mjs",
+    "golden:update": "node scripts/update-goldens.mjs",
+    "format": "prettier --write src web tests/engine tests/app tests/ui tests/regression tests/e2e scripts .github \"*.ts\" package.json tsconfig.json",
+    "format:check": "prettier --check src web tests/engine tests/app tests/ui tests/regression tests/e2e scripts .github \"*.ts\" package.json tsconfig.json",
+    "verify": "npm run format:check && npm run typecheck && npm test && npm run test:prototype && npm run build && npm run test:e2e && npm run test:look"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
