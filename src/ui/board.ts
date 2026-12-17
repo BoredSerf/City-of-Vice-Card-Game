@@ -174,17 +174,8 @@ function renderHandCrewTracker(ui: Ui, game: GameState): void {
             "</div>",
         ];
       });
-  const businesses = game.tutorial ? [] : active.map(card).filter((member) => member.type === "legit");
-  const businessGroup = el(ui, "v-active-legit-businesses");
-  tracker.hidden = rows.length === 0 && businesses.length === 0;
+  tracker.hidden = rows.length === 0;
   el(ui, "v-crew-track-list").innerHTML = rows.join("");
-  businessGroup.hidden = businesses.length === 0;
-  businessGroup.innerHTML = businesses.length
-    ? '<span class="v-active-biz-mark" aria-hidden="true">' +
-      mark("board") +
-      "</span>" +
-      businesses.map(activeCardButton).join("")
-    : "";
 }
 
 /** Rival log lines that count as an action (income and bookkeeping do not). */

@@ -513,7 +513,14 @@ select {
   position: relative;
   overflow: hidden;
 }
-#vice-smart :is(.v-portrait-art, .v-portrait-single, .v-phone-portrait-image, .v-undead-art) {
+#vice-smart
+  :is(
+    .v-portrait-art,
+    .v-portrait-single,
+    .v-phone-portrait-preview,
+    .v-phone-portrait-image,
+    .v-undead-art
+  ) {
   position: absolute;
   display: block;
   inset: 0;
@@ -530,9 +537,21 @@ select {
   object-fit: cover;
   object-position: center;
 }
-#vice-smart .v-phone-portrait-image {
+#vice-smart :is(.v-phone-portrait-preview, .v-phone-portrait-image) {
   object-fit: cover;
   object-position: center top;
+}
+#vice-smart .v-phone-portrait-image {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+#vice-smart .v-phone-portrait-image.is-ready {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #vice-smart .v-phone-portrait-image {
+    transition: none;
+  }
 }
 #vice-smart .v-biz {
   display: block;
@@ -4181,7 +4200,7 @@ select {
   font-size: 12px;
 }
 
-/* Active cards only: crew groups and a separate legit-business row. */
+/* Active distributors only, grouped by crew. */
 #vice-smart #v-hand-crew-tracker {
   display: none;
 }
@@ -4222,17 +4241,4 @@ select {
 }
 #vice-smart .v-crew-track-row .v-crew-mark {
   margin: 0 3px 0 0;
-}
-
-#vice-smart #v-active-legit-businesses:not([hidden]) {
-  justify-self: start;
-}
-#vice-smart #v-active-legit-businesses[hidden] {
-  display: none;
-}
-#vice-smart .v-active-biz-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  color: #edcf86;
 }

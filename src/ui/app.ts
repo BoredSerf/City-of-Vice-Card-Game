@@ -31,6 +31,7 @@ import { el, focusOn, scrollTo } from "./context.ts";
 import type { Panel, Screen, Ui } from "./context.ts";
 import { fadeToOutcome, playOperatorFX, showVictoryWarning } from "./fx.ts";
 import { warmCardArt } from "./art.ts";
+import { phonePreview } from "./phone-previews.ts";
 import { recordAchievements, renderLobby } from "./lobby.ts";
 import { forcedPanel, renderPanel } from "./panel.ts";
 import {
@@ -331,43 +332,63 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     }
     return { cards, index };
   }
-  // Leave the sprites in place as a fallback. Only fetch the focused phone card,
-  // not the whole hand or the deck, and do not request hosted art offline.
+  // Keep the same framing at every resolution and keep decoded neighbors around.
+  // The cache lives only as long as the cards remain in the player's hand.
+  const handArt = new Map<number, { preview: HTMLImageElement; sharp?: HTMLImageElement }>();
+  function handImage(className: string): HTMLImageElement {
+    const image = root.ownerDocument.createElement("img");
+    image.className = className;
+    image.alt = "";
+    image.draggable = false;
+    image.decoding = "async";
+    return image;
+  }
+
   function syncPhonePortrait(cards: HTMLElement[], index: number): void {
     const uri = root.ownerDocument.baseURI;
-    const focused =
+    const onPhoneHand =
       root.dataset.layout === "mobile" &&
       root.dataset.phoneView === "hand" &&
       !el(ui, "v-game-board").hidden &&
-      /^https?:/.test(uri)
-        ? cards[index]
-        : undefined;
-    for (const item of cards) {
-      const existing = item.querySelector<HTMLImageElement>(".v-phone-portrait-image");
-      if (item !== focused) {
-        existing?.remove();
+      /^https?:/.test(uri);
+    const stillHeld = new Set(cards.map((item) => Number(item.dataset.cardId)));
+    for (const id of handArt.keys()) if (!stillHeld.has(id)) handArt.delete(id);
+
+    for (let i = 0; i < cards.length; i++) {
+      const item = cards[i]!;
+      const portrait = item.querySelector(".v-portrait");
+      const id = Number(item.dataset.cardId);
+      const previewUrl = phonePreview(id);
+      if (!portrait) continue;
+      if (!onPhoneHand || !previewUrl || portrait.classList.contains("v-portrait-zombie")) {
+        portrait
+          .querySelectorAll(".v-phone-portrait-preview, .v-phone-portrait-image")
+          .forEach((image) => image.remove());
         continue;
       }
-      const id = item.dataset.cardId;
-      if (existing || !id || !/^\d{1,2}$/.test(id) || Number(id) > 35) continue;
-      const portrait = item.querySelector(".v-portrait");
-      if (!portrait || portrait.classList.contains("v-portrait-zombie")) continue;
-      // Native image loading avoids delayed CSS background paints in WebKit.
-      const image = root.ownerDocument.createElement("img");
-      image.className = "v-phone-portrait-image";
-      image.alt = "";
-      image.draggable = false;
-      image.hidden = true;
-      image.setAttribute("fetchpriority", "high");
-      image.addEventListener(
-        "load",
-        () => {
-          image.hidden = false;
-        },
-        { once: true },
-      );
-      image.src = new URL("phone-art/card-" + id + ".webp", uri).href;
-      portrait.append(image);
+      let art = handArt.get(id);
+      if (!art) {
+        const preview = handImage("v-phone-portrait-preview");
+        preview.src = previewUrl;
+        art = { preview };
+        handArt.set(id, art);
+      }
+      if (art.preview.parentElement !== portrait) portrait.append(art.preview);
+      if (!art.sharp && Math.abs(i - index) <= 1) {
+        const sharp = handImage("v-phone-portrait-image");
+        sharp.setAttribute("fetchpriority", i === index ? "high" : "low");
+        sharp.src = new URL("phone-art/card-" + id + ".webp", uri).href;
+        sharp.decode().then(
+          () => sharp.classList.add("is-ready"),
+          () => {
+            /* The matching preview is still available if the HD download fails. */
+          },
+        );
+        art.sharp = sharp;
+      }
+      if (art.sharp && art.sharp.parentElement !== portrait) portrait.append(art.sharp);
+      if (i === index && art.sharp?.getAttribute("fetchpriority") !== "high")
+        art.sharp?.setAttribute("fetchpriority", "high");
     }
   }
 
@@ -380,6 +401,16 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     }
     for (const arrow of root.querySelectorAll<HTMLButtonElement>('[data-action="phone-card"]'))
       arrow.disabled = !cards[index + Number(arrow.dataset.direction)];
+  }
+
+  let handScrollFrame: number | undefined;
+  function queueHandNavigation(): void {
+    if (!viewport?.requestAnimationFrame) return syncHandNavigation();
+    if (handScrollFrame !== undefined) return;
+    handScrollFrame = viewport.requestAnimationFrame(() => {
+      handScrollFrame = undefined;
+      syncHandNavigation();
+    });
   }
 
   function highlightTutorial(game: GameState): void {
@@ -1006,7 +1037,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   phoneWidth?.addEventListener?.("change", syncLayout);
   syncLayout();
   setPhoneView("hand");
-  handRail.addEventListener("scroll", syncHandNavigation, { passive: true });
+  handRail.addEventListener("scroll", queueHandNavigation, { passive: true });
   viewport?.addEventListener("scroll", positionTutorialTip, { capture: true, passive: true });
   viewport?.addEventListener("resize", positionTutorialTip);
   root.addEventListener("click", onClick);
@@ -1018,7 +1049,8 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     destroy() {
       syncMobileChrome(false);
       mobileChrome.forEach(({ home }) => home.remove());
-      handRail.removeEventListener("scroll", syncHandNavigation);
+      handRail.removeEventListener("scroll", queueHandNavigation);
+      if (handScrollFrame !== undefined) viewport?.cancelAnimationFrame(handScrollFrame);
       layoutSelect?.removeEventListener("change", changeLayout);
       phoneWidth?.removeEventListener?.("change", syncLayout);
       root.removeEventListener("click", onClick);

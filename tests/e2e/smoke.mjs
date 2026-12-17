@@ -476,48 +476,57 @@ async function checkSharpPhonePortraits(browser, url) {
         arts.map((art) => art.querySelector(".v-phone-portrait-image")?.src ?? "none"),
       );
     assert.deepEqual(await backgrounds(), ["none", "none", "none"], "desktop keeps the atlas");
-    const sharpImages = [];
-    page.on("response", (response) => {
-      if (response.ok() && /phone-art\/card-/.test(response.url())) sharpImages.push(response.url());
+    const sharpRequests = [];
+    page.on("request", (request) => {
+      if (/phone-art\/card-/.test(request.url())) sharpRequests.push(request.url());
+    });
+    let releaseNeighbor;
+    const delay = new Promise((resolve) => {
+      releaseNeighbor = resolve;
+    });
+    await page.route("**/phone-art/card-5.webp", async (route) => {
+      await Promise.race([delay, new Promise((resolve) => setTimeout(resolve, 5000))]);
+      await route.continue();
     });
     await page.locator("#v-layout").selectOption("mobile");
     await page.setViewportSize({ width: 390, height: 844 });
-    let [clover, bianca, fizzy] = await backgrounds();
+    const [clover, bianca, fizzy] = await backgrounds();
     assert.match(clover, /phone-art\/card-8.webp/);
-    assert.equal(bianca, "none", "off-screen cards do not load HD yet");
-    assert.equal(fizzy, "none", "off-screen cards do not load HD yet");
-    await page.waitForFunction(() =>
-      performance.getEntriesByType("resource").some((asset) => asset.name.includes("phone-art/card-8.webp")),
-    );
-    assert.equal(sharpImages.length, 1, "only the first highlighted portrait was served");
-    const sharp = page.locator("#v-hand .v-phone-portrait-image");
-    await sharp.waitFor();
-    assert.ok(
-      await sharp.evaluate((img) => img.complete && img.naturalWidth >= 1200),
-      "the focused native image decodes",
-    );
+    assert.match(bianca, /phone-art\/card-5.webp/, "the neighbor starts loading before the swipe");
+    assert.equal(fizzy, "none", "more distant cards do not request HD yet");
+    const cardFrame = (id) => page.locator('#v-hand [data-card-id="' + id + '"] .v-portrait');
+    await cardFrame(8).locator(".v-phone-portrait-image.is-ready").waitFor();
     const next = page.getByRole("button", { name: "Next card", exact: true });
-    for (const [position, id] of [
-      [2, 5],
-      [3, 3],
-    ]) {
-      await next.click();
-      await page.waitForFunction(
-        (n) => document.querySelector("#v-phone-card-position")?.textContent?.startsWith(n + "/"),
-        position,
-      );
-      await page.waitForFunction(
-        (card) =>
-          performance
-            .getEntriesByType("resource")
-            .some((asset) => asset.name.includes("phone-art/card-" + card + ".webp")),
-        id,
-      );
-    }
-    [clover, bianca, fizzy] = await backgrounds();
-    assert.deepEqual([clover, bianca], ["none", "none"]);
-    assert.match(fizzy, /phone-art\/card-3.webp/);
-    assert.equal(sharpImages.length, 3);
+    await next.click();
+    await page.waitForFunction(() =>
+      document.querySelector("#v-phone-card-position")?.textContent?.startsWith("2/"),
+    );
+    const preview = cardFrame(5).locator(".v-phone-portrait-preview");
+    const sharp = cardFrame(5).locator(".v-phone-portrait-image");
+    assert.equal(await sharp.evaluate((img) => getComputedStyle(img).opacity), "0");
+    assert.ok(
+      await preview.evaluate(async (img) => {
+        await img.decode();
+        return img.naturalWidth === 128 && img.naturalHeight === 72;
+      }),
+    );
+    const before = await preview.boundingBox();
+    releaseNeighbor();
+    await cardFrame(5).locator(".v-phone-portrait-image.is-ready").waitFor();
+    const after = await sharp.boundingBox();
+    assert.deepEqual(after, before, "new detail keeps exactly the displayed preview frame");
+    assert.ok(await sharp.evaluate((img) => img.naturalWidth === 1200 && img.naturalHeight === 675));
+    assert.ok(
+      await cardFrame(8).locator(".v-phone-portrait-image.is-ready").count(),
+      "the previous card keeps its decoded image",
+    );
+    await cardFrame(3).locator(".v-phone-portrait-image.is-ready").waitFor();
+    await page.getByRole("button", { name: "Previous card", exact: true }).click();
+    await page.waitForFunction(() =>
+      document.querySelector("#v-phone-card-position")?.textContent?.startsWith("1/"),
+    );
+    assert.ok(await cardFrame(8).locator(".v-phone-portrait-image.is-ready").count());
+    assert.equal(sharpRequests.length, 3, "going back does not recreate or refetch loaded images");
     assert.deepEqual(
       await page
         .locator("#v-empire .v-portrait")
@@ -1062,8 +1071,7 @@ async function checkHandCrewSwap(browser, url) {
     assert.ok(await tracker.getByRole("heading", { name: "Your active cards", exact: true }).isVisible());
     assert.ok(await rust.locator('[data-crew-mark="The Rust Belt"]').isVisible());
     assert.equal(await rust.locator(".v-suit").count(), 2);
-    const legit = tracker.locator("#v-active-legit-businesses");
-    assert.equal(await legit.isVisible(), false, "businesses in hand are not active");
+    assert.equal(await tracker.locator('[data-id="24"]').count(), 0);
 
     for (const [id, name] of [
       [12, "Cinder Briggs"],
@@ -1149,14 +1157,13 @@ async function checkHandCrewSwap(browser, url) {
     await page.locator('[data-action="generic-pick"][data-color="Green"]').click();
     await page.locator('[data-action="generic-confirm"]').click();
     assert.equal(await cap.isVisible(), false, "a legit business opens three slots and clears the cue");
-    assert.ok(await legit.isVisible());
-    assert.equal(await rust.locator('[data-id="24"]').count(), 0, "legit business is outside crew groups");
-    assert.equal(await legit.locator(".v-active-biz-mark .v-mark").count(), 1);
-    const businessCard = legit.getByRole("button", { name: /Records & Games/ });
-    assert.ok(await businessCard.locator('.v-suit[aria-label="Leaf"]').isVisible());
-    await businessCard.click();
-    assert.equal(await text(page, "#v-decision-title"), "Records & Games");
-    assert.ok(await page.locator("#v-decision .v-full-card-portrait").isVisible());
+    assert.equal(await tracker.locator('[data-id="24"]').count(), 0, "active legit businesses are off Hand");
+    await tab("board").click();
+    await page.locator('[data-action="mobile-fold"][aria-controls="v-empire-details"]').click();
+    assert.ok(
+      await page.locator('#v-empire [data-card-id="24"]').isVisible(),
+      "the active business is still on Board",
+    );
   } finally {
     await page.close();
   }
