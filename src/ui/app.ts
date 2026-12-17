@@ -159,24 +159,25 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   const tutorialTip = el(ui, "v-tutorial-tip");
   const doneDialog = el(ui, "v-tutorial-done") as HTMLDialogElement;
   const viewport = root.ownerDocument.defaultView;
-  // These are the original controls, not duplicates. On a phone they belong
-  // with the tools; on desktop and in the lobby they keep their old homes.
-  const toolsChrome = [
+  // Move the original controls to their phone slots without duplicating them.
+  // On desktop and in the lobby they keep their original homes.
+  const mobileChrome = [
     [root.querySelector("#v-board-menu"), root.querySelector("#v-tools-match-controls")],
     [root.querySelector("#v-new-game"), root.querySelector("#v-tools-match-controls")],
     [root.querySelector(".v-layout-picker"), root.querySelector("#v-tools-match-controls")],
     [root.querySelector("#v-recap"), root.querySelector("#v-tools-recap")],
+    [root.querySelector("#v-swap-control"), root.querySelector("#v-hand-crew-action")],
   ].flatMap(([element, slot]) => {
     if (!element || !slot) return [];
-    const home = root.ownerDocument.createComment("tools control home");
+    const home = root.ownerDocument.createComment("mobile control home");
     element.before(home);
     return [{ element, slot, home }];
   });
 
-  function syncToolsChrome(inMatch = ui.screen === "game"): void {
-    const dockInTools = root.dataset.layout === "mobile" && inMatch;
-    for (const { element, slot, home } of toolsChrome) {
-      if (dockInTools) {
+  function syncMobileChrome(inMatch = ui.screen === "game"): void {
+    const dockOnPhone = root.dataset.layout === "mobile" && inMatch;
+    for (const { element, slot, home } of mobileChrome) {
+      if (dockOnPhone) {
         if (element.parentElement !== slot) slot.append(element);
       } else if (element.previousSibling !== home) home.after(element);
     }
@@ -259,7 +260,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
           ui,
           () => {
             ui.screen = "outcome";
-            syncToolsChrome();
+            syncMobileChrome();
             renderLobby(ui);
           },
           save,
@@ -268,7 +269,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       }
       if (showVictoryWarning(ui, session, dismissVictoryWarning)) return;
     }
-    syncToolsChrome();
+    syncMobileChrome();
     if (renderLobby(ui) || !session) {
       restoreFocus(focus);
       return;
@@ -660,7 +661,13 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     // Screens.
     if (pressed === "phone-view") {
       const view = button.dataset.view;
-      if (view === "hand" || view === "board" || view === "operators" || view === "tools") setPhoneView(view);
+      if (view === "hand" || view === "board" || view === "operators" || view === "tools") {
+        setPhoneView(view);
+        if (view !== "hand" && ui.panel?.type === "swap") {
+          ui.panel = null;
+          refreshPanel();
+        }
+      }
       return;
     }
     if (pressed === "phone-card") {
@@ -909,7 +916,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       return;
     }
 
-    // The Tools/desktop Trade panel remains available.
+    // Desktop keeps its Trade panel.
     if (action === "trade") {
       const rate = tradeRate(p);
       const from = gameColors(game).find((c) => p.res[c] >= rate);
@@ -987,7 +994,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       if (tutorialTip.parentElement !== root) root.prepend(tutorialTip);
       if (stockpileFrom !== undefined) updateStockpile();
     }
-    syncToolsChrome();
+    syncMobileChrome();
     syncHandNavigation();
   };
   const changeLayout = (): void => {
@@ -1012,8 +1019,8 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
 
   return {
     destroy() {
-      syncToolsChrome(false);
-      toolsChrome.forEach(({ home }) => home.remove());
+      syncMobileChrome(false);
+      mobileChrome.forEach(({ home }) => home.remove());
       handRail.removeEventListener("scroll", syncHandNavigation);
       layoutSelect?.removeEventListener("change", changeLayout);
       phoneWidth?.removeEventListener?.("change", syncLayout);

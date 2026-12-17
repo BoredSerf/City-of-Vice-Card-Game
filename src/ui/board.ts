@@ -2,6 +2,7 @@
 import {
   CARDS,
   LEGIT_BUSINESSES_TO_WIN,
+  RUST_BELT,
   TUTORIAL_CARDS,
   gameColors,
   victoryTarget,
@@ -307,6 +308,7 @@ export function renderBoard(ui: Ui, session: Session): void {
 
   setAction(ui, "v-draw", "Draw 1 (Cost " + p.drawPrice + ")", drawReason(game));
   setAction(ui, "v-trade", "Trade " + tradeRate(p) + " for 1", tradeReason(game));
+  el(ui, "v-hand-crew-action").hidden = game.tutorial === true || !hasCrewBonus(p, RUST_BELT);
   const swapHelp = swapReason(game);
   buttonEl(ui, "v-swap").disabled = !!swapHelp;
   el(ui, "v-swap-help").textContent = swapHelp;

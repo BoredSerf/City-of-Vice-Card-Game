@@ -2683,15 +2683,16 @@ select {
 #vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resource > .v-secondary {
   display: none;
 }
-#vice-smart:where([data-layout="mobile"]) #v-phone-tools,
+#vice-smart:where([data-layout="mobile"]) #v-phone-tools {
+  display: none;
+}
 #vice-smart:where([data-layout="mobile"]) .v-player-bank .v-message {
   order: 10;
 }
 #vice-smart:where([data-layout="mobile"]) .v-player-bank .v-message:empty {
   display: none;
 }
-#vice-smart:where([data-layout="mobile"]:not([data-phone-view="tools"]))
-  :is(#v-phone-tools, .v-footer, #v-recap),
+#vice-smart:where([data-layout="mobile"]:not([data-phone-view="tools"])) :is(.v-footer, #v-recap),
 #vice-smart:where([data-layout="mobile"]:not([data-phone-view="hand"])) .v-hand-section,
 #vice-smart:where([data-layout="mobile"]:not([data-phone-view="board"]))
   :is(.v-empire-section, .v-rival-section):not(:has(#v-operator-fx:not([hidden]))),
@@ -3815,7 +3816,7 @@ select {
   margin-inline-end: 0.35em;
 }
 
-/* A phone Tools sheet: match controls, actions, then reference. */
+/* A phone Tools sheet: match controls, then reference. */
 #vice-smart :is(.v-tool-heading, .v-tool-mark, #v-tools-match, #v-tools-recap, #v-swap-help) {
   display: none;
 }
@@ -3830,17 +3831,6 @@ select {
   .v-guide-copy:not(:has(#v-tutorial-tip:not([hidden]))) {
   display: none;
 }
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-phone-tools {
-  order: 6;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-  padding: 6px;
-  border: 1px solid #4f634f;
-  border-radius: 8px;
-  background: #213226;
-}
 #vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-tool-heading {
   display: block;
   grid-column: 1 / -1;
@@ -3850,24 +3840,29 @@ select {
   font-weight: 750;
   color: #efd192;
 }
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"])
-  :is(.v-tool-mark, #v-swap-help:not(:empty)) {
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-tool-mark {
   display: inline-block;
 }
 #vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-tool-mark {
   width: 17px;
   height: 17px;
 }
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-phone-tools .v-button {
-  min-height: 44px;
-  flex: none;
-  padding: 3px 4px;
+#vice-smart:where([data-layout="mobile"]) #v-hand-crew-action:not([hidden]) {
+  margin-bottom: 6px;
 }
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-phone-tools .v-action-help {
-  margin: 0;
-  padding-inline: 3px;
-  font-size: 11px;
-  line-height: 1.25;
+#vice-smart:where([data-layout="mobile"]) #v-swap-control > .v-button {
+  align-self: flex-start;
+  width: auto;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-swap-control .v-tool-mark {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-swap-help:not(:empty) {
+  display: block;
 }
 #vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-footer {
   margin: 0;

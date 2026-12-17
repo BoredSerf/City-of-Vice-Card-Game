@@ -354,11 +354,10 @@ async function checkPhone(browser, url) {
       ["Main menu", "New game", "Layout"],
     );
     const match = await page.locator("#v-tools-match").boundingBox();
-    const actions = await page.locator("#v-phone-tools").boundingBox();
     const reference = await page.locator("#v-symbol-guide").boundingBox();
-    assert.ok(
-      match && actions && reference && match.y + match.height <= actions.y && actions.y < reference.y,
-    );
+    assert.ok(match && reference && match.y + match.height <= reference.y);
+    assert.equal(await page.locator("#v-trade").isVisible(), false);
+    assert.equal(await page.locator("#v-swap").isVisible(), false);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (width === 390) {
       const layout = page.locator("#v-layout");
@@ -412,7 +411,7 @@ async function checkPhone(browser, url) {
       assert.equal(await page.locator("#" + id + " .v-mini-grid").isVisible(), false);
     }
     await phoneTab("tools").click();
-    assert.equal(await page.locator("#v-phone-tools").isVisible(), true);
+    assert.equal(await page.locator("#v-phone-tools").isVisible(), false);
     assert.equal(await page.locator("#v-rules").isVisible(), true);
     const legend = page.locator("#v-symbol-guide");
     assert.equal(await page.locator('[data-view="map"], [data-action="map-toggle"]').count(), 0);
@@ -1045,6 +1044,56 @@ async function checkOperatorSymbols(browser, url) {
   }
 }
 
+async function checkHandCrewSwap(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 320, height: 844 }, isMobile: true });
+  try {
+    await page.goto(url);
+    await page.locator('[data-action="opening"]').click();
+    await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+    const saveKey = "city-of-vice-save-v1";
+    await page.evaluate((key) => {
+      const s = JSON.parse(localStorage.getItem(key));
+      const g = s.game;
+      g.phase = "play";
+      g.players[0].active = [12, 13];
+      g.players[0].hand = [14];
+      Object.assign(g.players[0].res, { Green: 4, Black: 2, Yellow: 2 });
+      g.players[1].active = [0];
+      g.players[1].hand = [];
+      g.discard = [];
+      g.deck = Array.from({ length: 36 }, (_, id) => id).filter((id) => ![0, 12, 13, 14].includes(id));
+      localStorage.setItem(key, JSON.stringify(s));
+    }, saveKey);
+    await page.reload();
+    await page.locator('[data-action="resume"]').click();
+    const swap = page.locator("#v-swap");
+    const tab = (v) => page.locator('.v-phone-nav [data-view="' + v + '"]');
+    assert.equal(await swap.isVisible(), false, "two active crew members do not unlock Swap");
+    await page.locator('#v-hand [data-action="activate"][data-id="14"]').click();
+    assert.equal(await page.locator("#v-hand-crew-action #v-swap").isEnabled(), true);
+    await swap.click();
+    assert.match(await text(page, "#v-decision"), /swap one of your active distributors/);
+    await tab("tools").click();
+    assert.equal(await swap.isVisible(), false);
+    assert.equal(await page.locator("#v-trade").isVisible(), false);
+    assert.equal(await page.locator("#v-decision").isVisible(), false);
+    await tab("board").click();
+    assert.equal(await swap.isVisible(), false);
+    await tab("hand").click();
+    await swap.click();
+    await page.locator('[data-action="swap-own"][data-id="12"]').click();
+    await page.locator('[data-action="swap-confirm"][data-id="0"]').click();
+    const game = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).game, saveKey);
+    assert.deepEqual(game.players[0].active, [0, 13, 14]);
+    assert.deepEqual(game.players[1].active, [12]);
+    assert.equal(game.players[0].res.Green, 3);
+    assert.equal(game.players[0].res.Black, 1);
+    assert.equal(await swap.isVisible(), false, "breaking the crew hides Swap again");
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkStockpileTrade(browser, url) {
   for (const hillCountry of [false, true]) {
     const page = await browser.newPage({ viewport: { width: 320, height: 844 }, isMobile: true });
@@ -1239,6 +1288,8 @@ try {
   console.log("ok  rival automatically continues after operator results and warnings");
   await checkFreeHandDiscard(browser, hosted);
   console.log("ok  free discard on phone and desktop with full hand and resource bank");
+  await checkHandCrewSwap(browser, hosted);
+  console.log("ok  Rust Belt Swap unlocks on Hand and stays out of Tools");
   await checkStockpileTrade(browser, hosted);
   console.log("ok  stockpile trades at 4:1 and 2:1, cancellation and reload");
   await checkClubCashing(browser, hosted);
