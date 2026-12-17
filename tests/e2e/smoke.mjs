@@ -215,6 +215,7 @@ async function playThrough(browser, url, { offline }) {
 
   await newGame.click();
   assert.equal(await page.locator('[data-action="choose-opening"]').count(), 24);
+  assert.equal(await page.locator('#v-lobby [data-action="main-menu"]').count(), 0);
   await checkPortraits(page.locator(".v-opening-choice .v-portrait-art"));
   await page.locator('[data-action="choose-opening"][data-id="0"]').click();
   await page.locator("#v-game-board").waitFor();
