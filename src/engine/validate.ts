@@ -82,6 +82,17 @@ export function validateGame(value: unknown): GameState | null {
     rngState: value.rngState,
   };
 
+  if (value.zombieIds !== undefined) {
+    const ids = value.zombieIds;
+    if (
+      !isIds(ids) ||
+      new Set(ids).size !== ids.length ||
+      !ids.every((id) => findCard(id)?.type === "illegal")
+    )
+      return null;
+    state.zombieIds = [...ids];
+  }
+
   if (value.winner !== null) {
     if (!isSide(value.winner) || phase !== "over") return null;
     if (value.winReason !== "elimination" && value.winReason !== "expansion") return null;

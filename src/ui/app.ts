@@ -32,6 +32,7 @@ import type { Panel, Screen, Ui } from "./context.ts";
 import { fadeToOutcome, playOperatorFX, showVictoryWarning } from "./fx.ts";
 import { warmCardArt } from "./art.ts";
 import { recordAchievements, renderLobby } from "./lobby.ts";
+import { ALL_MAP_SITES, mapView } from "./map.ts";
 import { forcedPanel, renderPanel } from "./panel.ts";
 import {
   activationReason,
@@ -122,6 +123,8 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   let rivalTimer: (() => void) | null = null;
   let rivalWatchdog: (() => void) | null = null;
   let beforeTutorial: Session | null = null;
+  let mapDistrict: number = ALL_MAP_SITES;
+  let renderedMap = "";
   let previousTutorialHint: ReturnType<typeof tutorialHint> = null;
 
   const loaded = loadSession(storage);
@@ -158,6 +161,28 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   const tutorialTip = el(ui, "v-tutorial-tip");
   const doneDialog = el(ui, "v-tutorial-done") as HTMLDialogElement;
   const viewport = root.ownerDocument.defaultView;
+  // These are the original controls, not duplicates. On a phone they belong
+  // with the tools; on desktop and in the lobby they keep their old homes.
+  const toolsChrome = [
+    [root.querySelector(".v-layout-picker"), root.querySelector("#v-tools-match-controls")],
+    [root.querySelector("#v-board-menu"), root.querySelector("#v-tools-match-controls")],
+    [root.querySelector("#v-new-game"), root.querySelector("#v-tools-match-controls")],
+    [root.querySelector("#v-recap"), root.querySelector("#v-tools-recap")],
+  ].flatMap(([element, slot]) => {
+    if (!element || !slot) return [];
+    const home = root.ownerDocument.createComment("tools control home");
+    element.before(home);
+    return [{ element, slot, home }];
+  });
+
+  function syncToolsChrome(inMatch = ui.screen === "game"): void {
+    const dockInTools = root.dataset.layout === "mobile" && inMatch;
+    for (const { element, slot, home } of toolsChrome) {
+      if (dockInTools) {
+        if (element.parentElement !== slot) slot.append(element);
+      } else if (element.previousSibling !== home) home.after(element);
+    }
+  }
   let tutorialAnchor: HTMLButtonElement | null = null;
   const frozen = (): boolean => ui.fxPlaying || ui.endTransition || ui.warningAwaiting;
 
@@ -225,6 +250,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
           ui,
           () => {
             ui.screen = "outcome";
+            syncToolsChrome();
             renderLobby(ui);
           },
           save,
@@ -233,11 +259,13 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       }
       if (showVictoryWarning(ui, session, dismissVictoryWarning)) return;
     }
+    syncToolsChrome();
     if (renderLobby(ui) || !session) {
       restoreFocus(focus);
       return;
     }
     renderBoard(ui, session);
+    refreshCityMap();
     syncHandNavigation();
     const forced = forcedPanel(session.game);
     if (forced) ui.panel = forced;
@@ -274,10 +302,28 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     }
   }
 
-  function setPhoneView(view: "hand" | "board" | "operators" | "tools"): void {
+  function refreshCityMap(): void {
+    const map = el(ui, "v-city-map");
+    const game = ui.session?.game;
+    const open = ui.screen === "game" && root.dataset.phoneView === "map" && !!game;
+    map.hidden = !open;
+    for (const toggle of root.querySelectorAll('[data-action="map-toggle"]')) {
+      toggle.setAttribute("aria-pressed", String(open));
+      toggle.setAttribute("aria-expanded", String(open));
+    }
+    if (!open) return;
+    const content = mapView(game, mapDistrict);
+    if (content !== renderedMap) {
+      map.innerHTML = content;
+      renderedMap = content;
+    }
+  }
+
+  function setPhoneView(view: "hand" | "board" | "operators" | "tools" | "map"): void {
     root.dataset.phoneView = view;
     for (const tab of root.querySelectorAll<HTMLButtonElement>('[data-action="phone-view"]'))
       tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
+    refreshCityMap();
     syncHandNavigation();
   }
 
@@ -621,7 +667,18 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     // Screens.
     if (pressed === "phone-view") {
       const view = button.dataset.view;
-      if (view === "hand" || view === "board" || view === "operators" || view === "tools") setPhoneView(view);
+      if (view === "hand" || view === "board" || view === "operators" || view === "tools" || view === "map")
+        setPhoneView(view);
+      return;
+    }
+    if (pressed === "map-toggle") {
+      setPhoneView(root.dataset.phoneView === "map" ? "hand" : "map");
+      return;
+    }
+    if (pressed === "map-district" && Number.isInteger(id) && id >= 0 && id <= ALL_MAP_SITES) {
+      mapDistrict = id;
+      refreshCityMap();
+      focusOn(root.querySelector<HTMLElement>('[data-action="map-district"][data-id="' + id + '"]'));
       return;
     }
     if (pressed === "phone-card") {
@@ -928,6 +985,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       warmCardArt(root.ownerDocument);
       root.querySelector(".v-guide-copy")?.appendChild(tutorialTip);
     } else if (tutorialTip.parentElement !== root) root.prepend(tutorialTip);
+    syncToolsChrome();
     syncHandNavigation();
   };
   const changeLayout = (): void => {
@@ -952,6 +1010,8 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
 
   return {
     destroy() {
+      syncToolsChrome(false);
+      toolsChrome.forEach(({ home }) => home.remove());
       handRail.removeEventListener("scroll", syncHandNavigation);
       layoutSelect?.removeEventListener("change", changeLayout);
       phoneWidth?.removeEventListener?.("change", syncLayout);

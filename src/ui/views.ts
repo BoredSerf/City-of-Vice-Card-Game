@@ -6,6 +6,7 @@ import {
   cashPayout,
   crewMembers,
   hasCrewBonus,
+  isZombie,
   resourceName,
 } from "../engine/index.ts";
 import type { Card, GameState, Side } from "../engine/index.ts";
@@ -60,7 +61,7 @@ export function publicLocation(game: GameState, id: number): string {
   if (game.players[0].active.includes(id)) return "Your businesses";
   if (game.players[0].hand.includes(id)) return "Your hand";
   if (game.players[1].active.includes(id)) return "Rival’s businesses";
-  if (game.discard.includes(id)) return "Discard pile";
+  if (game.discard.includes(id)) return isZombie(game, id) ? "Zombie · Discard pile" : "Discard pile";
   return "Unknown";
 }
 
@@ -89,10 +90,11 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
     id +
     '" aria-label="Inspect ' +
     escapeHTML(c.name) +
+    (isZombie(game, id) ? ", zombie" : "") +
     '">';
   if (mini)
     content +=
-      portrait(c) +
+      portrait(c, isZombie(game, c.id)) +
       '<span class="v-mini-info"><strong>' +
       escapeHTML(c.name) +
       "</strong><span>" +
@@ -103,7 +105,7 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
       '<span class="v-namebar">' +
       escapeHTML(c.name) +
       "</span>" +
-      portrait(c) +
+      portrait(c, isZombie(game, c.id)) +
       '<span class="v-biz">' +
       escapeHTML(c.biz) +
       "</span>";
@@ -218,7 +220,7 @@ export function forcedLegitCardView(game: GameState, id: number): string {
     '<div class="v-card-head"><span class="v-namebar">' +
     escapeHTML(c.name) +
     "</span>" +
-    portrait(c) +
+    portrait(c, isZombie(game, c.id)) +
     '<span class="v-biz">' +
     escapeHTML(c.biz) +
     "</span></div>";
@@ -270,7 +272,7 @@ export function crewCards(game: GameState, crew: string): string {
           '<button type="button" class="v-crew-member" data-action="inspect" data-id="' +
           c.id +
           '">' +
-          portrait(c) +
+          portrait(c, isZombie(game, c.id)) +
           "<span><strong>" +
           escapeHTML(c.name) +
           "</strong>" +

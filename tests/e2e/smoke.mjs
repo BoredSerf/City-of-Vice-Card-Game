@@ -7,6 +7,8 @@ import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium, errors } from "playwright";
+import { checkCityViews } from "./city-views.mjs";
+import { checkCityMap } from "./city-map.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const TYPES = {
@@ -605,6 +607,70 @@ async function checkPhoneOperator(browser, url) {
   }
 }
 
+async function checkZombieCards(browser, url) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    await page.goto(url);
+    await page.locator('[data-action="opening"]').click();
+    await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+    await page.locator("#v-game-board").waitFor();
+    await page.evaluate(() => {
+      const key = "city-of-vice-save-v1";
+      const saved = JSON.parse(localStorage.getItem(key));
+      const game = saved.game;
+      game.current = 0;
+      game.phase = "play";
+      game.players[0].active = [0, 30];
+      game.players[0].hand = [];
+      game.players[0].res.Yellow = 1;
+      game.players[0].res.Green = 1;
+      game.players[1].active = [3, 4];
+      game.players[1].hand = [];
+      game.deck = Array.from({ length: 36 }, (_, id) => id).filter((id) => ![0, 3, 4, 30].includes(id));
+      game.discard = [];
+      localStorage.setItem(key, JSON.stringify(saved));
+    });
+    await page.reload();
+    await page.locator('[data-action="resume"]').click();
+    await page.getByRole("button", { name: "Operators, 1 active", exact: true }).click();
+    await page.locator('#v-operators [data-action="operator"][data-id="30"]').click();
+    await page.locator('#v-decision [data-action="target"][data-id="3"]').click();
+    await page.locator('#v-decision [data-action="operator-confirm"]').click();
+    const after = page.locator("#v-operator-fx .v-fx-target .v-portrait-zombie");
+    await after.waitFor();
+    assert.equal(await after.locator(".v-zombie-tag").textContent(), "Zombie");
+    assert.match(
+      await after.locator(".v-portrait-art").evaluate((el) => getComputedStyle(el).filter),
+      /grayscale/,
+    );
+    if (process.env.ZOMBIE_SCREENSHOT) await page.screenshot({ path: process.env.ZOMBIE_SCREENSHOT });
+    await page.locator("#v-fx-ok").click();
+    // Put the killed card at the top, as on a later shuffle. Use the real draw UI.
+    await page.evaluate(() => {
+      const key = "city-of-vice-save-v1";
+      const saved = JSON.parse(localStorage.getItem(key));
+      saved.game.discard = saved.game.discard.filter((id) => id !== 3);
+      saved.game.deck.push(3);
+      localStorage.setItem(key, JSON.stringify(saved));
+    });
+    await page.reload();
+    await page.locator('[data-action="resume"]').click();
+    await page.locator('[data-action="draw"]').click();
+    await page.locator('[data-action="draw-confirm"]').click();
+    const zombie = page.locator('#v-hand [data-card-id="3"] .v-portrait-zombie');
+    await zombie.waitFor();
+    const hd = zombie.locator(".v-phone-portrait-image:not([hidden])");
+    await hd.waitFor();
+    assert.match(await hd.evaluate((el) => getComputedStyle(el).filter), /grayscale/);
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkPhoneEndings(browser, url) {
   const dims = [
     { width: 320, height: 650 },
@@ -880,6 +946,8 @@ const server = await serve(dist);
 const browser = await chromium.launch();
 try {
   const hosted = `http://127.0.0.1:${server.address().port}${SUBDIRECTORY}`;
+  await checkCityMap(browser, hosted);
+  console.log("ok  live city map      320px and desktop, transfers and legit acquisition");
   await playThrough(browser, hosted, { offline: false });
   console.log("ok  hosted build       " + hosted);
   await checkPhone(browser, hosted);
@@ -888,6 +956,10 @@ try {
   console.log("ok  36 HD phone cards; focused loading and desktop fallback");
   await checkPhoneOperator(browser, hosted);
   console.log("ok  landscape operator and victim rows at all three phone widths");
+  await checkZombieCards(browser, hosted);
+  console.log("ok  zombie variants on verified kills, reloads and HD phone portraits");
+  await checkCityViews(browser, hosted);
+  console.log("ok  Tools, map, ownership transfer and zombie aftermath in one match");
   await checkPhoneEndings(browser, hosted);
   console.log("ok  centered victory and defeat at 320px, 390px, 430px");
   await checkRivalDoesNotStall(browser, hosted);

@@ -23,6 +23,7 @@ export function comparable(state: unknown): any {
   delete copy.version;
   delete copy.rngState;
   delete copy.pendingOperatorFX;
+  delete copy.zombieIds;
   return copy;
 }
 

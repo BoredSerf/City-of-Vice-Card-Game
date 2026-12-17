@@ -13,6 +13,7 @@ import {
   hasCrewBonus,
   illegalCount,
   income,
+  isZombie,
   legitCount,
   legitPossessionCount,
   operatorCount,
@@ -162,7 +163,7 @@ export function renderCatalog(ui: Ui): void {
         '" style="' +
         colorStyle(c.type === "operator" ? "Operator" : c.color) +
         '">' +
-        portrait(c) +
+        portrait(c, isZombie(ui.session?.game, c.id)) +
         "<span><strong>" +
         escapeHTML(c.name) +
         "</strong>" +
@@ -275,7 +276,9 @@ export function renderBoard(ui: Ui, session: Session): void {
 
   setAction(ui, "v-draw", "Draw 1 (Cost " + p.drawPrice + ")", drawReason(game));
   setAction(ui, "v-trade", "Trade " + tradeRate(p) + " for 1", tradeReason(game));
-  buttonEl(ui, "v-swap").disabled = !!swapReason(game);
+  const swapHelp = swapReason(game);
+  buttonEl(ui, "v-swap").disabled = !!swapHelp;
+  el(ui, "v-swap-help").textContent = swapHelp;
   el(ui, "v-new-game").hidden = over || game.tutorial === true;
   const end = buttonEl(ui, "v-end");
   const endText = endLabel(game);

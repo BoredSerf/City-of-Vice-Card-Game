@@ -508,6 +508,7 @@ export function useOperator(
   if (resolveCost(p, costs, picks) === null) return "Need " + costs.map(resourceName).join(" + ") + ".";
   pay(p, costs, picks);
   const affected: number[] = [];
+  const killedIds: number[] = [];
   for (const [i, target] of targets.entries()) {
     const targetId = ids[i] as number;
     if (!other.active.includes(targetId)) continue;
@@ -530,6 +531,9 @@ export function useOperator(
         record(s, target.name + " escapes the hit and returns to hand.");
       } else {
         s.discard.push(targetId);
+        killedIds.push(targetId);
+        const zombieIds = (s.zombieIds ??= []);
+        if (!zombieIds.includes(targetId)) zombieIds.push(targetId);
         record(s, op.name + " kills " + target.name + ".");
       }
     } else if (op.ability === "coerce") {
@@ -554,6 +558,7 @@ export function useOperator(
     who,
     opId,
     targets: affected,
+    ...(killedIds.length ? { killedIds } : {}),
     destinations: affected.map((id) =>
       s.discard.includes(id)
         ? "Discarded"

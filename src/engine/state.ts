@@ -35,6 +35,8 @@ export interface OperatorFx {
   opId: number;
   targets: number[];
   destinations: string[];
+  /** Targets actually killed by this action, not protected escapes. */
+  killedIds?: number[];
 }
 
 export const STATE_VERSION = 1;
@@ -60,6 +62,8 @@ export interface GameState {
   /** Draw pile; the last element is the top card. */
   deck: number[];
   discard: number[];
+  /** Public history of distributor identities killed this game; never a card zone. */
+  zombieIds?: number[];
   /** Newest first, capped at 45 entries. */
   logs: LogEntry[];
   rngState: number;
@@ -67,6 +71,10 @@ export interface GameState {
   pendingLegitCash?: { who: Side; drawnId: number };
   pendingOperatorFX?: OperatorFx;
 }
+
+/** A hit changes the art, not the card's rules or current owner. */
+export const isZombie = (game: Pick<GameState, "zombieIds"> | undefined, id: number): boolean =>
+  game?.zombieIds?.includes(id) ?? false;
 
 type HasActive = { readonly active: readonly number[] };
 type HasHand = HasActive & { readonly hand: readonly number[] };

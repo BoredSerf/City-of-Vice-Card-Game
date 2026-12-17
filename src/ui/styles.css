@@ -521,6 +521,51 @@ select {
   height: 100%;
   pointer-events: none;
 }
+/* Zombie variants keep the original portrait and expression, even in the HD phone crop. */
+#vice-smart .v-portrait-zombie {
+  background-color: #26392e;
+}
+#vice-smart .v-portrait-zombie :is(.v-portrait-art, .v-portrait-single, .v-phone-portrait-image) {
+  filter: grayscale(1) sepia(0.8) hue-rotate(62deg) saturate(0.72) brightness(0.86) contrast(1.21);
+}
+#vice-smart .v-portrait-zombie::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(160deg, #172a2280, transparent 34%, transparent 68%, #101d16b5),
+    repeating-linear-gradient(4deg, transparent 0 4px, #a4dab71f 4px 5px, transparent 5px 11px);
+  box-shadow: inset 0 0 0 2px #91b7989c;
+}
+#vice-smart .v-portrait-zombie .v-zombie-etch {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #c0e6ad;
+  stroke-width: 0.68;
+  opacity: 0.74;
+  pointer-events: none;
+}
+#vice-smart .v-portrait-zombie .v-zombie-tag {
+  position: absolute;
+  z-index: 4;
+  top: 3px;
+  right: 3px;
+  border-radius: 3px;
+  padding: 2px 4px;
+  background: #192c1f;
+  color: #d3f0c3;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
 #vice-smart .v-portrait-single {
   object-fit: cover;
   object-position: center;
@@ -3778,4 +3823,125 @@ select {
 }
 #vice-smart :is(.v-opening-crew-head, .v-decision-head) h2 > .v-crew-mark {
   margin-inline-end: 0.35em;
+}
+
+/* A phone Tools sheet: actions, reference, then match controls. */
+#vice-smart :is(.v-tool-heading, .v-tool-mark, #v-tools-match, #v-tools-recap, #v-swap-help) {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-header-actions > [data-action="rules"] {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"])
+  .v-turn-guide:not(:has(#v-tutorial-tip:not([hidden]))) {
+  padding-block: 0;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"])
+  .v-guide-copy:not(:has(#v-tutorial-tip:not([hidden]))) {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-phone-tools {
+  order: 6;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #4f634f;
+  border-radius: 8px;
+  background: #213226;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-tool-heading {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 4px 3px;
+  font-size: 13px;
+  font-weight: 750;
+  color: #efd192;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"])
+  :is(.v-tool-mark, #v-swap-help:not(:empty)) {
+  display: inline-block;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-tool-mark {
+  width: 17px;
+  height: 17px;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-phone-tools .v-button {
+  min-height: 44px;
+  flex: none;
+  padding: 3px 4px;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-phone-tools .v-action-help {
+  margin: 0;
+  padding-inline: 3px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-footer {
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #4f634f;
+  border-radius: 8px;
+  background: #213226;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-footer > details > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 3px;
+  font-size: 14px;
+  list-style: none;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"])
+  .v-footer
+  > details
+  > summary::-webkit-details-marker {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-footer > details > summary::after {
+  content: "›";
+  margin-inline-start: auto;
+  color: #d9c185;
+  font-size: 18px;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"])
+  .v-footer
+  > details[open]
+  > summary::after {
+  transform: rotate(90deg);
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-recap:has(#v-recap:not([hidden])),
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match {
+  display: block;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-recap {
+  margin: 4px 0;
+  padding: 4px 6px;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match-controls {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match-controls > .v-button {
+  min-height: 44px;
+  padding: 3px 5px;
+  flex: 1 1 auto;
+  font-size: 12px;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match .v-layout-picker {
+  position: static;
+  order: 1;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match label {
+  font-size: 12px;
 }

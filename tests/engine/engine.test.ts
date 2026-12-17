@@ -8,6 +8,7 @@ import {
   card,
   chooseCommand,
   emptyBank,
+  isZombie,
   legalTurn,
   newGame,
   newTutorial,
@@ -474,6 +475,48 @@ describe("revised crew bonuses", () => {
     s = must(s, 0, { type: "use_operator", opId: 30, targetIds: [18] });
     expect(s.players[1].active).toHaveLength(3);
     expect(s.players[1].suspended).toEqual([2]);
+  });
+});
+
+describe("zombie variants", () => {
+  it("marks an actual Hitman victim and persists the artwork through saves and another draw", () => {
+    const game = arrange(deal(), { active0: [0, 30], active1: [3, 4] });
+    game.phase = "play";
+    game.players[0].res.Yellow = 1;
+    game.players[0].res.Green = 1;
+    expect(validateGame(game)?.zombieIds).toBeUndefined();
+    const hit = apply(frozenCopy(game), 0, { type: "use_operator", opId: 30, targetIds: [3] });
+    expect(hit.ok).toBe(true);
+    if (!hit.ok) return;
+    const saved = validateGame(JSON.parse(JSON.stringify(hit.state)));
+    expect(saved?.zombieIds).toEqual([3]);
+    expect(hit.fx?.killedIds).toEqual([3]);
+    expect(isZombie(hit.state, 30)).toBe(false);
+    expect(hit.state.discard).toEqual([3, 30]);
+    expect(validateGame({ ...hit.state, zombieIds: [30] })).toBeNull();
+    expect(validateGame({ ...hit.state, zombieIds: [3, 3] })).toBeNull();
+    // Reorder valid zones as if the card just came off the reshuffled pile.
+    const reload = saved!;
+    reload.discard = reload.discard.filter((id) => id !== 3);
+    reload.deck.push(3);
+    const draw = must(reload, 0, { type: "draw", payment: ["Green"] });
+    expect(draw.players[0].hand).toContain(3);
+    expect(isZombie(draw, 3)).toBe(true);
+  });
+
+  it("does not zombify protected escapes, bounced or stolen distributors, or ordinary discards", () => {
+    const protectedGame = arrange(deal(), { active0: [0, 30], hand0: [1], active1: [6, 7, 8] });
+    protectedGame.phase = "play";
+    protectedGame.players[0].res[card(6).color] = 1;
+    const escaped = must(protectedGame, 0, { type: "use_operator", opId: 30, targetIds: [6] });
+    expect(escaped.players[1].hand).toContain(6);
+    expect(must(escaped, 0, { type: "discard_hand", id: 1 }).zombieIds).toBeUndefined();
+    for (const opId of [32, 34]) {
+      const state = arrange(deal(), { active0: [0, opId], active1: [3, 4] });
+      state.phase = "play";
+      state.players[0].res.Yellow = 2;
+      expect(must(state, 0, { type: "use_operator", opId, targetIds: [3] }).zombieIds).toBeUndefined();
+    }
   });
 });
 

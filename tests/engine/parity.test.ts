@@ -166,6 +166,12 @@ interface Tally {
   revisedStarts: number;
 }
 
+function prototypeFX(fx: unknown): unknown {
+  if (!fx || typeof fx !== "object") return fx;
+  const { killedIds: _visualAnnotation, ...original } = fx as Record<string, unknown>;
+  return original;
+}
+
 function playOneGame(seed: number, tally: Tally): void {
   const q = createRng(seed ^ 0x9e3779b9).next;
   const opening = pick(
@@ -184,7 +190,7 @@ function playOneGame(seed: number, tally: Tally): void {
     delete proto.pendingOperatorFX;
     expect(compareBoard(mine), `${label} (seed ${seed})`).toEqual(compareBoard(proto));
     expect(mine.rngState, `rng after ${label} (seed ${seed})`).toBe(protoRng.state);
-    expect(fxMine ?? null, `fx after ${label} (seed ${seed})`).toEqual(fxProto ?? null);
+    expect(prototypeFX(fxMine) ?? null, `fx after ${label} (seed ${seed})`).toEqual(fxProto ?? null);
     if (fxProto) tally.fx++;
   };
   check("deal");
@@ -428,7 +434,7 @@ describe("recorded prototype scenarios", () => {
             throw new Error(`Unmapped scenario command: ${step.command}`);
         }
         expect(outMine ?? null, `step ${index + 1} result`).toEqual(outProto ?? null);
-        expect(mine.pendingOperatorFX ?? null, `step ${index + 1} fx`).toEqual(
+        expect(prototypeFX(mine.pendingOperatorFX) ?? null, `step ${index + 1} fx`).toEqual(
           proto.pendingOperatorFX ?? null,
         );
         expect(compareBoard(mine), `step ${index + 1} state`).toEqual(compareBoard(proto));

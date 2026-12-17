@@ -10,6 +10,7 @@ import {
   crewmatesInPlay,
   hasCrewBonus,
   illegalCount,
+  isZombie,
   operatorCost,
   resourceLimit,
   resourceName,
@@ -324,7 +325,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 '<button type="button" class="v-target" data-action="target" data-id="' +
                 c.id +
                 '">' +
-                portrait(c) +
+                portrait(c, isZombie(game, c.id)) +
                 "<span><strong>" +
                 escapeHTML(c.name) +
                 '</strong><span class="v-desktop-word">' +
@@ -386,7 +387,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 '<div class="v-affected-card" data-affected-id="' +
                 id +
                 '">' +
-                portrait(c) +
+                portrait(c, isZombie(game, c.id)) +
                 "<strong>" +
                 escapeHTML(c.name) +
                 "</strong><span>" +
@@ -426,7 +427,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
       const c = card(panel.id);
       const activation = activationReason(game, c);
       return {
-        heading: c.name,
+        heading: c.name + (isZombie(game, c.id) ? " · Zombie" : ""),
         text:
           c.type === "illegal"
             ? c.biz
@@ -440,7 +441,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
               " per turn while active.</p>"
             : "") +
           '<div class="v-inspect-grid"><div class="v-inspect-art">' +
-          portrait(c) +
+          portrait(c, isZombie(game, c.id)) +
           '</div><div><span class="v-secondary">Activation cost</span>' +
           (activationCost(c, p).length ? costTokens(c.cost) : "Free with The Burbs") +
           (c.type === "operator"
