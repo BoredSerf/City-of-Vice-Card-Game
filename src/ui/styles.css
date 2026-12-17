@@ -3313,7 +3313,7 @@ select {
   display: none;
 }
 #vice-smart:where([data-layout="mobile"]) #v-hand .v-portrait {
-  max-height: clamp(72px, calc(100dvh - 573px), 212px);
+  max-height: clamp(72px, calc(100dvh - 604px), 212px);
 }
 #vice-smart:where([data-layout="mobile"]) #v-phone-jump:not(:empty) {
   display: flex;
@@ -3621,4 +3621,77 @@ select {
 #vice-smart:where([data-layout="mobile"]) .v-ending .v-lobby-actions .v-button {
   min-width: 0;
   padding-inline: 7px;
+}
+
+/* Separate expansion requirements at a glance, including on the rival's turn. */
+#vice-smart:where([data-layout="mobile"]) .v-main > .v-race {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) #v-phone-race {
+  order: 2;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3px 10px;
+  margin: 0 -12px;
+  padding: 4px 12px 6px;
+  border-bottom: 1px solid #556957;
+  background: #18271f;
+}
+#vice-smart:where([data-layout="mobile"]) #v-phone-race[data-tutorial="true"] {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-race-key {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-race-key .v-mark {
+  width: 14px;
+  height: 14px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-race-side {
+  font-size: 11px;
+  font-weight: 700;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-gauge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-gauge strong {
+  min-width: 23px;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-gauge-track {
+  display: grid;
+  grid-template-columns: repeat(var(--v-gauge-units), minmax(0, 1fr));
+  gap: 2px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-gauge .v-pip {
+  display: block;
+  width: auto;
+  height: 7px;
+  min-width: 0;
+  border: 1px solid #7a897c;
+  border-radius: 2px;
+  background: #314437;
+}
+#vice-smart:where([data-layout="mobile"]) .v-dealer-gauge .v-pip.on {
+  border-color: #edd083;
+  background: #edd083;
+}
+#vice-smart:where([data-layout="mobile"]) .v-legit-gauge .v-pip.on {
+  border-color: #79d0b5;
+  background: #79d0b5;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-gauge.is-full strong {
+  color: #b6ebd0;
 }

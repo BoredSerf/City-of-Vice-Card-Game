@@ -85,6 +85,7 @@ export const illegalCount = (p: HasActive): number => countType(p.active, "illeg
 export const legitCount = (p: HasActive): number => countType(p.active, "legit");
 export const gameColors = (game: Pick<GameState, "tutorial">): readonly Color[] =>
   game.tutorial ? TUTORIAL_COLORS : COLORS;
+export const LEGIT_BUSINESSES_TO_WIN = 3;
 export const victoryTarget = (game: Pick<GameState, "tutorial">): number => (game.tutorial ? 6 : 12);
 export const victoryProgress = (game: Pick<GameState, "tutorial">, p: HasActive): number =>
   game.tutorial ? illegalCount(p) : bizCount(p);

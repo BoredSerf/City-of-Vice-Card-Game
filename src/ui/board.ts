@@ -2,6 +2,7 @@
 import {
   CARDS,
   CREW_NAMES,
+  LEGIT_BUSINESSES_TO_WIN,
   TUTORIAL_CARDS,
   gameColors,
   victoryTarget,
@@ -60,6 +61,65 @@ const pips = (count: number, goal = 12): string =>
   Array.from({ length: goal }, (_, i) => '<span class="v-pip ' + (i < count ? "on" : "") + '"></span>').join(
     "",
   );
+
+function progressGauge(
+  side: "You" | "Rival",
+  kind: "dealers" | "legit businesses",
+  owned: number,
+  target: number,
+): string {
+  const progress = Math.min(owned, target);
+  return (
+    '<div class="v-phone-gauge' +
+    (kind === "dealers" ? " v-dealer-gauge" : " v-legit-gauge") +
+    (owned >= target ? " is-full" : "") +
+    '" role="progressbar" aria-label="' +
+    side +
+    ": " +
+    kind +
+    '" aria-valuemin="0" aria-valuemax="' +
+    target +
+    '" aria-valuenow="' +
+    progress +
+    '" aria-valuetext="' +
+    owned +
+    " active; " +
+    target +
+    ' needed"><span class="v-phone-gauge-track" style="--v-gauge-units:' +
+    target +
+    '" aria-hidden="true">' +
+    pips(progress, target) +
+    "</span><strong>" +
+    progress +
+    "/" +
+    target +
+    "</strong></div>"
+  );
+}
+
+function renderPhoneRace(ui: Ui, game: GameState): void {
+  const box = el(ui, "v-phone-race");
+  const legitGoal = game.tutorial ? 0 : LEGIT_BUSINESSES_TO_WIN;
+  const dealerGoal = victoryTarget(game) - legitGoal;
+  box.dataset.tutorial = String(!!game.tutorial);
+  box.innerHTML =
+    '<span aria-hidden="true"></span><span class="v-phone-race-key">' +
+    mark("dealer") +
+    "Dealers</span>" +
+    (legitGoal ? '<span class="v-phone-race-key">' + mark("board") + "Legit biz</span>" : "") +
+    game.players
+      .map((player, index) => {
+        const side = index === 0 ? "You" : "Rival";
+        return (
+          '<span class="v-phone-race-side">' +
+          side +
+          "</span>" +
+          progressGauge(side, "dealers", illegalCount(player), dealerGoal) +
+          (legitGoal ? progressGauge(side, "legit businesses", legitCount(player), legitGoal) : "")
+        );
+      })
+      .join("");
+}
 
 /** Rival log lines that count as an action (income and bookkeeping do not). */
 const isRivalAction = (msg: string): boolean =>
@@ -173,13 +233,7 @@ export function renderBoard(ui: Ui, session: Session): void {
       : CREW_NAMES.map(
           (crew) => "<span><b>" + escapeHTML(CREW_SYMBOLS[crew]) + "</b>" + escapeHTML(crew) + "</span>",
         ).join(""));
-  el(ui, "v-phone-goal").innerHTML = game.tutorial ? mark("dealer") + goal : mark("board") + 3;
-  el(ui, "v-phone-goal").setAttribute(
-    "aria-label",
-    game.tutorial
-      ? "First to 6 active distributors wins"
-      : "Win with 12 businesses, including 3 legit businesses",
-  );
+  renderPhoneRace(ui, game);
   el(ui, "v-game-mode").textContent = game.tutorial
     ? "Tutorial · Leaf, Crystal & Powder"
     : "36-card base game";

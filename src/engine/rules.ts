@@ -13,6 +13,7 @@ import { shuffle } from "./rng.ts";
 import type { Rng } from "./rng.ts";
 import {
   STATE_VERSION,
+  LEGIT_BUSINESSES_TO_WIN,
   activationCost,
   afford,
   capacity,
@@ -128,7 +129,7 @@ export function checkWin(s: GameState): boolean {
   for (const who of [0, 1] as const)
     if (
       victoryProgress(s, s.players[who]) >= victoryTarget(s) &&
-      (s.tutorial || legitCount(s.players[who]) >= 3)
+      (s.tutorial || legitCount(s.players[who]) >= LEGIT_BUSINESSES_TO_WIN)
     ) {
       s.winner = who;
       s.winReason = "expansion";
