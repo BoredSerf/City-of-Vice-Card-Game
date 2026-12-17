@@ -4,7 +4,7 @@ import type { OperatorFx } from "../engine/index.ts";
 import type { Session } from "../app/storage.ts";
 import { buttonEl, el, focusOn, prefersReducedMotion, scrollTo } from "./context.ts";
 import type { Ui } from "./context.ts";
-import { escapeHTML, portrait } from "./html.ts";
+import { escapeHTML, phoneOnly, portrait } from "./html.ts";
 
 /**
  * Announces, once per side, that an empire has reached 11 businesses.
@@ -110,9 +110,11 @@ export function playOperatorFX(ui: Ui, fx: OperatorFx): void {
           FX_STAMPS[kind] +
           "</span></div><strong>" +
           escapeHTML(card(id).name) +
-          "</strong><span>" +
+          '</strong><span class="v-desktop-word">' +
           escapeHTML(fx.destinations[i] ?? "") +
-          "</span></div>",
+          "</span>" +
+          phoneOnly('<span class="v-fx-destination">' + escapeHTML(fx.destinations[i] ?? "") + "</span>") +
+          "</div>",
       )
       .join("") +
     '</div><p class="v-fx-note">' +

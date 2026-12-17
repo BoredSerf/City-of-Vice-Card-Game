@@ -26,6 +26,87 @@ export const CREW_SYMBOLS: Readonly<Record<string, string>> = {
   "Hill Country": "▲",
 };
 
+const MARKS = {
+  leaf: '<path d="M19 4c0 9-4 14-10 14a5 5 0 0 1-5-5C4 7 11 5 19 4Z"/><path d="m4 20 8-8"/>',
+  crystal: '<path d="m12 3 7 6-3 11H8L5 9l7-6Z"/><path d="m5 9 7 3 7-3m-7 3v8"/>',
+  tar: '<path d="M12 3c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13Z"/><path d="M8 16a4 4 0 0 0 3 3"/>',
+  powder: '<path d="M8 9h8l3 11H5L8 9Zm1 0V5h6v4M11 13h2m-2 3h2"/>',
+  speed: '<path d="m13 2-8 12h6l-1 8 9-13h-6l0-7Z"/>',
+  chill: '<path d="M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10Zm-2-8v4m-2-2h4"/>',
+  any: '<path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/>',
+  hand: '<rect x="4" y="7" width="12" height="14" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v12M10 11l2 3-2 3-2-3 2-3Z"/>',
+  board: '<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-5h6v5M9 10h6"/>',
+  tools:
+    '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
+  dealer: '<path d="m12 3 7 9-7 9-7-9 7-9Z"/>',
+  operator:
+    '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
+  income: '<path d="M12 3v12m-4-4 4 4 4-4M5 17v4h14v-4"/>',
+  end: '<path d="m4 5 10 7L4 19V5Zm13 0h3v14h-3z"/>',
+  waiting: '<path d="M6 3h12m-12 18h12M7 3c0 5 1 7 5 9-4 2-5 4-5 9m10-18c0 5-1 7-5 9 4 2 5 4 5 9"/>',
+  draw: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8m-4-4h8"/>',
+  cash: '<circle cx="12" cy="12" r="8"/><path d="M12 6v12m3-9h-5a1.5 1.5 0 0 0 0 3h4a1.5 1.5 0 0 1 0 3H9"/>',
+  activate: '<path d="M12 20V5m-6 6 6-6 6 6"/>',
+  target: '<path d="M5 9V5h4m6 0h4v4m0 6v4h-4m-6 0H5v-4"/><circle cx="12" cy="12" r="2"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  expand: '<path d="m5 9 7 7 7-7"/>',
+  rival: '<path d="m12 3 9 5v7l-9 6-9-6V8l9-5Z"/><path d="m8 10 4 5 4-5"/>',
+  player: '<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>',
+  trade: '<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/>',
+} as const;
+
+export type PhoneMark = keyof typeof MARKS;
+export const mark = (name: PhoneMark): string =>
+  '<svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  MARKS[name] +
+  "</svg>";
+
+const SUIT_MARK: Record<CostColor, PhoneMark> = {
+  Green: "leaf",
+  Blue: "crystal",
+  Black: "tar",
+  White: "powder",
+  Yellow: "speed",
+  Purple: "chill",
+  Any: "any",
+};
+
+export const suit = (color: CostColor): string =>
+  '<span class="v-suit" style="' +
+  colorStyle(color) +
+  '" role="img" aria-label="' +
+  resourceName(color) +
+  '" title="' +
+  resourceName(color) +
+  '">' +
+  mark(SUIT_MARK[color]) +
+  "</span>";
+
+export const phoneOnly = (content: string): string => '<span class="v-phone-only">' + content + "</span>";
+
+export const phoneLabel = (text: string, icon: PhoneMark, amount?: number | string, short?: string): string =>
+  '<span class="v-desktop-word">' +
+  escapeHTML(text) +
+  "</span>" +
+  phoneOnly(
+    mark(icon) +
+      (short ? '<span class="v-phone-label">' + escapeHTML(short) + "</span>" : "") +
+      (amount === undefined ? "" : '<span class="v-phone-number">' + escapeHTML(amount) + "</span>"),
+  );
+
+export const cardKind = (c: Card): string => {
+  const label = typeLabel(c);
+  return (
+    '<span class="v-card-kind" role="img" aria-label="' +
+    escapeHTML(label) +
+    '" title="' +
+    escapeHTML(label) +
+    '">' +
+    mark(c.type === "legit" ? "board" : c.type === "operator" ? "operator" : "dealer") +
+    "</span>"
+  );
+};
+
 const ESCAPES: Readonly<Record<string, string>> = {
   "&": "&amp;",
   "<": "&lt;",
@@ -39,16 +120,21 @@ export const escapeHTML = (value: unknown): string =>
 export const colorStyle = (color: Swatch): string => "--v-card-color:" + COLOR_VALUES[color];
 export const dot = (color: Swatch): string =>
   '<span class="v-dot" style="' + colorStyle(color) + '" aria-hidden="true"></span>';
+const tokenContent = (color: CostColor, value?: string): string => {
+  const label = value ?? resourceName(color);
+  const amount = label.match(/[+−-]?\d+/)?.[0];
+  return (
+    '<span class="v-token-desktop">' +
+    dot(color) +
+    escapeHTML(label) +
+    "</span>" +
+    phoneOnly(suit(color) + (amount ? '<span class="v-phone-number">' + escapeHTML(amount) + "</span>" : ""))
+  );
+};
 export const token = (color: CostColor, value?: string): string =>
-  '<span class="v-token">' +
-  dot(color) +
-  escapeHTML(value === undefined ? resourceName(color) : value) +
-  "</span>";
+  '<span class="v-token">' + tokenContent(color, value) + "</span>";
 export const inlineToken = (color: CostColor, value?: string): string =>
-  '<span class="v-token v-token-inline">' +
-  dot(color) +
-  escapeHTML(value === undefined ? resourceName(color) : value) +
-  "</span>";
+  '<span class="v-token v-token-inline">' + tokenContent(color, value) + "</span>";
 
 const COST_ORDER: readonly CostColor[] = [...COLORS, "Any"];
 const costParts = (cost: readonly CostColor[]): [CostColor, string][] =>
@@ -140,6 +226,11 @@ export function actionCell(
     action +
     '" data-id="' +
     id +
+    '" aria-label="' +
+    escapeHTML(
+      ({ activate: "Activate", cash: "Cash", operator: "See Targets" } as Record<string, string>)[action] ??
+        label.replace(/<.*$/, ""),
+    ) +
     '" aria-describedby="' +
     help +
     '"' +

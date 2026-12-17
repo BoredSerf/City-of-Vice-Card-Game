@@ -30,13 +30,19 @@
   <div class="v-main">
     <div id="v-last-business" class="v-last-business" role="alert" hidden></div>
     <div class="v-race" aria-label="Business totals">
-      <div><div class="v-race-title"><span id="v-player-score-label">Your businesses</span><strong id="v-player-score">1 / 12</strong></div><div id="v-player-pips" class="v-pips" aria-hidden="true"></div></div>
-      <p class="v-goal"><strong id="v-game-goal">Win with 12 businesses, including 3 legit businesses</strong><span>No distributors loses</span></p>
-      <div class="v-enemy"><div class="v-race-title"><span id="v-rival-score-label">Rival’s businesses</span><strong id="v-rival-score">1 / 12</strong></div><div id="v-rival-pips" class="v-pips" aria-hidden="true"></div></div>
+      <div><div class="v-race-title"><span class="v-phone-only" role="img" aria-label="Your score"><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></span><span id="v-player-score-label" class="v-desktop-word">Your businesses</span><strong id="v-player-score">1 / 12</strong></div><div id="v-player-pips" class="v-pips" aria-hidden="true"></div></div>
+      <p class="v-goal"><span id="v-phone-goal" class="v-phone-only" role="img"></span><strong id="v-game-goal" class="v-desktop-word">Win with 12 businesses, including 3 legit businesses</strong><span class="v-desktop-word">No distributors loses</span></p>
+      <div class="v-enemy"><div class="v-race-title"><span class="v-phone-only" role="img" aria-label="Rival score"><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v7l-9 6-9-6V8l9-5Z"/><path d="m8 10 4 5 4-5"/></svg></span><span id="v-rival-score-label" class="v-desktop-word">Rival’s businesses</span><strong id="v-rival-score">1 / 12</strong></div><div id="v-rival-pips" class="v-pips" aria-hidden="true"></div></div>
     </div>
     <section id="v-winner" class="v-victory" aria-live="polite" hidden></section>
+    <nav class="v-phone-nav" aria-label="Phone game views">
+      <button type="button" class="v-button" data-action="phone-view" data-view="hand" aria-pressed="true" aria-controls="v-hand" aria-label="Hand" title="Hand"><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="12" height="14" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v12M10 11l2 3-2 3-2-3 2-3Z"/></svg><span class="v-phone-label">Hand</span></button>
+      <button type="button" class="v-button" data-action="phone-view" data-view="board" aria-pressed="false" aria-controls="v-empire-details v-rival-details" aria-label="Board" title="Board"><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-5h6v5M9 10h6"/></svg><span class="v-phone-label">Board</span></button>
+      <button type="button" class="v-button v-phone-operators" data-action="phone-view" data-view="operators" aria-pressed="false" aria-controls="v-operators-section" aria-label="Operators" title="Operators"><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg><span class="v-phone-label">Operators</span><span id="v-phone-op-badge" class="v-phone-op-badge" aria-hidden="true" hidden></span></button>
+      <button type="button" class="v-button" data-action="phone-view" data-view="tools" aria-pressed="false" aria-controls="v-phone-tools v-rules v-catalog" aria-label="Tools" title="Tools"><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg><span class="v-phone-label">Tools</span></button>
+    </nav>
     <section class="v-section v-rival-section v-mobile-fold" data-mobile-expanded="false" aria-label="Rival’s active cards">
-      <div class="v-section-head"><h2>Rival empire</h2><span id="v-rival-count" class="v-secondary"></span><button type="button" class="v-button v-mobile-toggle" data-action="mobile-fold" aria-controls="v-rival-details" aria-expanded="false" aria-label="Toggle rival empire cards">Show cards</button></div>
+      <div class="v-section-head"><h2>Rival empire</h2><span id="v-rival-count" class="v-secondary"></span><button type="button" class="v-button v-mobile-toggle" data-action="mobile-fold" aria-controls="v-rival-details" aria-expanded="false" aria-label="Toggle rival empire cards"><span class="v-desktop-word">Show cards</span><span class="v-phone-only"><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span></button></div>
       <div id="v-rival-details" class="v-mobile-details"><div id="v-rival-resources" class="v-rival-bank"></div><div id="v-rival-cards" class="v-mini-grid"></div></div>
     </section>
     <section class="v-turn-guide" aria-label="Your next step">
@@ -54,29 +60,31 @@
     </section>
     <section id="v-decision" class="v-decision" aria-labelledby="v-decision-title" hidden></section>
     <section class="v-section v-hand-section" aria-label="Cards in your hand">
-      <div class="v-section-head"><h2>Hand <span id="v-hand-count" class="v-count">3 / 7</span></h2><span class="v-secondary v-desktop-hand-tip">Activate, cash or hold</span><span class="v-secondary v-mobile-hand-tip">Swipe for more cards</span></div>
+      <div class="v-section-head"><h2>Hand <span id="v-hand-count" class="v-count">3 / 7</span></h2><span class="v-secondary v-desktop-hand-tip">Activate, cash or hold</span><div class="v-phone-hand-nav" aria-label="Browse hand"><button type="button" class="v-button" data-action="phone-card" data-direction="-1" aria-label="Previous card" aria-controls="v-hand">‹</button><span id="v-phone-card-position" aria-live="polite"></span><button type="button" class="v-button" data-action="phone-card" data-direction="1" aria-label="Next card" aria-controls="v-hand">›</button></div></div>
       <div id="v-hand" class="v-grid" tabindex="0" aria-label="Cards in hand"></div>
+      <nav id="v-phone-jump" class="v-phone-only" aria-label="Choose a card"></nav>
     </section>
     <section class="v-section v-empire-section v-mobile-fold" data-mobile-expanded="false" aria-label="Your active businesses">
-      <div class="v-section-head"><h2>Your empire <span id="v-empire-count" class="v-count">1 / 12</span></h2><button type="button" class="v-button v-mobile-toggle" data-action="mobile-fold" aria-controls="v-empire-details" aria-expanded="false" aria-label="Toggle your empire cards">Show cards</button></div>
+      <div class="v-section-head"><h2>Your empire <span id="v-empire-count" class="v-count">1 / 12</span></h2><button type="button" class="v-button v-mobile-toggle" data-action="mobile-fold" aria-controls="v-empire-details" aria-expanded="false" aria-label="Toggle your empire cards"><span class="v-desktop-word">Show cards</span><span class="v-phone-only"><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span></button></div>
       <div id="v-empire-details" class="v-mobile-details"><p id="v-capacity" class="v-capacity"></p>
       <div id="v-empire" class="v-mini-grid"></div>
       <p id="v-crew-status" class="v-section-note"></p></div>
     </section>
     <section id="v-operators-section" class="v-section" aria-label="Your activated operators" hidden>
-      <div class="v-section-head"><h2>Your operators <span id="v-operator-count" class="v-count">0 / 2 active</span></h2><span class="v-secondary">Activation paid · single use</span></div><div id="v-operators" class="v-grid"></div>
+      <div class="v-section-head"><h2><span class="v-desktop-word">Your operators</span><span class="v-phone-only">Operators</span> <span id="v-operator-count" class="v-count">0 / 2 active</span></h2><span class="v-secondary">Activation paid · single use</span></div><p id="v-operator-empty" class="v-phone-only" hidden>No active operators.</p><div id="v-operators" class="v-grid"></div>
     </section>
     </div>
     <aside class="v-bank v-player-bank" aria-label="Your resources">
       <div class="v-section-head"><h2>Resources <span id="v-resource-total" class="v-count">0 / 10</span></h2><span id="v-next-income" class="v-secondary"></span></div>
       <div id="v-resources" class="v-resources"></div>
-      <div class="v-toolbar">
-        <div class="v-action-cell"><button type="button" id="v-trade" class="v-button" data-action="trade" aria-describedby="v-trade-help">Trade 4 for 1</button><button type="button" id="v-swap" class="v-button" data-action="swap">Trade distributors</button><span id="v-trade-help" class="v-action-help"></span></div>
+      <div id="v-phone-tools" class="v-toolbar">
+        <div class="v-action-cell"><button type="button" id="v-trade" class="v-button" data-action="trade" aria-describedby="v-trade-help">Trade 4 for 1</button><button type="button" id="v-swap" class="v-button" data-action="swap" aria-label="Swap distributors"><span class="v-desktop-word">Trade distributors</span><span class="v-phone-only"><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg><svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 7 9-7 9-7-9 7-9Z"/></svg><span class="v-phone-label">Swap</span></span></button><span id="v-trade-help" class="v-action-help"></span></div>
       </div>
       <div id="v-message" class="v-message" role="status" aria-live="polite"></div>
     </aside>
     </div>
     <footer class="v-footer">
+      <details class="v-phone-only v-phone-suit-guide"><summary>Suits</summary><div id="v-suit-legend" class="v-suit-legend"></div></details>
       <details id="v-rules"><summary>Rules &amp; card actions</summary><div id="v-tutorial-rules" class="v-rules" hidden>
         <div><h3>Practice match</h3><p>First to 6 active distributors wins. Buy a legit business to open 3 more distributor slots; it does not count toward the goal. Activate an operator, then pay again to use its one-time ability against a rival distributor. Only Leaf, Crystal and Powder are in this deck. Crew bonuses aren’t used in this match.</p></div>
         <div><h3>Your first turn</h3><p>Collect your income. Activate a distributor with one resource of its color, or cash a card for a resource. When you’re done, end your turn and let the rival play.</p></div>
@@ -91,7 +99,7 @@
         <div><h3>Hand &amp; resource limits</h3><p>Hold up to seven cards and ten resources, or twelve resources with Night Shift. Activate or cash before drawing into a full hand. Choose which excess resources to discard after income or forced cashing. Forced returns beyond seven cards are discarded. A distributor acquired with no open slot waits in hand until you can pay to activate it.</p></div>
         <div><h3>The deck</h3><p>The base game has 24 distributors in eight crews, six legit businesses and six operators. When the draw pile runs out, shuffle the discard pile back in. The rival follows the same rules.</p></div>
       </div></details>
-      <details id="v-catalog"><summary id="v-catalog-title">Card gallery · 36 cards</summary><div class="v-catalog-nav"><button type="button" class="v-button" id="v-prev-page" data-action="catalog-page" data-direction="-1">Previous 12</button><span id="v-page-label"></span><button type="button" class="v-button" id="v-next-page" data-action="catalog-page" data-direction="1">Next 12</button></div><div id="v-roster" class="v-roster"></div></details>
+      <details id="v-catalog"><summary id="v-catalog-title">Card gallery · 36 cards</summary><div class="v-catalog-nav"><button type="button" class="v-button" id="v-prev-page" data-action="catalog-page" data-direction="-1" aria-label="Previous 12 cards"><span class="v-desktop-word">Previous 12</span><span class="v-phone-only" aria-hidden="true">‹</span></button><span id="v-page-label"></span><button type="button" class="v-button" id="v-next-page" data-action="catalog-page" data-direction="1" aria-label="Next 12 cards"><span class="v-desktop-word">Next 12</span><span class="v-phone-only" aria-hidden="true">›</span></button></div><div id="v-roster" class="v-roster"></div></details>
       <details id="v-history"><summary>Full turn log</summary><ol id="v-log" class="v-log"></ol></details>
     </footer>
   </div>

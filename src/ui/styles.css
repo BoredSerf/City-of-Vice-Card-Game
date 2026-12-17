@@ -2572,3 +2572,1061 @@ select {
   margin-bottom: 3px;
   color: #ffd36d;
 }
+
+/* Phone preview: three focused views share the same match and turn dock. */
+#vice-smart .v-phone-nav {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) {
+  --v-phone-safe: env(safe-area-inset-bottom, 0px);
+  --v-phone-dock: calc(119px + var(--v-phone-safe));
+}
+#vice-smart:where([data-layout="mobile"]) #v-game-board {
+  padding-bottom: var(--v-phone-dock);
+}
+#vice-smart:where([data-layout="mobile"]:not([data-phone-view="tools"])):has(#v-game-board:not([hidden]))
+  .v-layout-picker {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-header {
+  flex-wrap: nowrap;
+  flex-direction: row;
+  align-items: center;
+  padding: 6px 12px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-header .v-eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+#vice-smart:where([data-layout="mobile"]:not([data-phone-view="tools"])) .v-header-actions .v-button {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-header {
+  flex-wrap: wrap;
+}
+#vice-smart:where([data-layout="mobile"]) .v-main {
+  gap: 6px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav {
+  order: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav .v-button {
+  min-height: 44px;
+  border: 1px solid #617363;
+  background: #24392d;
+  color: #f5ecdb;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav [aria-pressed="true"] {
+  color: #2e2614;
+  background: #edcf86;
+  border-color: #f0dbab;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-guide {
+  order: 4;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-guide h2 {
+  font-size: 14px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-guide p {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank {
+  display: contents;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-section-head {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resources {
+  position: fixed;
+  inset: auto auto calc(63px + var(--v-phone-safe)) 50%;
+  transform: translateX(-50%);
+  width: min(100%, 430px);
+  z-index: 12;
+  padding: 5px 10px;
+  gap: 4px;
+  background: #17271f;
+  border-top: 1px solid #53634f;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resource {
+  min-height: 43px;
+  padding: 3px 2px;
+  text-align: center;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resource-title {
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+  font-size: 9px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resource strong {
+  font-size: 16px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resource > .v-secondary {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) #v-phone-tools,
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-message {
+  order: 10;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-message:empty {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]:not([data-phone-view="tools"]))
+  :is(#v-phone-tools, .v-footer, #v-recap),
+#vice-smart:where([data-layout="mobile"]:not([data-phone-view="hand"])) .v-hand-section,
+#vice-smart:where([data-layout="mobile"]:not([data-phone-view="board"]))
+  :is(.v-empire-section, .v-rival-section):not(:has(#v-operator-fx:not([hidden]))),
+#vice-smart:where([data-layout="mobile"]:not([data-phone-view="operators"]))
+  #v-operators-section:not(:has(#v-operator-fx:not([hidden]))) {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]:not([data-phone-view="tools"]))
+  .v-player-bank
+  .v-message:not(.v-error) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand {
+  grid-auto-columns: clamp(114px, 36vw, 154px);
+  gap: 7px;
+  padding-bottom: 5px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-namebar {
+  min-height: 38px;
+  padding: 4px 5px;
+  font-size: 13px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand :is(.v-type-strip, .v-biz) {
+  min-height: 0;
+  padding: 3px 5px;
+  font-size: 10px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-paper {
+  min-height: 0;
+  padding: 4px 5px;
+  gap: 1px;
+  font-size: 11px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions {
+  gap: 3px;
+  padding: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions .v-button {
+  padding: 5px;
+  font-size: 12px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions .v-action-help {
+  display: none;
+}
+/* Keep choices above the bank and turn controls instead of jumping the board. */
+#vice-smart:where([data-layout="mobile"]) #v-decision:not([hidden]) {
+  position: fixed;
+  inset: auto auto var(--v-phone-dock) 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 16px), 414px);
+  max-height: min(53dvh, 420px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  z-index: 18;
+  border-color: #a6864c;
+  box-shadow: 0 -4px 24px #101006b0;
+}
+#vice-smart:where([data-layout="mobile"]) #v-operator-fx:not([hidden]) {
+  position: fixed;
+  inset: auto auto var(--v-phone-dock) 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 16px), 414px);
+  max-height: min(53dvh, 420px);
+  overflow: auto;
+  z-index: 20;
+}
+#vice-smart:where([data-layout="mobile"]) .v-mobile-fold:has(#v-operator-fx:not([hidden])) .v-mobile-details {
+  display: contents;
+}
+
+#vice-smart:where([data-layout="mobile"]) #v-hand {
+  align-items: start;
+}
+#vice-smart:where([data-layout="mobile"]) .v-main > .v-hand-section {
+  padding-top: 1px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-hand-section .v-section-head {
+  margin-bottom: 2px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-hand-section .v-section-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand :is(.v-biz, .v-protected, .v-crew-seal),
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-paper > .v-secondary,
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-full-cash-label {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-benefit {
+  font-size: 11px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-cost-line {
+  font-size: 10px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions .v-button {
+  width: 100%;
+}
+#vice-smart:where([data-layout="mobile"]) .v-guide-copy:has(#v-tutorial-tip:not([hidden])) h2 {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-guide-copy #v-tutorial-tip {
+  position: static;
+  width: 100%;
+  border: 0;
+  box-shadow: none;
+  border-left: 3px solid #edb94d;
+  padding: 4px 7px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-guide-copy #v-tutorial-tip p {
+  display: block;
+  font-size: 12px;
+}
+
+/* One card per stop in the phone hand, with optional tap navigation. */
+#vice-smart .v-phone-hand-nav {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-hand-nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e5dfce;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-hand-nav .v-button {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 23px;
+  line-height: 1;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand {
+  grid-auto-columns: 100%;
+  scroll-snap-type: x mandatory;
+  gap: 10px;
+  padding-inline: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-hand-section {
+  margin-top: 0;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-character {
+  min-width: 0;
+  scroll-snap-stop: always;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-type-strip {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-namebar {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 17px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-portrait {
+  aspect-ratio: 16 / 9;
+  max-height: clamp(72px, calc(100dvh - 592px), 180px);
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-paper {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-benefit,
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-cost-line {
+  font-size: 12px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions {
+  gap: 7px;
+  padding: 5px 8px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions .v-button {
+  font-size: 14px;
+}
+
+/* Use cropped landscape art in every phone card view, without stretching the tile. */
+#vice-smart:where([data-layout="mobile"]) .v-portrait {
+  aspect-ratio: 16 / 9;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-minicard, .v-target, .v-crew-member) .v-portrait {
+  aspect-ratio: 16 / 9;
+  width: 84px;
+  min-width: 84px;
+  border-radius: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-inspect-art {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-members {
+  grid-template-columns: minmax(0, 1fr);
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  align-items: center;
+}
+
+/* The focused phone card can cover its atlas sprite as soon as the HD crop loads. */
+#vice-smart:where([data-layout="mobile"][data-phone-view="hand"]) #v-hand .v-sharp-focus .v-portrait {
+  position: relative;
+  overflow: hidden;
+}
+#vice-smart:where([data-layout="mobile"][data-phone-view="hand"]) #v-hand .v-sharp-focus .v-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--v-phone-portrait) center top / cover no-repeat;
+  pointer-events: none;
+}
+
+/* Phone court: broad card faces, compact rows, and marks that read without color. */
+#vice-smart .v-phone-only {
+  display: none;
+}
+#vice-smart .v-token-desktop {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-desktop-word, .v-token-desktop) {
+  display: none;
+}
+#vice-smart .v-mark {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  vertical-align: middle;
+}
+#vice-smart:where([data-layout="mobile"]) .v-suit {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  background: var(--v-card-color);
+  color: #fff8df;
+  border: 1px solid #74684e;
+  border-radius: 6px;
+  flex: none;
+}
+#vice-smart:where([data-layout="mobile"])
+  .v-suit:is([style*="#eee9d9"], [style*="#dfbd3c"], [style*="#9a917d"]) {
+  color: #24251f;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-suit, .v-card-kind) .v-mark {
+  width: 16px;
+  height: 16px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-number {
+  font-variant-numeric: tabular-nums;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav {
+  padding: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-main {
+  gap: 5px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-race {
+  grid-template-columns: 1fr auto 1fr;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 5px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-race .v-goal {
+  grid-row: 1;
+  grid-column: 2;
+  min-width: 52px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-race .v-enemy {
+  grid-column: 3;
+}
+#vice-smart:where([data-layout="mobile"]) .v-race-title {
+  gap: 6px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-race-title .v-mark,
+#vice-smart:where([data-layout="mobile"]) #v-phone-goal .v-mark {
+  width: 17px;
+  height: 17px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-race-title strong {
+  white-space: nowrap;
+}
+#vice-smart:where([data-layout="mobile"]) .v-goal #v-phone-goal {
+  display: inline-flex;
+  font-size: 13px;
+  opacity: 0.95;
+}
+#vice-smart:where([data-layout="mobile"]) .v-header .v-eyebrow,
+#vice-smart:where([data-layout="mobile"]) .v-guide-copy:not(:has(#v-tutorial-tip:not([hidden]))),
+#vice-smart:where([data-layout="mobile"]) .v-turn-guide:not(:has(#v-tutorial-tip:not([hidden]))) {
+  padding: 0;
+  height: 0;
+  min-height: 0;
+  margin: 0;
+}
+#vice-smart:where([data-layout="mobile"])
+  :is(.v-header .v-eyebrow, .v-guide-copy:not(:has(#v-tutorial-tip:not([hidden])))) {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-actions {
+  margin: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-turn-actions .v-button {
+  min-width: 0;
+  font-size: 17px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resources {
+  grid-template-columns: repeat(auto-fit, minmax(37px, 1fr));
+}
+#vice-smart:where([data-layout="mobile"]) .v-player-bank .v-resource {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  gap: 2px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-resource-title .v-token {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-resource .v-suit {
+  width: 20px;
+  height: 20px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-resource .v-suit .v-mark {
+  width: 14px;
+  height: 14px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-resource strong {
+  line-height: 1;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand-count {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-character {
+  position: relative;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-namebar {
+  padding-right: 87px;
+  min-height: 40px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-type-strip {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: none;
+  color: #273126;
+  padding: 0;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-character .v-card-head {
+  align-self: stretch;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-paper {
+  min-height: 32px;
+  justify-content: flex-start;
+  padding-block: 3px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-character:has(.v-crew-seal) .v-paper {
+  padding-right: 85px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-crew-seal {
+  display: inline-flex;
+  position: absolute;
+  right: 5px;
+  bottom: 54px;
+  min-height: 44px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-token {
+  padding: 1px 3px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-crew-seal {
+  display: inline-flex;
+  width: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 7px;
+  min-height: 44px;
+  border-radius: 6px;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-crew-title, .v-crew-count) {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-mini-grid, #v-operators, .v-roster, .v-forced-legit-grid) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-minicard, #v-operators .v-character) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  min-height: 52px;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-minicard, #v-operators .v-character) .v-type-strip {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-minicard, #v-operators .v-character) .v-card-head,
+#vice-smart:where([data-layout="mobile"]) .v-catalog-card {
+  display: flex;
+  flex-direction: row;
+  min-height: 52px;
+  padding: 4px;
+  gap: 8px;
+  align-items: center;
+}
+#vice-smart:where([data-layout="mobile"]) .v-minicard .v-card-head,
+#vice-smart:where([data-layout="mobile"]) #v-operators .v-card-head {
+  flex: 1;
+  min-width: 0;
+}
+#vice-smart:where([data-layout="mobile"])
+  :is(.v-minicard, #v-operators .v-character)
+  :is(.v-biz, .v-protected, .v-paper, .v-action-help) {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"])
+  :is(.v-minicard, .v-catalog-card, #v-operators .v-character)
+  .v-portrait {
+  width: 89px;
+  min-width: 89px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-operators .v-namebar {
+  order: 2;
+  padding: 0;
+  min-height: 0;
+  font-size: 14px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-operators .v-card-actions {
+  margin: 0;
+  padding: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-catalog-card > span {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0;
+  gap: 3px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-catalog-card > span > strong {
+  flex-basis: 100%;
+  font-size: 14px;
+}
+#vice-smart:where([data-layout="mobile"])
+  :is(.v-empire-section, .v-rival-section, #v-operators-section)
+  .v-section-head {
+  margin-bottom: 3px;
+  flex-wrap: nowrap;
+}
+#vice-smart:where([data-layout="mobile"])
+  :is(.v-empire-section, .v-rival-section, #v-operators-section)
+  .v-section-head
+  h2 {
+  font-size: 16px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-mobile-toggle {
+  width: 44px;
+  padding: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-mobile-toggle[aria-expanded="true"] .v-mark {
+  transform: rotate(180deg);
+}
+#vice-smart:where([data-layout="mobile"]) :is(#v-crew-status, #v-rival-count),
+#vice-smart:where([data-layout="mobile"]) #v-operators-section .v-section-head > .v-secondary {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) #v-capacity {
+  margin: 3px 0 5px;
+  font-size: 11px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-grid {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 10px 12px;
+  gap: 8px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-crew-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 3px 8px;
+  gap: 5px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-crew-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-bonus-tip {
+  display: block;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-bonus-tip[open] {
+  flex: 1 0 100%;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-bonus-tip summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-bonus-tip summary::-webkit-details-marker {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-bonus-tip p {
+  padding-bottom: 6px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-members {
+  padding: 4px;
+  gap: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-choice {
+  grid-template-columns: minmax(0, 100px) minmax(0, 1fr);
+  min-height: 48px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-caption {
+  padding: 2px 7px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-opening-caption strong {
+  font-size: 14px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-suit-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 8px;
+  padding: 8px 0;
+  font-size: 12px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-suit-legend > span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 24px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-suit-guide {
+  display: block;
+}
+#vice-smart:where([data-layout="mobile"]) .v-decision-head {
+  align-items: center;
+}
+#vice-smart:where([data-layout="mobile"]) .v-decision h2 {
+  margin: 0;
+  font-size: 18px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-decision p {
+  margin: 5px 0 8px;
+  font-size: 13px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-decision .v-close {
+  min-height: 44px;
+  min-width: 44px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-choice-row {
+  margin-top: 6px;
+  gap: 5px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-payment {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: 7px;
+  gap: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-pay-option {
+  padding: 3px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-forced-legit-grid .v-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-forced-legit-grid .v-portrait {
+  order: -1;
+  width: 85px;
+}
+#vice-smart:where([data-layout="mobile"])
+  .v-forced-legit-grid
+  :is(.v-paper, .v-biz, .v-protected, .v-type-strip) {
+  display: none;
+}
+
+#vice-smart:where([data-layout="mobile"]) :is(.v-fx-operator, .v-fx-image) .v-portrait {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx-operator .v-portrait {
+  width: 66px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-crew-member {
+  flex-direction: row;
+  align-items: center;
+}
+#vice-smart:where([data-layout="mobile"]) .v-crew-member > span {
+  padding: 4px 7px;
+  gap: 2px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-target {
+  min-height: 50px;
+  padding: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-roster .v-portrait,
+#vice-smart:where([data-layout="mobile"]) .v-opening-choice .v-portrait {
+  max-height: 56px;
+}
+
+#vice-smart:where([data-layout="mobile"]) .v-goal #v-game-goal {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand .v-portrait {
+  max-height: clamp(72px, calc(100dvh - 573px), 212px);
+}
+#vice-smart:where([data-layout="mobile"]) #v-phone-jump:not(:empty) {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  padding: 5px 0 1px;
+  scrollbar-width: thin;
+}
+#vice-smart:where([data-layout="mobile"]) #v-phone-jump:empty {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) #v-phone-jump .v-button {
+  flex: 1 0 44px;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  gap: 2px;
+  background: #253b2e;
+  color: #f5edd9;
+  border-color: #627065;
+  padding: 2px 3px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-phone-jump .v-button[aria-pressed="true"] {
+  background: #edcf86;
+  color: #2e2614;
+}
+#vice-smart:where([data-layout="mobile"]) #v-phone-jump .v-suit {
+  width: 20px;
+  height: 20px;
+}
+
+/* Every phone card, including the before/after operator lists, reads left to right. */
+#vice-smart:where([data-layout="mobile"]) .v-portrait {
+  height: auto;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-targets, .v-affected, .v-fx-targets) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-affected-card {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  gap: 5px;
+  padding: 3px;
+  border-width: 1px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-affected-card .v-portrait {
+  width: 86px;
+  aspect-ratio: 16 / 9;
+  border-radius: 3px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-affected-card strong,
+#vice-smart:where([data-layout="mobile"]) .v-affected-card > span {
+  padding: 0;
+  font-size: 12px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-affected-card > span {
+  text-align: right;
+  max-width: 69px;
+  padding-right: 2px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-target > span {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 6px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-target :is(strong, .v-target-help) {
+  grid-column: 1 / -1;
+}
+#vice-smart:where([data-layout="mobile"]) .v-target-help {
+  font-size: 11px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-payment-summary {
+  margin: 5px 0;
+  gap: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-payment-summary > .v-desktop-word {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-payment-summary > .v-pay-now {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 8px;
+  font-size: 13px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-operator-fx.v-fx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+  padding: 8px;
+  margin: 0;
+  text-align: left;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-owner,
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-note {
+  font-size: 11px;
+  margin: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-owner {
+  grid-row: 1;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx h2 {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  font-size: 17px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-operator {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-targets {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-target {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  gap: 5px;
+  border: 1px solid #697d6d;
+  border-radius: 5px;
+  padding: 3px;
+  background: #2a4032;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-image {
+  width: 86px;
+  min-width: 86px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-note {
+  grid-column: 1 / -1;
+  grid-row: 5;
+}
+#vice-smart:where([data-layout="mobile"]) #v-fx-ok {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  justify-self: end;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  margin: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-target .v-desktop-word {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-destination {
+  max-width: 78px;
+  text-align: right;
+}
+#vice-smart:where([data-layout="mobile"]) .v-fx .v-fx-stamp {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-label {
+  display: inline;
+  font-size: 13px;
+  font-weight: 700;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav .v-button {
+  padding-inline: 3px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav .v-mark {
+  width: 19px;
+  height: 19px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-phone-jump .v-card-kind {
+  color: inherit;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-suit-guide summary {
+  min-height: 44px;
+  padding-block: 10px;
+}
+@media (max-width: 340px) {
+  #vice-smart:where([data-layout="mobile"]) :is(.v-affected-card, .v-fx .v-fx-target) {
+    grid-template-columns: 73px minmax(0, 1fr) auto;
+  }
+  #vice-smart:where([data-layout="mobile"]) :is(.v-affected-card .v-portrait, .v-fx .v-fx-image) {
+    width: 73px;
+    min-width: 73px;
+  }
+}
+#vice-smart:where([data-layout="mobile"]) .v-draw-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline-start: 5px;
+  border-inline-start: 1px solid currentColor;
+  font-size: 12px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-draw-cost .v-mark {
+  width: 14px;
+  height: 14px;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-phone-nav, #v-phone-jump) .v-button {
+  --v-surface-ink: #f5edd9;
+}
+#vice-smart:where([data-layout="mobile"]) :is(.v-phone-nav, #v-phone-jump) .v-button[aria-pressed="true"] {
+  --v-surface-ink: #2e2614;
+}
+
+/* The mobile operator bay stays reachable even before a card is activated. */
+#vice-smart:where(:not([data-layout="mobile"]))
+  #v-operators-section[data-operator-count="0"]:not(:has(#v-operator-fx:not([hidden]))) {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 4px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav .v-button {
+  min-width: 0;
+  gap: 3px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-nav .v-phone-label {
+  font-size: 12px;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-operators {
+  position: relative;
+}
+#vice-smart:where([data-layout="mobile"]) .v-phone-op-badge {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  min-width: 17px;
+  min-height: 17px;
+  border-radius: 20px;
+  border: 1px solid #17321e;
+  background: #f5d279;
+  color: #263020;
+  font-size: 11px;
+  line-height: 1;
+}
+#vice-smart:where([data-layout="mobile"]) #v-operator-empty {
+  min-height: 42px;
+  align-items: center;
+  opacity: 0.9;
+  font-size: 13px;
+}
+@media (max-width: 350px) {
+  #vice-smart:where([data-layout="mobile"]) .v-phone-nav .v-mark {
+    width: 16px;
+    height: 16px;
+  }
+}
+/* Endings share one centered axis: original art, copy, and the button pair. */
+#vice-smart:where([data-layout="mobile"]) .v-ending {
+  min-height: calc(100svh - 55px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  text-align: center;
+}
+#vice-smart:where([data-layout="mobile"]) .v-ending-art {
+  width: 100%;
+  margin-inline: auto;
+}
+#vice-smart:where([data-layout="mobile"]) .v-ending .v-lobby-art {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-position: center;
+  border-radius: 0;
+}
+#vice-smart:where([data-layout="mobile"]) .v-ending .v-lobby-copy {
+  width: 100%;
+  padding: 23px clamp(11px, 4vw, 20px) max(24px, env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+#vice-smart:where([data-layout="mobile"]) .v-ending h1 {
+  font-size: clamp(29px, 8vw, 42px);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+#vice-smart:where([data-layout="mobile"]) .v-ending .v-lobby-copy p {
+  max-width: 34ch;
+  margin: 8px auto 13px;
+  font-size: 14px;
+  text-wrap: balance;
+}
+#vice-smart:where([data-layout="mobile"]) .v-ending .v-lobby-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 340px;
+  gap: 7px;
+  margin-inline: auto;
+}
+#vice-smart:where([data-layout="mobile"]) .v-ending .v-lobby-actions .v-button {
+  min-width: 0;
+  padding-inline: 7px;
+}

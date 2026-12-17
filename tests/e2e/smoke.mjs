@@ -64,6 +64,18 @@ async function checkPortraits(tiles) {
   );
 }
 
+async function checkLandscape(locator, label) {
+  const sizes = await locator.evaluateAll((nodes) =>
+    nodes
+      .map((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        return [width, height];
+      })
+      .filter(([w, h]) => w > 0 && h > 0),
+  );
+  assert.ok(sizes.length > 0 && sizes.every(([w, h]) => w >= h * 1.3), label + " stays landscape");
+}
+
 /** Dismisses any result or warning dialog until it is the player's move again. */
 async function waitForPlayerTurn(page) {
   const deadline = Date.now() + 30_000;
@@ -84,8 +96,8 @@ async function waitForPlayerTurn(page) {
       }
     }
     if (!waitingForOverlay) {
-      const label = await text(page, endButton);
-      if (/^End turn$|^Keep \d+ resources$/.test(label.trim())) return "play";
+      const label = await page.locator(endButton).getAttribute("aria-label");
+      if (/^End turn$|^Keep \d+ resources$/.test(label ?? "")) return "play";
     }
     await page.waitForTimeout(60);
   }
@@ -239,12 +251,37 @@ async function checkPhone(browser, url) {
     );
     const hand = page.locator("#v-hand");
     assert.ok(await hand.evaluate((el) => el.scrollWidth > el.clientWidth), "hand scrolls at phone width");
+    const position = page.locator("#v-phone-card-position");
+    assert.match(await position.innerText(), /^1\//);
+    const railWidth = await hand.evaluate((el) => el.clientWidth);
+    const firstCard = await hand.locator(".v-character").first().boundingBox();
+    assert.ok(firstCard && firstCard.width >= railWidth - 1, "one full-width card fills the phone hand");
+    await page.getByRole("button", { name: "Next card", exact: true }).click();
+    await page.waitForFunction(() =>
+      document.querySelector("#v-phone-card-position")?.textContent?.startsWith("2/"),
+    );
+    await page.getByRole("button", { name: "Previous card", exact: true }).click();
+    await page.waitForFunction(() =>
+      document.querySelector("#v-phone-card-position")?.textContent?.startsWith("1/"),
+    );
+    const suits = page.locator("#v-phone-jump button");
+    assert.ok((await suits.count()) > 1);
+    await suits.nth(1).click();
+    await page.waitForFunction(() =>
+      document.querySelector("#v-phone-card-position")?.textContent?.startsWith("2/"),
+    );
+    assert.equal(await suits.nth(1).getAttribute("aria-pressed"), "true");
+    await suits.first().click();
+    await page.waitForFunction(() =>
+      document.querySelector("#v-phone-card-position")?.textContent?.startsWith("1/"),
+    );
     const bottom = page.locator(".v-turn-actions");
     await checkPortraits(hand.locator(".v-portrait-art"));
     assert.equal(await bottom.evaluate((el) => getComputedStyle(el).position), "fixed");
     if (width === 390) {
       const layout = page.locator("#v-layout");
       const turnBefore = await text(page, "#v-turn");
+      await page.locator('[data-action="phone-view"][data-view="tools"]').click();
       await layout.selectOption("desktop");
       assert.equal(await bottom.evaluate((el) => getComputedStyle(el).position), "static");
       assert.equal(await page.locator("#v-empire").isVisible(), true);
@@ -252,6 +289,7 @@ async function checkPhone(browser, url) {
       await layout.selectOption("mobile");
       assert.equal(await bottom.evaluate((el) => getComputedStyle(el).position), "fixed");
       await layout.selectOption("auto");
+      await page.locator('[data-action="phone-view"][data-view="hand"]').click();
     }
     const buttons = await bottom.locator("button").evaluateAll((els) =>
       els.map((el) => ({
@@ -263,6 +301,24 @@ async function checkPhone(browser, url) {
       buttons.every((b) => b.bottom <= 844 && b.height >= 44),
       "turn controls are reachable",
     );
+    const phoneTab = (view) => page.locator(`[data-action="phone-view"][data-view="${view}"]`);
+    assert.equal(
+      await phoneTab("tools")
+        .locator(".v-phone-label")
+        .evaluate((node) => getComputedStyle(node).color),
+      "rgb(245, 237, 217)",
+      "inactive navigation labels remain light",
+    );
+    assert.equal(
+      await phoneTab("hand")
+        .locator(".v-phone-label")
+        .evaluate((node) => getComputedStyle(node).color),
+      "rgb(46, 38, 20)",
+      "selected navigation label switches to dark ink",
+    );
+    const startTurn = await text(page, "#v-turn");
+    await phoneTab("board").click();
+    assert.equal(await hand.isVisible(), false, "board view does not stack the hand below it");
     for (const id of ["v-empire-details", "v-rival-details"]) {
       const toggle = page.locator(`[aria-controls="${id}"]`);
       assert.equal(await page.locator("#" + id + " .v-mini-grid").isVisible(), false);
@@ -272,8 +328,45 @@ async function checkPhone(browser, url) {
       await toggle.click();
       assert.equal(await page.locator("#" + id + " .v-mini-grid").isVisible(), false);
     }
-    await page.locator("#v-end").click();
-    await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').waitFor();
+    await phoneTab("tools").click();
+    assert.equal(await page.locator("#v-phone-tools").isVisible(), true);
+    assert.equal(await page.locator("#v-rules").isVisible(), true);
+    const legend = page.locator(".v-phone-suit-guide");
+    await legend.locator("summary").click();
+    assert.deepEqual(
+      await legend
+        .locator("#v-suit-legend .v-suit")
+        .evaluateAll((icons) => icons.map((icon) => icon.getAttribute("aria-label"))),
+      ["Leaf", "Crystal", "Powder"],
+    );
+    const catalog = page.locator("#v-catalog");
+    await catalog.locator("summary").click();
+    const galleryCards = await catalog
+      .locator(".v-catalog-card .v-portrait")
+      .evaluateAll((cards) =>
+        cards.map((c) => c.getBoundingClientRect().width > c.getBoundingClientRect().height),
+      );
+    assert.ok(galleryCards.length > 0 && galleryCards.every(Boolean), "gallery portraits stay landscape");
+    await catalog.locator("summary").click();
+    await legend.locator("summary").click();
+    await phoneTab("hand").click();
+    assert.equal(await phoneTab("hand").getAttribute("aria-pressed"), "true");
+    assert.equal(await hand.isVisible(), true);
+    assert.equal(await text(page, "#v-turn"), startTurn, "tabs stay in the same match and turn");
+    assert.equal(await page.locator("#v-resources").isVisible(), true);
+    const incomeButton = page.getByRole("button", { name: /Collect income/ });
+    assert.equal(await incomeButton.locator(".v-mark").isVisible(), true);
+    assert.equal(await incomeButton.locator(".v-desktop-word").isVisible(), false);
+    assert.equal(await incomeButton.locator(".v-phone-label").innerText(), "Collect");
+    await incomeButton.click();
+    const activate = page.locator('#v-hand [data-action="activate"].v-tutorial-focus');
+    await activate.waitFor();
+    const activateBox = await activate.boundingBox();
+    const resources = await page.locator("#v-resources").boundingBox();
+    assert.ok(
+      activateBox && resources && activateBox.y + activateBox.height <= resources.y,
+      "the focused card action is above the resources dock",
+    );
     const snapshot = process.env.PHONE_SCREENSHOT;
     if (width === 390 && snapshot) {
       await hand.scrollIntoViewIfNeeded();
@@ -283,6 +376,262 @@ async function checkPhone(browser, url) {
     await context.close();
   }
 }
+async function checkSharpPhonePortraits(browser, url) {
+  const context = await browser.newContext({ viewport: { width: 1100, height: 844 }, isMobile: true });
+  try {
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.locator("#v-layout").selectOption("desktop");
+    await page.locator('[data-action="opening"]').click();
+    await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+    await page.locator("#v-game-board").waitFor();
+    await page.evaluate(() => {
+      const key = "city-of-vice-save-v1";
+      const saved = JSON.parse(localStorage.getItem(key));
+      const game = saved.game;
+      game.phase = "play";
+      game.players[0].active = [0];
+      game.players[0].hand = [8, 5, 3];
+      game.players[1].active = [22];
+      game.players[1].hand = [];
+      game.deck = Array.from({ length: 36 }, (_, id) => id).filter((id) => ![0, 3, 5, 8, 22].includes(id));
+      game.discard = [];
+      localStorage.setItem(key, JSON.stringify(saved));
+    });
+    await page.reload();
+    await page.locator('[data-action="resume"]').click();
+    const portraits = page.locator("#v-hand .v-portrait");
+    const backgrounds = () =>
+      portraits.evaluateAll((arts) => arts.map((art) => getComputedStyle(art, "::after").backgroundImage));
+    assert.deepEqual(await backgrounds(), ["none", "none", "none"], "desktop keeps the atlas");
+    const sharpImages = [];
+    page.on("response", (response) => {
+      if (response.ok() && /phone-art\/card-/.test(response.url())) sharpImages.push(response.url());
+    });
+    await page.locator("#v-layout").selectOption("mobile");
+    await page.setViewportSize({ width: 390, height: 844 });
+    let [clover, bianca, fizzy] = await backgrounds();
+    assert.match(clover, /phone-art\/card-8.webp/);
+    assert.equal(bianca, "none", "off-screen cards do not load HD yet");
+    assert.equal(fizzy, "none", "off-screen cards do not load HD yet");
+    await page.waitForFunction(() =>
+      performance.getEntriesByType("resource").some((asset) => asset.name.includes("phone-art/card-8.webp")),
+    );
+    assert.equal(sharpImages.length, 1, "only the first highlighted portrait was served");
+    const next = page.getByRole("button", { name: "Next card", exact: true });
+    for (const [position, id] of [
+      [2, 5],
+      [3, 3],
+    ]) {
+      await next.click();
+      await page.waitForFunction(
+        (n) => document.querySelector("#v-phone-card-position")?.textContent?.startsWith(n + "/"),
+        position,
+      );
+      await page.waitForFunction(
+        (card) =>
+          performance
+            .getEntriesByType("resource")
+            .some((asset) => asset.name.includes("phone-art/card-" + card + ".webp")),
+        id,
+      );
+    }
+    [clover, bianca, fizzy] = await backgrounds();
+    assert.deepEqual([clover, bianca], ["none", "none"]);
+    assert.match(fizzy, /phone-art\/card-3.webp/);
+    assert.equal(sharpImages.length, 3);
+    assert.deepEqual(
+      await page
+        .locator("#v-empire .v-portrait")
+        .evaluateAll((arts) => arts.map((art) => getComputedStyle(art, "::after").backgroundImage)),
+      ["none"],
+      "board cards keep the atlas",
+    );
+    for (let id = 0; id < 36; id++) {
+      assert.ok(existsSync(join(root, "dist", "phone-art", "card-" + id + ".webp")), "missing card " + id);
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkPhoneOperator(browser, url) {
+  for (const width of [320, 390, 430]) {
+    const context = await browser.newContext({
+      viewport: { width, height: width === 320 ? 650 : 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto(url);
+      await page.locator('[data-action="opening"]').click();
+      await checkLandscape(page.locator(".v-opening-choice .v-portrait"), "starter cards");
+      await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+      await page.locator("#v-game-board").waitFor();
+      await page.evaluate(() => {
+        const key = "city-of-vice-save-v1";
+        const saved = JSON.parse(localStorage.getItem(key));
+        const game = saved.game;
+        game.current = 0;
+        game.phase = "play";
+        game.players[0].active = [0, 32];
+        game.players[0].hand = [1, 2];
+        game.players[0].res.Yellow = 2;
+        game.players[1].active = [3, 4, 5, 22, 24];
+        game.players[1].hand = [];
+        game.deck = Array.from({ length: 36 }, (_, id) => id).filter(
+          (id) => ![0, 1, 2, 3, 4, 5, 22, 24, 32].includes(id),
+        );
+        game.discard = [];
+        localStorage.setItem(key, JSON.stringify(saved));
+      });
+      await page.reload();
+      await page.locator('[data-action="resume"]').click();
+      const choice = page.locator('#v-hand [data-action="inspect"][data-id="1"]');
+      await choice.click();
+      await checkLandscape(page.locator("#v-decision .v-inspect-art .v-portrait"), "card details");
+      await page.locator('#v-decision [data-action="crew"]').click();
+      await checkLandscape(page.locator("#v-decision .v-crew-member .v-portrait"), "crew card rows");
+      await page.getByRole("button", { name: "Close", exact: true }).click();
+      const operatorsTab = page.getByRole("button", { name: "Operators, 1 active", exact: true });
+      assert.equal(await operatorsTab.isVisible(), true, "active operators are visible from the hand");
+      await page.getByRole("button", { name: "Board", exact: true }).click();
+      assert.equal(await operatorsTab.isVisible(), true, "the operator tab stays visible from the board");
+      assert.equal(
+        await page.locator("#v-operators-section").isVisible(),
+        false,
+        "operators have a separate view",
+      );
+      await operatorsTab.click();
+      await checkLandscape(
+        page.locator("#v-operators .v-character, #v-operators .v-portrait"),
+        "operator slots",
+      );
+      await page.locator('#v-operators [data-action="operator"][data-id="32"]').click();
+      await checkLandscape(
+        page.locator("#v-decision .v-target, #v-decision .v-target .v-portrait"),
+        "target choices",
+      );
+      await page.locator('#v-decision [data-action="target"][data-id="3"]').click();
+      const affected = page.locator("#v-decision .v-affected-card");
+      assert.equal(await affected.count(), 3, "the test exercises a whole affected crew");
+      await checkLandscape(
+        page.locator("#v-decision .v-affected-card, #v-decision .v-affected-card .v-portrait"),
+        "victim preview",
+      );
+      const confirm = page.locator('#v-decision [data-action="operator-confirm"]');
+      assert.equal(await confirm.locator(".v-phone-label").innerText(), "Use");
+      await confirm.click();
+      await page.locator("#v-operator-fx").waitFor();
+      assert.equal(await page.locator(".v-fx-target").count(), 3);
+      await checkLandscape(page.locator(".v-fx-target, .v-fx-target .v-portrait"), "victim results");
+      if (width === 390 && process.env.OPERATOR_SCREENSHOT) {
+        await page.screenshot({ path: process.env.OPERATOR_SCREENSHOT, animations: "disabled" });
+      }
+      await page.locator('#v-operator-fx [data-action="operator-ok"]').click();
+      await page.locator("#v-operator-fx").waitFor({ state: "hidden" });
+      assert.equal(await page.getByRole("button", { name: "Operators", exact: true }).isVisible(), true);
+      assert.equal(
+        await page.locator("#v-operator-empty").isVisible(),
+        true,
+        "the empty operator bay remains accessible",
+      );
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    } finally {
+      await context.close();
+    }
+  }
+}
+
+async function checkPhoneEndings(browser, url) {
+  const dims = [
+    { width: 320, height: 650 },
+    { width: 390, height: 844 },
+    { width: 430, height: 932 },
+  ];
+  for (const viewport of dims) {
+    for (const win of [true, false]) {
+      const context = await browser.newContext({
+        viewport,
+        isMobile: true,
+        hasTouch: true,
+        reducedMotion: "reduce",
+      });
+      try {
+        const page = await context.newPage();
+        await page.goto(url);
+        await page.locator('[data-action="opening"]').click();
+        await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+        await page.locator("#v-game-board").waitFor();
+        await page.evaluate((win) => {
+          const key = "city-of-vice-save-v1";
+          const saved = JSON.parse(localStorage.getItem(key));
+          const game = saved.game;
+          game.current = 0;
+          game.phase = "play";
+          game.turn = 9;
+          game.players[0].active = win ? [0, 1, 2, 3, 4, 5, 6, 7, 24, 25, 26] : [0];
+          game.players[0].hand = win ? [8] : [1];
+          game.players[0].res.Green = 1;
+          game.players[1].active = win ? [22] : [22, 30];
+          game.players[1].hand = [];
+          game.players[1].res.Green = 3;
+          const used = game.players.flatMap((p) => [...p.active, ...p.hand]);
+          game.deck = Array.from({ length: 36 }, (_, id) => id).filter((id) => !used.includes(id));
+          game.discard = [];
+          saved.victoryWarnings = [true, false];
+          localStorage.setItem(key, JSON.stringify(saved));
+        }, win);
+        await page.reload();
+        await page.locator('[data-action="resume"]').click();
+        if (win) await page.locator('#v-hand [data-action="activate"][data-id="8"]').click();
+        else {
+          await page.locator("#v-end").click();
+          assert.equal(await waitForPlayerTurn(page), "over");
+        }
+        const end = page.locator("#v-lobby.v-ending");
+        await end.waitFor();
+        assert.equal(await end.locator("h1").innerText(), win ? "VICTORY" : "Brutal Defeat");
+        const layout = await end.evaluate((pane) => {
+          const box = pane.getBoundingClientRect();
+          const mid = (rect) => rect.left + rect.width / 2;
+          const offsets = [".v-lobby-art", ".v-lobby-copy", "h1", ".v-lobby-actions"].map((selector) =>
+            Math.abs(mid(pane.querySelector(selector).getBoundingClientRect()) - mid(box)),
+          );
+          const copy = pane.querySelector(".v-lobby-copy").getBoundingClientRect();
+          const buttons = [...pane.querySelectorAll(".v-lobby-actions button")].map((b) =>
+            b.getBoundingClientRect(),
+          );
+          return {
+            centered: offsets.every((diff) => diff < 1),
+            text: getComputedStyle(pane.querySelector(".v-lobby-copy")).textAlign,
+            fit: buttons.every((b) => b.left >= copy.left && b.right <= copy.right && b.height >= 44),
+            paired:
+              Math.abs(buttons[0].y - buttons[1].y) < 1 && Math.abs(buttons[0].width - buttons[1].width) < 1,
+            fitsViewport: document.documentElement.scrollWidth <= innerWidth,
+          };
+        });
+        assert.deepEqual(
+          layout,
+          { centered: true, text: "center", fit: true, paired: true, fitsViewport: true },
+          (win ? "victory" : "defeat") + " centered at " + viewport.width,
+        );
+        assert.ok(await end.locator(".v-lobby-art").evaluate((img) => img.complete && img.naturalWidth > 0));
+        if (viewport.width === 390 && process.env.ENDING_SCREENSHOT) {
+          await page.screenshot({
+            path: process.env.ENDING_SCREENSHOT + (win ? "-win.png" : "-defeat.png"),
+            animations: "disabled",
+          });
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  }
+}
+
 async function checkClubCashing(browser, url) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
   try {
@@ -339,6 +688,12 @@ try {
   console.log("ok  hosted build       " + hosted);
   await checkPhone(browser, hosted);
   console.log("ok  phone layouts      320px, 390px, 430px");
+  await checkSharpPhonePortraits(browser, hosted);
+  console.log("ok  36 HD phone cards; focused loading and desktop fallback");
+  await checkPhoneOperator(browser, hosted);
+  console.log("ok  landscape operator and victim rows at all three phone widths");
+  await checkPhoneEndings(browser, hosted);
+  console.log("ok  centered victory and defeat at 320px, 390px, 430px");
   await checkClubCashing(browser, hosted);
   console.log("ok  Club Circuit cashing and Trailer Park wording");
   await playThrough(browser, pathToFileURL(standalone).href, { offline: true });

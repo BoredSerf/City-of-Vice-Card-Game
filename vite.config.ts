@@ -7,7 +7,7 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 export default defineConfig({
   root: here("./web"),
   base: "./",
-  publicDir: false,
+  publicDir: here("./web/public"),
   server: { host: "127.0.0.1", fs: { allow: [here(".")] } },
   build: { outDir: here("./dist"), emptyOutDir: true },
 });

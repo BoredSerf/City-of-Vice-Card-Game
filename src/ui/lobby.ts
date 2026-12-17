@@ -7,7 +7,7 @@ import menuArt from "./art/menu.webp";
 import winArt from "./art/win.webp";
 import { el } from "./context.ts";
 import type { Ui } from "./context.ts";
-import { colorStyle, escapeHTML, inlineToken, portrait } from "./html.ts";
+import { CREW_SYMBOLS, colorStyle, escapeHTML, inlineToken, phoneOnly, portrait } from "./html.ts";
 
 const crewBonusReference = (): string =>
   '<section class="v-rules-bonuses"><h2>Crew bonuses</h2><div class="v-rules-bonus-grid">' +
@@ -76,10 +76,13 @@ function openingPage(): string {
     CREW_NAMES.map(
       (crew) =>
         '<section class="v-opening-crew"><header class="v-opening-crew-head"><h2>' +
+        phoneOnly(escapeHTML(CREW_SYMBOLS[crew])) +
         escapeHTML(crew) +
-        "</h2><p><strong>Complete crew bonus:</strong> " +
+        '</h2><p class="v-desktop-word"><strong>Complete crew bonus:</strong> ' +
         escapeHTML(CREW_BONUSES[crew]) +
-        '</p></header><div class="v-opening-members">' +
+        '</p><details class="v-phone-only v-opening-bonus-tip"><summary aria-label="Crew bonus">?</summary><p>' +
+        escapeHTML(CREW_BONUSES[crew]) +
+        '</p></details></header><div class="v-opening-members">' +
         crewMembers(crew)
           .map(
             (c) =>
@@ -95,7 +98,7 @@ function openingPage(): string {
               escapeHTML(c.name) +
               "</strong><span>" +
               inlineToken(c.color, "+1 " + resourceName(c.color)) +
-              " per turn</span></span></button>",
+              '<span class="v-desktop-word"> per turn</span></span></span></button>',
           )
           .join("") +
         "</div></section>",
@@ -165,7 +168,9 @@ function titlePage(ui: Ui): string {
     art +
     '</div><div class="v-lobby-copy"><h1>' +
     title +
-    "</h1><p>" +
+    '</h1><p class="' +
+    (over ? "" : "v-desktop-word") +
+    '">' +
     detail +
     "</p>" +
     unlocks +

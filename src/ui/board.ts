@@ -1,6 +1,7 @@
 /** Fills the game board from the current session. Reads state; never changes it. */
 import {
   CARDS,
+  CREW_NAMES,
   TUTORIAL_CARDS,
   gameColors,
   victoryTarget,
@@ -24,13 +25,33 @@ import type { GameState } from "../engine/index.ts";
 import type { Session } from "../app/storage.ts";
 import { buttonEl, el } from "./context.ts";
 import type { Ui } from "./context.ts";
-import { colorStyle, dot, escapeHTML, portrait, token, typeClass, typeLabel } from "./html.ts";
+import {
+  CREW_SYMBOLS,
+  cardKind,
+  colorStyle,
+  dot,
+  escapeHTML,
+  mark,
+  phoneLabel,
+  phoneOnly,
+  portrait,
+  suit,
+  token,
+  typeClass,
+  typeLabel,
+} from "./html.ts";
 import { drawReason, guidance, swapReason, tradeReason } from "./reasons.ts";
 import { cardView } from "./views.ts";
 
 function setAction(ui: Ui, id: string, label: string, reason: string): void {
   const button = buttonEl(ui, id);
-  button.textContent = label;
+  const price = label.match(/\d+/g)?.at(id === "v-draw" ? 1 : 0);
+  button.innerHTML =
+    id === "v-draw"
+      ? phoneLabel(label, "draw", undefined, "Draw") +
+        phoneOnly('<span class="v-draw-cost" aria-hidden="true">' + mark("cash") + (price ?? "") + "</span>")
+      : phoneLabel(label, "trade", price ? price + "→1" : undefined, "Trade");
+  button.setAttribute("aria-label", label);
   button.disabled = !!reason;
   el(ui, id + "-help").textContent = reason || "";
 }
@@ -80,7 +101,8 @@ export function renderCatalog(ui: Ui): void {
         escapeHTML(c.name) +
         "</strong>" +
         token(c.color) +
-        '<span class="v-secondary">' +
+        (c.type === "illegal" ? phoneOnly(escapeHTML(CREW_SYMBOLS[c.crew])) : phoneOnly(cardKind(c))) +
+        '<span class="v-secondary v-desktop-word">' +
         escapeHTML(c.type === "illegal" ? c.crew : typeLabel(c)) +
         "</span></span></button>",
     )
@@ -135,6 +157,29 @@ export function renderBoard(ui: Ui, session: Session): void {
   const goal = victoryTarget(game);
   const playerProgress = victoryProgress(game, p);
   const rivalProgress = victoryProgress(game, a);
+  el(ui, "v-suit-legend").innerHTML =
+    gameColors(game)
+      .map((c) => "<span>" + suit(c) + escapeHTML(resourceName(c)) + "</span>")
+      .join("") +
+    "<span>" +
+    mark("dealer") +
+    "Distributor</span><span>" +
+    mark("board") +
+    "Legit business</span><span>" +
+    mark("operator") +
+    "Operator</span>" +
+    (game.tutorial
+      ? ""
+      : CREW_NAMES.map(
+          (crew) => "<span><b>" + escapeHTML(CREW_SYMBOLS[crew]) + "</b>" + escapeHTML(crew) + "</span>",
+        ).join(""));
+  el(ui, "v-phone-goal").innerHTML = game.tutorial ? mark("dealer") + goal : mark("board") + 3;
+  el(ui, "v-phone-goal").setAttribute(
+    "aria-label",
+    game.tutorial
+      ? "First to 6 active distributors wins"
+      : "Win with 12 businesses, including 3 legit businesses",
+  );
   el(ui, "v-game-mode").textContent = game.tutorial
     ? "Tutorial · Leaf, Crystal & Powder"
     : "36-card base game";
@@ -162,8 +207,11 @@ export function renderBoard(ui: Ui, session: Session): void {
         '<div class="v-resource" style="' +
         colorStyle(c) +
         '"><span class="v-resource-title">' +
+        '<span class="v-token-desktop">' +
         dot(c) +
-        resourceName(c) +
+        escapeHTML(resourceName(c)) +
+        "</span>" +
+        phoneOnly(suit(c)) +
         "</span><strong>" +
         p.res[c] +
         '</strong><span class="v-secondary">+' +
@@ -177,7 +225,36 @@ export function renderBoard(ui: Ui, session: Session): void {
   buttonEl(ui, "v-swap").disabled = !!swapReason(game);
   el(ui, "v-new-game").hidden = over || game.tutorial === true;
   const end = buttonEl(ui, "v-end");
-  end.textContent = endLabel(game);
+  const endText = endLabel(game);
+  end.innerHTML = phoneLabel(
+    endText,
+    over
+      ? "activate"
+      : game.current === 1
+        ? "waiting"
+        : game.phase === "ready"
+          ? "income"
+          : game.phase === "trim"
+            ? "cash"
+            : "end",
+    game.current === 0 && !over
+      ? game.phase === "ready"
+        ? "+" + total(inc)
+        : game.phase === "trim"
+          ? resourceLimit(p)
+          : undefined
+      : undefined,
+    over
+      ? "Replay"
+      : game.current === 1
+        ? "Rival"
+        : game.phase === "ready"
+          ? "Collect"
+          : game.phase === "trim"
+            ? "Keep"
+            : "End",
+  );
+  end.setAttribute("aria-label", endText);
   end.disabled = game.current === 1 && !over;
 
   const message = el(ui, "v-message");
@@ -188,6 +265,24 @@ export function renderBoard(ui: Ui, session: Session): void {
   el(ui, "v-hand").innerHTML =
     p.hand.map((id) => cardView(game, id)).join("") ||
     '<p class="v-empty">No cards in hand. Draw a card to grow your businesses.</p>';
+  el(ui, "v-phone-jump").innerHTML = p.hand
+    .map((id, i) => {
+      const c = card(id);
+      const kind = c.type === "illegal" && !game.tutorial ? escapeHTML(CREW_SYMBOLS[c.crew]) : cardKind(c);
+      return (
+        '<button type="button" class="v-button" data-action="phone-jump" data-id="' +
+        id +
+        '" aria-label="Show ' +
+        escapeHTML(c.name) +
+        '" aria-pressed="' +
+        (i === 0) +
+        '">' +
+        kind +
+        suit(c.color) +
+        "</button>"
+      );
+    })
+    .join("");
   el(ui, "v-empire-count").textContent = playerProgress + " / " + goal;
   el(ui, "v-capacity").textContent = game.tutorial
     ? "Win with " +
@@ -220,7 +315,19 @@ export function renderBoard(ui: Ui, session: Session): void {
 
   const operators = p.active.filter((id) => card(id).type === "operator");
   el(ui, "v-operator-count").textContent = operators.length + " / " + operatorLimit(p) + " active";
-  el(ui, "v-operators-section").hidden = !operators.length;
+  const bay = el(ui, "v-operators-section");
+  bay.hidden = false;
+  bay.dataset.operatorCount = String(operators.length);
+  el(ui, "v-operator-empty").hidden = operators.length > 0;
+  const badge = el(ui, "v-phone-op-badge");
+  badge.hidden = operators.length === 0;
+  badge.textContent = String(operators.length);
+  const tab = badge.closest("button");
+  tab?.setAttribute(
+    "aria-label",
+    operators.length ? "Operators, " + operators.length + " active" : "Operators",
+  );
+
   el(ui, "v-operators").innerHTML = operators.map((id) => cardView(game, id, "operator")).join("");
 
   el(ui, "v-rival-count").textContent =

@@ -27,6 +27,9 @@ import {
   costTokens,
   escapeHTML,
   inlineToken,
+  phoneLabel,
+  phoneOnly,
+  mark,
   portrait,
   token,
 } from "./html.ts";
@@ -51,6 +54,7 @@ interface PanelView {
   heading: string;
   text: string;
   body: string;
+  phoneText?: string;
 }
 
 function panelView(game: GameState, panel: Panel): PanelView {
@@ -83,9 +87,9 @@ function panelView(game: GameState, panel: Panel): PanelView {
               (c) =>
                 '<div class="v-pay-option"><span>' +
                 token(c) +
-                " · " +
+                '<span class="v-desktop-word"> · </span>' +
                 p.res[c] +
-                ' held</span><div class="v-stepper"><button type="button" data-action="pay-minus" data-color="' +
+                '<span class="v-desktop-word"> held</span></span><div class="v-stepper"><button type="button" data-action="pay-minus" data-color="' +
                 c +
                 '" aria-label="Spend one less ' +
                 resourceName(c) +
@@ -285,6 +289,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
       const targets = rival.active.map(card).filter((c) => c.type === "illegal");
       return {
         heading: "Choose a target · " + op.biz,
+        phoneText: "Pick a rival. Each row shows the cost.",
         text:
           op.name +
           ". Select a rival distributor below. Each choice shows the ability cost" +
@@ -303,11 +308,23 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 portrait(c) +
                 "<span><strong>" +
                 escapeHTML(c.name) +
-                "</strong><span>" +
+                '</strong><span class="v-desktop-word">' +
                 escapeHTML(op.ability === "coerce" ? c.crew + " · " + ids.length + " affected" : c.crew) +
                 "</span>" +
+                phoneOnly(
+                  '<span title="' +
+                    escapeHTML(c.crew) +
+                    '" role="img" aria-label="' +
+                    escapeHTML(c.crew) +
+                    '">' +
+                    escapeHTML(CREW_SYMBOLS[c.crew]) +
+                    "</span>" +
+                    (op.ability === "coerce" ? " ×" + ids.length : ""),
+                ) +
                 costTokens(operatorCost(op, c)) +
-                '<span class="v-target-help">' +
+                '<span class="v-target-help' +
+                (reason ? "" : " v-desktop-word") +
+                '">' +
                 escapeHTML(reason || "Select target") +
                 "</span></span></button>"
               );
@@ -337,9 +354,10 @@ function panelView(game: GameState, panel: Panel): PanelView {
         heading: abilityLabel(op),
         text: op.name + " · " + op.biz,
         body:
-          '<div class="v-payment-summary"><div><span>Activation already paid</span>' +
+          '<div class="v-payment-summary"><div class="v-desktop-word"><span>Activation already paid</span>' +
           costTokens(op.cost) +
-          '</div><div class="v-pay-now"><strong>Pay now</strong>' +
+          '</div><div class="v-pay-now"><strong class="v-desktop-word">Pay now</strong>' +
+          phoneOnly(mark("cash") + '<span class="v-phone-label">Cost</span>') +
           costTokens(cost) +
           '</div></div><div class="v-affected">' +
           ids
@@ -359,14 +377,18 @@ function panelView(game: GameState, panel: Panel): PanelView {
             })
             .join("") +
           "</div>" +
-          '<p class="v-secondary">' +
+          '<p class="v-secondary v-desktop-word">' +
           escapeHTML(op.name) +
-          ' is discarded after use.</p><div class="v-choice-row"><button type="button" class="v-button" data-action="operator" data-id="' +
+          ' is discarded after use.</p><div class="v-choice-row"><button type="button" class="v-button" data-action="operator" aria-label="Change target" data-id="' +
           op.id +
-          '">Change target</button><button type="button" class="v-button v-danger-button" data-action="operator-confirm"' +
+          '">' +
+          phoneLabel("Change target", "target", undefined, "Targets") +
+          '</button><button type="button" class="v-button v-danger-button" data-action="operator-confirm" aria-label="' +
+          escapeHTML("Pay " + costText(cost) + " & use operator") +
+          '"' +
           blockedAttr(reason) +
           ">" +
-          escapeHTML("Pay " + costText(cost) + " & use operator") +
+          phoneLabel("Pay " + costText(cost) + " & use operator", "activate", undefined, "Use") +
           "</button></div>" +
           (reason ? '<p class="v-block-reason">' + escapeHTML(reason) + "</p>" : ""),
       };
@@ -504,14 +526,27 @@ export function renderPanel(ui: Ui, game: GameState): void {
     d.innerHTML = "";
     return;
   }
-  const { heading, text, body } = panelView(game, panel);
+  const { heading, text, body, phoneText } = panelView(game, panel);
+  d.dataset.panel = panel.type;
   const forced = panel.type === "trim" || panel.type === "legit_cash";
   d.innerHTML =
     '<div class="v-decision-head"><h2 id="v-decision-title">' +
     escapeHTML(heading) +
     "</h2>" +
-    (!forced ? '<button type="button" class="v-button v-close" data-action="close">Close</button>' : "") +
+    (!forced
+      ? '<button type="button" class="v-button v-close" data-action="close" aria-label="Close">' +
+        phoneLabel("Close", "close") +
+        "</button>"
+      : "") +
     "</div>" +
-    (text ? "<p>" + escapeHTML(text) + "</p>" : "") +
+    (text
+      ? phoneText
+        ? '<p class="v-desktop-word">' +
+          escapeHTML(text) +
+          '</p><p class="v-phone-only v-panel-brief">' +
+          escapeHTML(phoneText) +
+          "</p>"
+        : "<p>" + escapeHTML(text) + "</p>"
+      : "") +
     body;
 }

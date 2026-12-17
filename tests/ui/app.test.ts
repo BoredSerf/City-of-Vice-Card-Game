@@ -55,7 +55,7 @@ function untilPlayerTurn(): void {
       const ok = find(`[data-action="${action}"]`);
       if (ok && !ok.closest("[hidden]")) ok.click();
     }
-    if (/^End turn$|^Keep \d+ resources$/.test(text("#v-end")) || shown("#v-lobby")) return;
+    if (/^End turn$|^Keep \d+ resources$/.test(text("#v-end .v-desktop-word")) || shown("#v-lobby")) return;
     vi.advanceTimersByTime(200);
   }
   throw new Error("The rival's turn did not finish");
@@ -107,7 +107,7 @@ describe("a new game", () => {
     expect(shown("#v-game-board")).toBe(true);
     expect(shown("#v-lobby")).toBe(false);
     expect(handIds()).toEqual(dealt(7, 5).players[0].hand);
-    expect(text("#v-end")).toBe("Collect income · 1");
+    expect(find("#v-end")?.getAttribute("aria-label")).toBe("Collect income · 1");
   });
 
   it("collects income once, then the rival plays on a timer and income is automatic", () => {
@@ -115,15 +115,15 @@ describe("a new game", () => {
     click('[data-action="opening"]');
     click('[data-action="choose-opening"][data-id="5"]');
     click("#v-end");
-    expect(text("#v-end")).toBe("End turn");
+    expect(text("#v-end .v-desktop-word")).toBe("End turn");
     expect(text("#v-message")).toContain("Income collected");
 
     click("#v-end");
-    expect(text("#v-end")).toBe("Rival is playing…");
+    expect(text("#v-end .v-desktop-word")).toBe("Rival is playing…");
     expect((find("#v-end") as HTMLButtonElement).disabled).toBe(true);
     untilPlayerTurn();
 
-    expect(text("#v-end")).toBe("End turn");
+    expect(text("#v-end .v-desktop-word")).toBe("End turn");
     expect(text("#v-message")).toContain("Your turn. Income collected.");
     expect(shown("#v-recap")).toBe(true);
     const saved = loadSession(localStorage);
@@ -175,7 +175,7 @@ describe("saved games", () => {
       empire: find("#v-empire")?.innerHTML,
       turn: text("#v-turn"),
     }).toEqual(before);
-    expect(text("#v-end")).toBe("End turn");
+    expect(text("#v-end .v-desktop-word")).toBe("End turn");
   });
 
   it("picks the rival's turn back up when the reload happened mid-turn", () => {
@@ -186,9 +186,9 @@ describe("saved games", () => {
 
     start();
     click('[data-action="resume"]');
-    expect(text("#v-end")).toBe("Rival is playing…");
+    expect(text("#v-end .v-desktop-word")).toBe("Rival is playing…");
     untilPlayerTurn();
-    expect(text("#v-end")).toBe("End turn");
+    expect(text("#v-end .v-desktop-word")).toBe("End turn");
   });
 
   it("reports an unreadable save and keeps it until a new game replaces it", () => {
@@ -352,7 +352,7 @@ describe("decision panels", () => {
       vi.advanceTimersByTime(200);
     click('[data-action="operator-ok"]');
     expect(shown("#v-operator-fx")).toBe(false);
-    expect(text("#v-end")).toBe("End turn");
+    expect(text("#v-end .v-desktop-word")).toBe("End turn");
   });
 
   it("refuses an operator the player cannot pay for and says why", () => {
@@ -370,13 +370,13 @@ describe("decision panels", () => {
 
   it("makes the player trim down to the resource limit", () => {
     resumeAt({ res: { Green: 7, Blue: 5 } }, "trim");
-    expect(text("#v-end")).toBe("Keep 10 resources");
+    expect(find("#v-end")?.getAttribute("aria-label")).toBe("Keep 10 resources");
     click('[data-action="trim"][data-color="Green"]');
     expect(savedGame().phase).toBe("trim");
     click('[data-action="trim"][data-color="Blue"]');
     expect(savedGame().phase).toBe("play");
     expect(savedGame().players[0].res).toMatchObject({ Green: 6, Blue: 4 });
-    expect(text("#v-end")).toBe("End turn");
+    expect(text("#v-end .v-desktop-word")).toBe("End turn");
   });
 });
 
@@ -393,7 +393,11 @@ it("shows and allows free operator activation with The Burbs", () => {
 
   start();
   click('[data-action="resume"]');
-  expect(text("#v-hand .v-cost-line")).toBe("Activate free");
+  expect(
+    [...document.querySelectorAll("#v-hand .v-cost-line .v-desktop-word")]
+      .map((node) => node.textContent)
+      .join(""),
+  ).toBe("Activate free");
   click('[data-action="activate"][data-id="30"]');
   expect(find('#v-operators [data-id="30"]')).not.toBeNull();
 });

@@ -12,6 +12,7 @@ await build({
   build: {
     outDir,
     emptyOutDir: true,
+    copyPublicDir: false, // HD phone crops are hosted; the atlas remains available offline.
     assetsInlineLimit: Number.MAX_SAFE_INTEGER, // artwork becomes data URIs
     cssCodeSplit: false,
     modulePreload: false,

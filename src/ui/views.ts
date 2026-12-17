@@ -14,6 +14,10 @@ import {
   abilityLabel,
   actionCell,
   colorStyle,
+  cardKind,
+  phoneLabel,
+  phoneOnly,
+  mark,
   costTokens,
   escapeHTML,
   inlineToken,
@@ -45,7 +49,9 @@ export function connectionView(game: GameState, c: Card, who: Side = 0): string 
     escapeHTML(c.crew) +
     '</span><span class="v-crew-count">' +
     (count === 3 ? "Bonus active" : count + "/3") +
-    "</span></button>"
+    "</span>" +
+    phoneOnly(count === 3 ? "✓" : count + "/3") +
+    "</button>"
   );
 }
 
@@ -63,14 +69,19 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
   const mini = zone === "active";
   const benefit =
     c.type === "illegal"
-      ? inlineToken(c.color, "+1 " + resourceName(c.color)) + " / turn"
+      ? inlineToken(c.color, "+1 " + resourceName(c.color)) + '<span class="v-desktop-word"> / turn</span>'
       : c.type === "legit"
         ? hasCrewBonus(game.players[who], "Arts District")
-          ? "Required for expansion victory"
-          : "+3 distributor slots"
-        : abilityLabel(c);
+          ? '<span class="v-desktop-word">Required for expansion victory</span>' + phoneOnly(mark("board"))
+          : '<span class="v-desktop-word">+3 distributor slots</span>' + phoneOnly(mark("board") + " +3")
+        : phoneLabel(abilityLabel(c), "target");
   let content =
-    '<div class="v-type-strip"><span>' + typeLabel(c) + "</span><span>" + token(c.color) + "</span></div>";
+    '<div class="v-type-strip"><span class="v-desktop-word">' +
+    typeLabel(c) +
+    "</span>" +
+    phoneOnly(cardKind(c)) +
+    token(c.color) +
+    "</div>";
   content +=
     '<button type="button" class="v-card-head" data-action="inspect" data-id="' +
     id +
@@ -99,8 +110,8 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
     content +=
       '<div class="v-paper"><span class="v-benefit">' +
       benefit +
-      '</span><span class="v-cost-line">Activate ' +
-      (activationCost(c, game.players[who]).length ? costTokens(c.cost) : "free") +
+      '</span><span class="v-cost-line" title="Activation cost"><span class="v-desktop-word">Activate </span>' +
+      (activationCost(c, game.players[who]).length ? costTokens(c.cost) : phoneLabel("free", "activate", 0)) +
       "</span>" +
       (c.type === "operator"
         ? '<span class="v-secondary">Then pay ' +
@@ -113,21 +124,35 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
   if (zone === "hand")
     content +=
       '<div class="v-card-actions">' +
-      actionCell("activate", id, "Activate", activationReason(game, c), true) +
+      actionCell(
+        "activate",
+        id,
+        phoneLabel("Activate", "activate", undefined, "Activate"),
+        activationReason(game, c),
+        true,
+      ) +
       actionCell(
         "cash",
         id,
-        "Cash · " +
+        phoneLabel("Cash", "cash", undefined, "Cash") +
+          '<span class="v-full-cash-label"> · ' +
           (c.type === "legit"
             ? inlineToken("Any", "1 Any")
-            : inlineToken(c.color, "1 " + resourceName(c.color))),
+            : inlineToken(c.color, "1 " + resourceName(c.color))) +
+          "</span>",
         cashReason(game, c),
       ) +
       "</div>";
   if (zone === "operator")
     content +=
       '<div class="v-card-actions v-single-action">' +
-      actionCell("operator", id, "See Targets", gateReason(game), true) +
+      actionCell(
+        "operator",
+        id,
+        phoneLabel("See Targets", "target", undefined, "Targets"),
+        gateReason(game),
+        true,
+      ) +
       '<span class="v-action-help">' +
       escapeHTML(operatorAvailability(game, c)) +
       "</span></div>";
@@ -178,7 +203,12 @@ export function cashResourcePicker(
 export function forcedLegitCardView(game: GameState, id: number): string {
   const c = card(id);
   let content =
-    '<div class="v-type-strip"><span>' + typeLabel(c) + "</span><span>" + token(c.color) + "</span></div>";
+    '<div class="v-type-strip"><span class="v-desktop-word">' +
+    typeLabel(c) +
+    "</span>" +
+    phoneOnly(cardKind(c)) +
+    token(c.color) +
+    "</div>";
   content +=
     '<div class="v-card-head"><span class="v-namebar">' +
     escapeHTML(c.name) +

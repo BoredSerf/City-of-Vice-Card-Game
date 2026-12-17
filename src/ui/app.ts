@@ -237,6 +237,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       return;
     }
     renderBoard(ui, session);
+    syncHandNavigation();
     const forced = forcedPanel(session.game);
     if (forced) ui.panel = forced;
     else if (ui.panel && ["trim", "draw_discard", "legit_cash"].includes(ui.panel.type)) ui.panel = null;
@@ -272,11 +273,68 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     }
   }
 
+  function setPhoneView(view: "hand" | "board" | "operators" | "tools"): void {
+    root.dataset.phoneView = view;
+    for (const tab of root.querySelectorAll<HTMLButtonElement>('[data-action="phone-view"]'))
+      tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
+    syncHandNavigation();
+  }
+
+  const handRail = el(ui, "v-hand");
+  function handPosition(): { cards: HTMLElement[]; index: number } {
+    const cards = [...handRail.querySelectorAll<HTMLElement>(":scope > .v-character")];
+    const left = handRail.getBoundingClientRect().left;
+    let index = 0;
+    for (let i = 1; i < cards.length; i++) {
+      if (
+        Math.abs(cards[i]!.getBoundingClientRect().left - left) <
+        Math.abs(cards[index]!.getBoundingClientRect().left - left)
+      )
+        index = i;
+    }
+    return { cards, index };
+  }
+  // Leave the sprites in place as a fallback. Only fetch the focused phone card,
+  // not the whole hand or the deck, and do not request hosted art offline.
+  function syncPhonePortrait(cards: HTMLElement[], index: number): void {
+    const uri = root.ownerDocument.baseURI;
+    const focused =
+      root.dataset.layout === "mobile" &&
+      root.dataset.phoneView === "hand" &&
+      !el(ui, "v-game-board").hidden &&
+      /^https?:/.test(uri)
+        ? cards[index]
+        : undefined;
+    for (const item of cards) {
+      if (item !== focused) {
+        item.classList.remove("v-sharp-focus");
+        continue;
+      }
+      const id = item.dataset.cardId;
+      if (!id || !/^\d{1,2}$/.test(id) || Number(id) > 35) continue;
+      const url = new URL("phone-art/card-" + id + ".webp", uri);
+      item.style.setProperty("--v-phone-portrait", 'url("' + url.href + '")');
+      item.classList.add("v-sharp-focus");
+    }
+  }
+
+  function syncHandNavigation(): void {
+    const { cards, index } = handPosition();
+    syncPhonePortrait(cards, index);
+    el(ui, "v-phone-card-position").textContent = cards.length ? `${index + 1}/${cards.length}` : "0";
+    for (const chip of el(ui, "v-phone-jump").querySelectorAll<HTMLButtonElement>("button")) {
+      chip.setAttribute("aria-pressed", String(cards[index]?.dataset.cardId === chip.dataset.id));
+    }
+    for (const arrow of root.querySelectorAll<HTMLButtonElement>('[data-action="phone-card"]'))
+      arrow.disabled = !cards[index + Number(arrow.dataset.direction)];
+  }
+
   function highlightTutorial(game: GameState): void {
     const hint = tutorialHint(game);
     const changed = hint !== previousTutorialHint;
     previousTutorialHint = hint;
     if (!hint) return;
+    if (changed && root.dataset.layout === "mobile") setPhoneView(hint === "use" ? "operators" : "hand");
     const selector =
       hint === "activate"
         ? '#v-hand [data-action="activate"]:not(:disabled)'
@@ -371,6 +429,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
 
   function startTutorial(): void {
     stopRival();
+    setPhoneView("hand");
     if (!ui.session?.game.tutorial) beforeTutorial = ui.session;
     ui.session = newSession(newTutorial(seed()));
     ui.fxQueue = [];
@@ -508,13 +567,37 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     const color = button.dataset.color;
 
     // Screens.
+    if (pressed === "phone-view") {
+      const view = button.dataset.view;
+      if (view === "hand" || view === "board" || view === "operators" || view === "tools") setPhoneView(view);
+      return;
+    }
+    if (pressed === "phone-card") {
+      const { cards, index } = handPosition();
+      const destination = cards[index + Number(button.dataset.direction)];
+      if (destination)
+        handRail.scrollLeft +=
+          destination.getBoundingClientRect().left - handRail.getBoundingClientRect().left;
+      syncHandNavigation();
+      return;
+    }
+    if (pressed === "phone-jump") {
+      const destination = handPosition().cards.find((tile) => tile.dataset.cardId === button.dataset.id);
+      if (destination) {
+        handRail.scrollLeft +=
+          destination.getBoundingClientRect().left - handRail.getBoundingClientRect().left;
+        syncHandNavigation();
+      }
+      return;
+    }
     if (pressed === "mobile-fold") {
       const section = button.closest<HTMLElement>(".v-mobile-fold");
       if (!section) return;
       const expanded = button.getAttribute("aria-expanded") !== "true";
       section.dataset.mobileExpanded = String(expanded);
       button.setAttribute("aria-expanded", String(expanded));
-      button.textContent = expanded ? "Hide cards" : "Show cards";
+      const label = button.querySelector(".v-desktop-word");
+      if (label) label.textContent = expanded ? "Hide cards" : "Show cards";
       return;
     }
     if (pressed === "main-menu") return show("menu");
@@ -536,6 +619,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       if (ui.screen !== "choose") return;
       const started = newGame(seed(), id);
       if (!started.ok) return;
+      setPhoneView("hand");
       stopRival();
       ui.session = newSession(started.state);
       ui.savedUnreadable = false;
@@ -781,6 +865,9 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     const chosen = layoutSelect?.value;
     root.dataset.layout =
       chosen === "desktop" ? "desktop" : chosen === "mobile" || phoneWidth?.matches ? "mobile" : "auto";
+    if (root.dataset.layout === "mobile") root.querySelector(".v-guide-copy")?.appendChild(tutorialTip);
+    else if (tutorialTip.parentElement !== root) root.prepend(tutorialTip);
+    syncHandNavigation();
   };
   const changeLayout = (): void => {
     syncLayout();
@@ -793,6 +880,8 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   layoutSelect?.addEventListener("change", changeLayout);
   phoneWidth?.addEventListener?.("change", syncLayout);
   syncLayout();
+  setPhoneView("hand");
+  handRail.addEventListener("scroll", syncHandNavigation, { passive: true });
   viewport?.addEventListener("scroll", positionTutorialTip, { capture: true, passive: true });
   viewport?.addEventListener("resize", positionTutorialTip);
   root.addEventListener("click", onClick);
@@ -800,6 +889,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
 
   return {
     destroy() {
+      handRail.removeEventListener("scroll", syncHandNavigation);
       layoutSelect?.removeEventListener("change", changeLayout);
       phoneWidth?.removeEventListener?.("change", syncLayout);
       root.removeEventListener("click", onClick);
