@@ -24,7 +24,8 @@ const CREW_MARKS: Readonly<Record<string, string>> = {
   "Trailer Park":
     '<path d="M3 8a3 3 0 0 1 3-3h9l3 4v8h-5m-4 0H3V8Zm15 9h3M7 8h5v4H7z"/><circle cx="11" cy="17" r="2"/>',
   "The Burbs": '<path d="M3 14V9a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v5H3Zm8 0v6m3-11V5h7v4h-7"/>',
-  Pipeline: '<path d="M4 7h9a4 4 0 0 1 4 4v9M4 12h8v8M4 5v9m6 6h9"/>',
+  Pipeline:
+    '<path d="M21 4.5 17.5 8 15 5.5 18.5 2a6 6 0 0 0-7.6 7L3.5 16.5a2.8 2.8 0 0 0 4 4L15 13a6 6 0 0 0 6-8.5Z"/>',
   "Night Shift": '<path d="M7 21V6a3 3 0 0 1 3-3h6m0 0 4 4H12l4-4Zm-2 7-1 2m5-2 1 2M4 21h6"/>',
   "Arts District": '<path d="m10 12 7-8c2-2 4 0 2 2l-7 8m-2-2c-4 0-3 4-7 7 5 0 9-1 9-5l-2-2z"/>',
   "Hill Country": '<path d="M3 19l7-13 5 9 3-6 4 10H3Zm5-9 2 2 2-2"/>',
