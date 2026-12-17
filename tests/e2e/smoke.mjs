@@ -405,6 +405,9 @@ async function checkPhone(browser, url) {
       ["Leaf", "Crystal", "Powder"],
     );
     assert.ok(await legend.getByText("Discard", { exact: true }).isVisible());
+    assert.ok(await legend.getByText("Hitman", { exact: true }).isVisible());
+    assert.equal(await legend.getByText("Ruffian", { exact: true }).count(), 0);
+    assert.equal(await legend.getByText("Fixer", { exact: true }).count(), 0);
     assert.equal(await legend.getByText("Zombie", { exact: true }).count(), 0, "no Easter egg spoiler");
     const catalog = page.locator("#v-catalog");
     await catalog.locator("summary").click();

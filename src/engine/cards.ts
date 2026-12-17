@@ -153,7 +153,10 @@ function buildCards(): Card[] {
 
 /** All 36 cards. A card's id is its index: 0–23 distributors, 24–29 legit, 30–35 operators. */
 export const CARDS: readonly Card[] = buildCards();
-export const TUTORIAL_CARDS = CARDS.filter((c) => TUTORIAL_COLORS.some((color) => color === c.color));
+export const TUTORIAL_CARDS = CARDS.filter(
+  (c) =>
+    TUTORIAL_COLORS.some((color) => color === c.color) && (c.type !== "operator" || c.ability === "kill"),
+);
 
 export function card(id: number): Card {
   const found = CARDS[id];

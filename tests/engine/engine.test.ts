@@ -560,12 +560,18 @@ describe("zombie variants", () => {
 });
 
 describe("tutorial", () => {
-  it("deals only Leaf, Crystal and Powder cards and blocks trading into other colors", () => {
+  it("deals only Leaf, Crystal, Powder and Hitmen, and blocks trades into other colors", () => {
     const s = newTutorial(7);
     const cards = [...s.players.flatMap((p) => [...p.active, ...p.hand]), ...s.deck];
     expect(new Set(cards).size).toBe(TUTORIAL_CARDS.length);
     expect(cards.slice().sort((a, b) => a - b)).toEqual(TUTORIAL_CARDS.map((c) => c.id));
     expect(cards.every((id) => ["Green", "Blue", "White"].includes(card(id).color))).toBe(true);
+    expect(cards.filter((id) => card(id).type === "operator").sort((a, b) => a - b)).toEqual([30, 31]);
+    const standard = deal();
+    const standardIds = [...standard.players.flatMap((p) => [...p.active, ...p.hand]), ...standard.deck];
+    expect(standardIds.filter((id) => card(id).type === "operator").sort((a, b) => a - b)).toEqual([
+      30, 31, 32, 33, 34, 35,
+    ]);
     const ready = must(s, 0, { type: "collect_income" });
     ready.players[0].res = { ...emptyBank(), Green: 4 };
     expect(apply(ready, 0, { type: "trade", from: "Green", to: "Black" }).ok).toBe(false);
