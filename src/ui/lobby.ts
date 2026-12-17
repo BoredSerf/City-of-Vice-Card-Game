@@ -72,17 +72,17 @@ function achievementsPage(ui: Ui): string {
 
 function openingPage(): string {
   return (
-    '<div class="v-lobby-copy"><h1>Choose your first business partner</h1><p>Crew bonuses only apply when all three crew members are active at the same time.</p></div><div class="v-opening-grid">' +
+    '<div class="v-lobby-copy"><h1>Choose your first business partner</h1></div><div class="v-opening-grid">' +
     CREW_NAMES.map(
       (crew) =>
         '<section class="v-opening-crew"><header class="v-opening-crew-head"><h2>' +
         crewMark(crew) +
         escapeHTML(crew) +
-        '</h2><p class="v-desktop-word"><strong>Complete crew bonus:</strong> ' +
+        '</h2><p class="v-desktop-word"><strong>Bonus with all 3 crew members active:</strong> ' +
         escapeHTML(CREW_BONUSES[crew]) +
         '</p><details class="v-phone-only v-opening-bonus-tip"><summary aria-label="Crew bonus: ' +
         escapeHTML(crew) +
-        '">Crew bonus<span aria-hidden="true">⌄</span></summary><p>' +
+        '">Crew bonus<span aria-hidden="true">⌄</span></summary><p><strong>With all 3 crew members active:</strong> ' +
         escapeHTML(CREW_BONUSES[crew]) +
         '</p></details></header><div class="v-opening-members">' +
         crewMembers(crew)

@@ -968,16 +968,18 @@ async function checkOperatorSymbols(browser, url) {
     await page.goto(url);
     await page.locator("#v-layout").selectOption("mobile");
     await page.locator('[data-action="opening"]').click();
-    const note = page.getByText(
-      "Crew bonuses only apply when all three crew members are active at the same time.",
-      { exact: true },
-    );
-    assert.ok(await note.isVisible(), "the completion rule is visible before any bonus is opened");
+    assert.equal(await page.locator("#v-lobby .v-lobby-copy p").count(), 0);
+    const note = page
+      .locator(".v-opening-bonus-tip")
+      .first()
+      .getByText("With all 3 crew members active:", { exact: true });
+    assert.equal(await note.isVisible(), false, "the rule stays inside the closed bonus details");
     const crewBonuses = page.locator(".v-opening-bonus-tip summary");
     assert.equal(await crewBonuses.count(), 8);
     assert.match(await crewBonuses.first().innerText(), /^Crew bonus/);
     await crewBonuses.first().click();
     await page.locator(".v-opening-bonus-tip[open] p").waitFor();
+    assert.ok(await note.isVisible(), "the completion requirement appears with the bonus");
     assert.match(await page.locator(".v-opening-bonus-tip[open] p").innerText(), /draw 2 cards/);
     await crewBonuses.first().click();
     assert.equal(await page.locator(".v-opening-bonus-tip[open]").count(), 0);
