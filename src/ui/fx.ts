@@ -10,7 +10,7 @@ import { escapeHTML, phoneOnly, portrait } from "./html.ts";
  * Announces, once per side, that an empire has reached 11 businesses.
  * Returns true while the announcement is waiting for its OK.
  */
-export function showVictoryWarning(ui: Ui, session: Session): boolean {
+export function showVictoryWarning(ui: Ui, session: Session, dismiss: () => void): boolean {
   if (session.game.tutorial) return false;
   const [you, rival] = session.game.players;
   const nearWin = (p: typeof you) => bizCount(p) >= 11 && legitCount(p) >= 2;
@@ -34,7 +34,14 @@ export function showVictoryWarning(ui: Ui, session: Session): boolean {
   el(ui, "v-game-board").hidden = true;
   el(ui, "v-lobby").hidden = true;
   scrollTo(box, { behavior: "instant", block: "start" });
-  focusOn(box.querySelector("button"));
+  const button = box.querySelector("button");
+  focusOn(button);
+  if (session.game.current === 1) {
+    ui.later(() => {
+      if (ui.session === session && ui.warningAwaiting && !box.hidden && button && box.contains(button))
+        dismiss();
+    }, 2800);
+  }
   return true;
 }
 
@@ -81,7 +88,7 @@ const FX_STAMPS = { kill: "ELIMINATED", coerce: "BOUNCED", buy: "ACQUIRED" } as 
  * Shows what an operator just did, next to the operator's card as it stood
  * before the action. The board stays frozen until the player presses OK.
  */
-export function playOperatorFX(ui: Ui, fx: OperatorFx): void {
+export function playOperatorFX(ui: Ui, fx: OperatorFx, dismiss: () => void): void {
   ui.fxPlaying = true;
   ui.fxAwaitingOK = false;
   const op = card(fx.opId);
@@ -121,26 +128,44 @@ export function playOperatorFX(ui: Ui, fx: OperatorFx): void {
     escapeHTML(op.name) +
     " is discarded after use.</p>" +
     '<button type="button" id="v-fx-ok" class="v-button v-primary" data-action="operator-ok" disabled>OK</button>';
-  const actor = ui.root.querySelector('[data-card-id="' + fx.opId + '"][data-owner="' + fx.who + '"]');
-  if (actor) actor.after(box);
-  else
-    (fx.who === 0 ? el(ui, "v-operators-section") : ui.root.querySelector(".v-rival-section"))?.appendChild(
-      box,
-    );
+  // A mobile result must not live inside a folded or unselected board tab.
+  // render() has already moved this box to the game shell.
+  if (ui.root.dataset.layout !== "mobile") {
+    const actor = ui.root.querySelector('[data-card-id="' + fx.opId + '"][data-owner="' + fx.who + '"]');
+    if (actor) actor.after(box);
+    else
+      (fx.who === 0 ? el(ui, "v-operators-section") : ui.root.querySelector(".v-rival-section"))?.appendChild(
+        box,
+      );
+  }
   el(ui, "v-decision").hidden = true;
   el(ui, "v-game-board").hidden = false;
   el(ui, "v-lobby").hidden = true;
   box.hidden = false;
   scrollTo(box, { behavior: "smooth", block: "nearest" });
   const session = ui.session;
-  ui.later(
-    () => {
-      if (ui.session !== session) return;
-      ui.fxAwaitingOK = true;
-      const ok = buttonEl(ui, "v-fx-ok");
-      ok.disabled = false;
-      focusOn(ok);
-    },
-    reduced ? 100 : 1450 + fx.targets.length * 80,
-  );
+  const ok = buttonEl(ui, "v-fx-ok");
+  const stillShowing = () => ui.session === session && ui.fxPlaying && !box.hidden && box.contains(ok);
+  if (fx.who === 1) {
+    // Rival effects are informational. They must not require a tap to keep playing.
+    ok.textContent = "Continue";
+    ok.disabled = false;
+    ui.fxAwaitingOK = true;
+    ui.later(
+      () => {
+        if (stillShowing()) dismiss();
+      },
+      reduced ? 750 : 2300 + fx.targets.length * 80,
+    );
+  } else {
+    ui.later(
+      () => {
+        if (!stillShowing()) return;
+        ui.fxAwaitingOK = true;
+        ok.disabled = false;
+        focusOn(ok);
+      },
+      reduced ? 100 : 1450 + fx.targets.length * 80,
+    );
+  }
 }

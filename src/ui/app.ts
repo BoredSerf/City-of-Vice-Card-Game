@@ -119,6 +119,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   const seed = options.seed ?? randomSeed;
   const pending = new Set<() => void>();
   let rivalTimer: (() => void) | null = null;
+  let rivalWatchdog: (() => void) | null = null;
   let beforeTutorial: Session | null = null;
   let previousTutorialHint: ReturnType<typeof tutorialHint> = null;
 
@@ -211,7 +212,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (session && ui.screen === "game") {
       const fx = ui.fxQueue.shift();
       if (fx) {
-        playOperatorFX(ui, fx);
+        playOperatorFX(ui, fx, dismissOperatorResult);
         return;
       }
       if (session.game.winner !== null) {
@@ -229,7 +230,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
         );
         return;
       }
-      if (showVictoryWarning(ui, session)) return;
+      if (showVictoryWarning(ui, session, dismissVictoryWarning)) return;
     }
     if (renderLobby(ui) || !session) {
       restoreFocus(focus);
@@ -423,9 +424,28 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     scrollTo(el(ui, "v-decision"), { behavior: "auto", block: "start" });
   }
 
+  function dismissVictoryWarning(): void {
+    if (!ui.warningAwaiting) return;
+    ui.warningAwaiting = false;
+    el(ui, "v-victory-alert").hidden = true;
+    render();
+  }
+
+  function dismissOperatorResult(): void {
+    if (!ui.fxAwaitingOK || ui.endTransition) return;
+    ui.fxAwaitingOK = false;
+    ui.fxPlaying = false;
+    const box = el(ui, "v-operator-fx");
+    box.hidden = true;
+    box.innerHTML = "";
+    render();
+  }
+
   function stopRival(): void {
     rivalTimer?.();
     rivalTimer = null;
+    rivalWatchdog?.();
+    rivalWatchdog = null;
   }
 
   function show(screen: Screen): void {
@@ -514,15 +534,33 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       save();
     } else if (!session.aiRecap) session.aiRecap = { turn: session.game.turn, events: [] };
     tell("Rival’s turn. Follow the recap below.");
-    render();
+
+    const stillRivalsTurn = (): boolean =>
+      ui.session === session &&
+      ui.screen === "game" &&
+      session.game.current === 1 &&
+      session.game.winner === null;
+    const armWatchdog = (): void => {
+      rivalWatchdog?.();
+      rivalWatchdog = ui.later(() => {
+        rivalWatchdog = null;
+        if (!stillRivalsTurn()) return;
+        if (frozen() || root.ownerDocument.hidden) armWatchdog();
+        else beginRival(true);
+      }, 4200);
+    };
 
     const step = (): void => {
       rivalTimer = null;
-      if (ui.session !== session) return;
+      if (!stillRivalsTurn()) {
+        stopRival();
+        return;
+      }
       if (frozen()) {
         rivalTimer = ui.later(step, 100);
         return;
       }
+      armWatchdog();
       const before = session.game;
       const result = rivalStep(before, session.rivalSteps);
       session.game = result.state;
@@ -532,15 +570,31 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       else if (result.state.winner === null) session.rivalSteps = 0;
       save();
       if (!result.done) {
+        rivalTimer = ui.later(step, session.rivalSteps > 10 ? 50 : 140);
         render();
-        rivalTimer = ui.later(step, 140);
         return;
       }
+      stopRival();
       if (result.state.winner === null) tell("Your turn. Income collected.");
       else tell(result.state.logs[0]?.msg || "Game over.");
       render();
     };
+    armWatchdog();
     rivalTimer = ui.later(step, 180);
+    render();
+  }
+
+  function resumeVisibleRival(): void {
+    const game = ui.session?.game;
+    if (
+      !root.ownerDocument.hidden &&
+      ui.screen === "game" &&
+      game?.current === 1 &&
+      game.winner === null &&
+      !frozen()
+    ) {
+      beginRival(true);
+    }
   }
 
   function onClick(event: Event): void {
@@ -556,26 +610,8 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       return;
     }
 
-    if (pressed === "warning-ok") {
-      if (!ui.warningAwaiting) return;
-      ui.warningAwaiting = false;
-      el(ui, "v-victory-alert").hidden = true;
-      render();
-      return;
-    }
-    if (pressed === "operator-ok") {
-      if (!ui.fxAwaitingOK || ui.endTransition) return;
-      ui.fxAwaitingOK = false;
-      ui.fxPlaying = false;
-      button.disabled = true;
-      if (ui.session?.game.winner == null) {
-        const box = el(ui, "v-operator-fx");
-        box.hidden = true;
-        box.innerHTML = "";
-      }
-      render();
-      return;
-    }
+    if (pressed === "warning-ok") return dismissVictoryWarning();
+    if (pressed === "operator-ok") return dismissOperatorResult();
     if (frozen()) return;
 
     const id = Number(button.dataset.id);
@@ -902,6 +938,8 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   viewport?.addEventListener("scroll", positionTutorialTip, { capture: true, passive: true });
   viewport?.addEventListener("resize", positionTutorialTip);
   root.addEventListener("click", onClick);
+  root.ownerDocument.addEventListener("visibilitychange", resumeVisibleRival);
+  viewport?.addEventListener("pageshow", resumeVisibleRival);
   render();
 
   return {
@@ -910,10 +948,13 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       layoutSelect?.removeEventListener("change", changeLayout);
       phoneWidth?.removeEventListener?.("change", syncLayout);
       root.removeEventListener("click", onClick);
+      root.ownerDocument.removeEventListener("visibilitychange", resumeVisibleRival);
+      viewport?.removeEventListener("pageshow", resumeVisibleRival);
       viewport?.removeEventListener("scroll", positionTutorialTip, true);
       viewport?.removeEventListener("resize", positionTutorialTip);
       for (const cancel of [...pending]) cancel();
       rivalTimer = null;
+      rivalWatchdog = null;
     },
   };
 }

@@ -683,6 +683,80 @@ async function checkPhoneEndings(browser, url) {
   }
 }
 
+async function checkRivalDoesNotStall(browser, url) {
+  for (const event of ["operator", "warning"]) {
+    const context = await browser.newContext({
+      viewport: { width: 320, height: 650 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto(url);
+      await page.locator('[data-action="opening"]').click();
+      await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+      await page.locator("#v-game-board").waitFor();
+      await page.evaluate((event) => {
+        const key = "city-of-vice-save-v1";
+        const saved = JSON.parse(localStorage.getItem(key));
+        const game = saved.game;
+        game.current = 0;
+        game.phase = "play";
+        game.players[0].active = event === "operator" ? [0, 4] : [22, 23];
+        game.players[0].hand = [];
+        game.players[1].active = event === "operator" ? [22, 30] : [0, 1, 2, 3, 4, 5, 6, 24, 25, 26];
+        game.players[1].hand = event === "operator" ? [] : [8];
+        game.players[1].res.Green = 1;
+        const used = game.players.flatMap((p) => [...p.active, ...p.hand]);
+        game.deck = Array.from({ length: 36 }, (_, id) => id).filter((id) => !used.includes(id));
+        if (event === "warning") {
+          const safeDraws = [30, 27, 28, 29];
+          game.deck = [...game.deck.filter((id) => !safeDraws.includes(id)), ...safeDraws];
+        }
+        game.discard = [];
+        localStorage.setItem(key, JSON.stringify(saved));
+      }, event);
+      await page.reload();
+      await page.locator('[data-action="resume"]').click();
+      await page.locator("#v-end").click();
+      // Returning from a suspended phone tab can deliver more than one wake.
+      await page.evaluate(() => {
+        window.dispatchEvent(new Event("pageshow"));
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      const notice = page.locator(event === "operator" ? "#v-operator-fx" : "#v-victory-alert");
+      await notice.waitFor({ state: "visible" });
+      if (event === "operator") {
+        assert.equal(await notice.evaluate((node) => node.parentElement?.id), "vice-smart");
+      }
+      // Intentionally do not press Continue/OK.
+      await page.waitForFunction(
+        () => {
+          const saved = JSON.parse(localStorage.getItem("city-of-vice-save-v1") ?? "{}");
+          return saved.game?.current === 0 && saved.game?.turn === 2;
+        },
+        null,
+        { timeout: 9500 },
+      );
+      await notice.waitFor({ state: "hidden" });
+      assert.equal(await page.locator("#v-end").isEnabled(), true);
+      if (event === "operator") {
+        const state = await page.evaluate(
+          () => JSON.parse(localStorage.getItem("city-of-vice-save-v1")).game,
+        );
+        assert.equal(
+          state.discard.filter((c) => c === 30).length,
+          1,
+          "the rival did not replay its operator",
+        );
+      }
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function checkClubCashing(browser, url) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
   try {
@@ -745,6 +819,8 @@ try {
   console.log("ok  landscape operator and victim rows at all three phone widths");
   await checkPhoneEndings(browser, hosted);
   console.log("ok  centered victory and defeat at 320px, 390px, 430px");
+  await checkRivalDoesNotStall(browser, hosted);
+  console.log("ok  rival automatically continues after operator results and warnings");
   await checkClubCashing(browser, hosted);
   console.log("ok  Club Circuit cashing and Trailer Park wording");
   await playThrough(browser, pathToFileURL(standalone).href, { offline: true });
