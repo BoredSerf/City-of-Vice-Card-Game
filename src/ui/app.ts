@@ -32,7 +32,6 @@ import type { Panel, Screen, Ui } from "./context.ts";
 import { fadeToOutcome, playOperatorFX, showVictoryWarning } from "./fx.ts";
 import { warmCardArt } from "./art.ts";
 import { recordAchievements, renderLobby } from "./lobby.ts";
-import { ALL_MAP_SITES, mapView } from "./map.ts";
 import { forcedPanel, renderPanel } from "./panel.ts";
 import {
   activationReason,
@@ -123,8 +122,6 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   let rivalTimer: (() => void) | null = null;
   let rivalWatchdog: (() => void) | null = null;
   let beforeTutorial: Session | null = null;
-  let mapDistrict: number = ALL_MAP_SITES;
-  let renderedMap = "";
   let previousTutorialHint: ReturnType<typeof tutorialHint> = null;
 
   const loaded = loadSession(storage);
@@ -265,7 +262,6 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       return;
     }
     renderBoard(ui, session);
-    refreshCityMap();
     syncHandNavigation();
     const forced = forcedPanel(session.game);
     if (forced) ui.panel = forced;
@@ -302,28 +298,10 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     }
   }
 
-  function refreshCityMap(): void {
-    const map = el(ui, "v-city-map");
-    const game = ui.session?.game;
-    const open = ui.screen === "game" && root.dataset.phoneView === "map" && !!game;
-    map.hidden = !open;
-    for (const toggle of root.querySelectorAll('[data-action="map-toggle"]')) {
-      toggle.setAttribute("aria-pressed", String(open));
-      toggle.setAttribute("aria-expanded", String(open));
-    }
-    if (!open) return;
-    const content = mapView(game, mapDistrict);
-    if (content !== renderedMap) {
-      map.innerHTML = content;
-      renderedMap = content;
-    }
-  }
-
-  function setPhoneView(view: "hand" | "board" | "operators" | "tools" | "map"): void {
+  function setPhoneView(view: "hand" | "board" | "operators" | "tools"): void {
     root.dataset.phoneView = view;
     for (const tab of root.querySelectorAll<HTMLButtonElement>('[data-action="phone-view"]'))
       tab.setAttribute("aria-pressed", String(tab.dataset.view === view));
-    refreshCityMap();
     syncHandNavigation();
   }
 
@@ -667,18 +645,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     // Screens.
     if (pressed === "phone-view") {
       const view = button.dataset.view;
-      if (view === "hand" || view === "board" || view === "operators" || view === "tools" || view === "map")
-        setPhoneView(view);
-      return;
-    }
-    if (pressed === "map-toggle") {
-      setPhoneView(root.dataset.phoneView === "map" ? "hand" : "map");
-      return;
-    }
-    if (pressed === "map-district" && Number.isInteger(id) && id >= 0 && id <= ALL_MAP_SITES) {
-      mapDistrict = id;
-      refreshCityMap();
-      focusOn(root.querySelector<HTMLElement>('[data-action="map-district"][data-id="' + id + '"]'));
+      if (view === "hand" || view === "board" || view === "operators" || view === "tools") setPhoneView(view);
       return;
     }
     if (pressed === "phone-card") {

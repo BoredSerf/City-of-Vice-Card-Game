@@ -3271,22 +3271,6 @@ select {
 #vice-smart:where([data-layout="mobile"]) .v-opening-caption strong {
   font-size: 14px;
 }
-#vice-smart:where([data-layout="mobile"]) .v-suit-legend {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px 8px;
-  padding: 8px 0;
-  font-size: 12px;
-}
-#vice-smart:where([data-layout="mobile"]) .v-suit-legend > span {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  min-height: 24px;
-}
-#vice-smart:where([data-layout="mobile"]) .v-phone-suit-guide {
-  display: block;
-}
 #vice-smart:where([data-layout="mobile"]) .v-decision-head {
   align-items: center;
 }
@@ -3540,10 +3524,6 @@ select {
 }
 #vice-smart:where([data-layout="mobile"]) #v-phone-jump .v-card-kind {
   color: inherit;
-}
-#vice-smart:where([data-layout="mobile"]) .v-phone-suit-guide summary {
-  min-height: 44px;
-  padding-block: 10px;
 }
 @media (max-width: 340px) {
   #vice-smart:where([data-layout="mobile"]) :is(.v-affected-card, .v-fx .v-fx-target) {
@@ -3944,4 +3924,63 @@ select {
 }
 #vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match label {
   font-size: 12px;
+}
+
+#vice-smart .v-symbol-legend {
+  display: grid;
+  gap: 10px;
+  padding: 5px 0 8px;
+}
+#vice-smart .v-symbol-group h3 {
+  color: #efd192;
+  font-size: 12px;
+  margin: 0 0 4px;
+}
+#vice-smart .v-symbol-group ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#vice-smart .v-symbol-group li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 3px 4px;
+  border: 1px solid #516454;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.18;
+}
+#vice-smart .v-symbol-art {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 26px;
+  color: #efd192;
+}
+#vice-smart .v-symbol-art:has(.v-symbol-zombie) {
+  flex-basis: auto;
+}
+#vice-smart .v-symbol-group small {
+  display: block;
+  color: #d7dece;
+  font-size: 10px;
+}
+#vice-smart .v-symbol-zombie {
+  font-size: 8px;
+  text-transform: uppercase;
+  font-weight: bold;
+  color: #d3f0c3;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 2px 4px;
+}
+@media (min-width: 760px) {
+  #vice-smart:not([data-layout="mobile"]) .v-symbol-group ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

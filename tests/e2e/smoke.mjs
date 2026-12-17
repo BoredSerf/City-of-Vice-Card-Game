@@ -7,8 +7,6 @@ import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium, errors } from "playwright";
-import { checkCityViews } from "./city-views.mjs";
-import { checkCityMap } from "./city-map.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const TYPES = {
@@ -383,14 +381,18 @@ async function checkPhone(browser, url) {
     await phoneTab("tools").click();
     assert.equal(await page.locator("#v-phone-tools").isVisible(), true);
     assert.equal(await page.locator("#v-rules").isVisible(), true);
-    const legend = page.locator(".v-phone-suit-guide");
+    const legend = page.locator("#v-symbol-guide");
+    assert.equal(await page.locator('[data-view="map"], [data-action="map-toggle"]').count(), 0);
+    assert.equal(await legend.locator("summary").textContent(), "Symbols");
     await legend.locator("summary").click();
     assert.deepEqual(
       await legend
-        .locator("#v-suit-legend .v-suit")
+        .locator("#v-symbol-legend .v-suit")
         .evaluateAll((icons) => icons.map((icon) => icon.getAttribute("aria-label"))),
       ["Leaf", "Crystal", "Powder"],
     );
+    assert.ok(await legend.getByText("Discard", { exact: true }).isVisible());
+    assert.ok(await legend.getByText("Zombie", { exact: true }).isVisible());
     const catalog = page.locator("#v-catalog");
     await catalog.locator("summary").click();
     const galleryCards = await catalog
@@ -845,6 +847,28 @@ async function checkRivalDoesNotStall(browser, url) {
   }
 }
 
+async function checkSymbolGuide(browser, url) {
+  const context = await browser.newContext({ viewport: { width: 320, height: 820 }, isMobile: true });
+  try {
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.locator('[data-action="opening"]').click();
+    await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+    await page.locator('[data-view="tools"]').click();
+    const guide = page.locator("#v-symbol-guide");
+    await guide.locator("summary").click();
+    assert.equal(await guide.locator(".v-suit").count(), 6);
+    assert.equal(await guide.locator(".v-crew-mark").count(), 8);
+    assert.ok(await guide.getByText("Legit business", { exact: true }).isVisible());
+    assert.ok(await guide.getByText("Killed portrait", { exact: true }).isVisible());
+    assert.ok(await guide.getByText("No cost or payout", { exact: true }).isVisible());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await page.locator('#v-city-map, [data-view="map"], [data-action="map-toggle"]').count(), 0);
+  } finally {
+    await context.close();
+  }
+}
+
 async function checkClubCashing(browser, url) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
   try {
@@ -946,20 +970,18 @@ const server = await serve(dist);
 const browser = await chromium.launch();
 try {
   const hosted = `http://127.0.0.1:${server.address().port}${SUBDIRECTORY}`;
-  await checkCityMap(browser, hosted);
-  console.log("ok  live city map      320px and desktop, transfers and legit acquisition");
   await playThrough(browser, hosted, { offline: false });
   console.log("ok  hosted build       " + hosted);
   await checkPhone(browser, hosted);
   console.log("ok  phone layouts      320px, 390px, 430px");
+  await checkSymbolGuide(browser, hosted);
+  console.log("ok  Symbols guide, all six resources and eight crews, no map tab");
   await checkSharpPhonePortraits(browser, hosted);
   console.log("ok  36 HD phone cards; focused loading and desktop fallback");
   await checkPhoneOperator(browser, hosted);
   console.log("ok  landscape operator and victim rows at all three phone widths");
   await checkZombieCards(browser, hosted);
   console.log("ok  zombie variants on verified kills, reloads and HD phone portraits");
-  await checkCityViews(browser, hosted);
-  console.log("ok  Tools, map, ownership transfer and zombie aftermath in one match");
   await checkPhoneEndings(browser, hosted);
   console.log("ok  centered victory and defeat at 320px, 390px, 430px");
   await checkRivalDoesNotStall(browser, hosted);

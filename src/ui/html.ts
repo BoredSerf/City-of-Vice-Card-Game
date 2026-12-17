@@ -40,6 +40,7 @@ const MARKS = {
   chill: '<path d="M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10Zm-2-8v4m-2-2h4"/>',
   any: '<path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/>',
   hand: '<rect x="4" y="7" width="12" height="14" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v12M10 11l2 3-2 3-2-3 2-3Z"/>',
+  cityBlocks: '<path d="M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z"/>',
   board: '<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-5h6v5M9 10h6"/>',
   tools:
     '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',

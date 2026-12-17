@@ -1,7 +1,6 @@
 /** Fills the game board from the current session. Reads state; never changes it. */
 import {
   CARDS,
-  CREW_NAMES,
   LEGIT_BUSINESSES_TO_WIN,
   TUTORIAL_CARDS,
   gameColors,
@@ -43,6 +42,7 @@ import {
 } from "./html.ts";
 import { drawReason, guidance, swapReason, tradeReason } from "./reasons.ts";
 import { cardView } from "./views.ts";
+import { symbolLegend } from "./symbols.ts";
 
 function setAction(ui: Ui, id: string, label: string, reason: string): void {
   const button = buttonEl(ui, id);
@@ -224,22 +224,7 @@ export function renderBoard(ui: Ui, session: Session): void {
   const goal = victoryTarget(game);
   const playerProgress = victoryProgress(game, p);
   const rivalProgress = victoryProgress(game, a);
-  el(ui, "v-suit-legend").innerHTML =
-    gameColors(game)
-      .map((c) => "<span>" + suit(c) + escapeHTML(resourceName(c)) + "</span>")
-      .join("") +
-    "<span>" +
-    mark("dealer") +
-    "Distributor</span><span>" +
-    mark("board") +
-    "Legit business</span><span>" +
-    mark("operator") +
-    "Operator</span>" +
-    (game.tutorial
-      ? ""
-      : CREW_NAMES.map((crew) => "<span><b>" + crewMark(crew) + "</b>" + escapeHTML(crew) + "</span>").join(
-          "",
-        ));
+  el(ui, "v-symbol-legend").innerHTML = symbolLegend(game);
   renderExpansionRace(ui, game);
   el(ui, "v-game-mode").textContent = game.tutorial
     ? "Tutorial · Leaf, Crystal & Powder"

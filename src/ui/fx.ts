@@ -128,9 +128,9 @@ export function playOperatorFX(ui: Ui, fx: OperatorFx, dismiss: () => void): voi
     escapeHTML(op.name) +
     " is discarded after use.</p>" +
     '<button type="button" id="v-fx-ok" class="v-button v-primary" data-action="operator-ok" disabled>OK</button>';
-  // Keep the result out of hidden board sections on phones and in the city map.
+  // Keep the result out of hidden board sections on phones.
   // render() has already moved this box to the game shell.
-  if (ui.root.dataset.layout !== "mobile" && ui.root.dataset.phoneView !== "map") {
+  if (ui.root.dataset.layout !== "mobile") {
     const actor = ui.root.querySelector('[data-card-id="' + fx.opId + '"][data-owner="' + fx.who + '"]');
     if (actor) actor.after(box);
     else
