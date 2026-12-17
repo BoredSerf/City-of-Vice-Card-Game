@@ -1068,7 +1068,9 @@ async function checkHandCrewSwap(browser, url) {
     const tracker = page.locator("#v-hand-crew-tracker");
     const rust = tracker.getByRole("group", { name: /The Rust Belt/ });
     assert.ok(await tracker.isVisible());
-    assert.ok(await tracker.getByRole("heading", { name: "Your active cards", exact: true }).isVisible());
+    assert.ok(
+      await tracker.getByRole("heading", { name: "Your active distributors", exact: true }).isVisible(),
+    );
     assert.ok(await rust.locator('[data-crew-mark="The Rust Belt"]').isVisible());
     assert.equal(await rust.locator(".v-suit").count(), 2);
     assert.equal(await tracker.locator('[data-id="24"]').count(), 0);
