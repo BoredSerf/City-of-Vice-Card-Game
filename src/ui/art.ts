@@ -6,6 +6,58 @@ import leon from "./art/vice-leon.webp";
 export const CARD_SHEETS = [sheet0, sheet1, sheet2] as const;
 export const LEON_ART = leon;
 
+// Native, uncropped card sources. Hosted builds fetch a master only for inspection;
+// the offline build inlines the same artwork.
+const FULL_ART = import.meta.glob<string>("./art/full/card-*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+// Intrinsic sizes reserve the right space before the browser decodes a master.
+const FULL_SIZE: readonly (readonly [number, number])[] = [
+  [340, 364],
+  [337, 364],
+  [724, 724],
+  [340, 358],
+  [337, 358],
+  [722, 724],
+  [340, 435],
+  [337, 435],
+  [723, 724],
+  [340, 370],
+  [337, 370],
+  [339, 370],
+  [700, 743],
+  [697, 743],
+  [699, 743],
+  [698, 745],
+  [693, 745],
+  [561, 701],
+  [696, 748],
+  [561, 701],
+  [696, 748],
+  [639, 815],
+  [636, 815],
+  [561, 701],
+  [686, 759],
+  [690, 759],
+  [682, 759],
+  [686, 761],
+  [687, 761],
+  [683, 761],
+  [679, 768],
+  [681, 768],
+  [677, 768],
+  [561, 701],
+  [850, 1062],
+  [663, 782],
+];
+export const fullArt = (id: number): { url: string; width: number; height: number } | undefined => {
+  const url = FULL_ART["./art/full/card-" + id + ".webp"];
+  const size = FULL_SIZE[id];
+  return url && size ? { url, width: size[0], height: size[1] } : undefined;
+};
+
 const UNDEAD_ART = import.meta.glob<string>("./art/undead/card-*.webp", {
   eager: true,
   import: "default",

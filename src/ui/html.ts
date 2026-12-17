@@ -1,7 +1,7 @@
 /** Markup primitives shared by every screen. None of them read game state. */
 import { COLORS, RUST_BELT, resourceName } from "../engine/index.ts";
 import type { Card, CostColor } from "../engine/index.ts";
-import { CARD_SHEETS, LEON_ART, undeadArt } from "./art.ts";
+import { CARD_SHEETS, LEON_ART, fullArt, undeadArt } from "./art.ts";
 
 export type Swatch = CostColor | "Operator";
 
@@ -249,8 +249,24 @@ function portraitTile(id: number): { x: number; y: number; w: number; h: number;
 
 /** Show the entire native illustration, clipping only the neighboring atlas tiles. */
 export function fullCardPortrait(c: Card, zombie = false): string {
-  const art = (zombie ? undeadArt(c.id) : undefined) ?? (c.id === 34 ? LEON_ART : undefined);
-  if (art) return '<img class="v-full-card-portrait" src="' + escapeHTML(art) + '" alt="" draggable="false">';
+  const alternate = zombie ? undeadArt(c.id) : undefined;
+  const master = fullArt(c.id);
+  if (!alternate && master)
+    return (
+      '<img class="v-full-card-portrait" src="' +
+      escapeHTML(master.url) +
+      '" width="' +
+      master.width +
+      '" height="' +
+      master.height +
+      '" alt="" draggable="false">'
+    );
+  if (alternate || c.id === 34)
+    return (
+      '<img class="v-full-card-portrait" src="' +
+      escapeHTML(alternate ?? LEON_ART) +
+      '" alt="" draggable="false">'
+    );
   const { x, y, w, h, art: atlas } = portraitTile(c.id);
   return (
     '<svg class="v-full-card-portrait" width="' +

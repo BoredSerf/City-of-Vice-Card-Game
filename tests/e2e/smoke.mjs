@@ -595,13 +595,15 @@ async function checkPhoneOperator(browser, url) {
       await page.getByRole("button", { name: "Hand", exact: true }).click();
       const choice = page.locator('#v-hand [data-action="inspect"][data-id="1"]');
       await choice.click();
-      const fullArt = page.locator("#v-decision svg.v-full-card-portrait");
-      assert.ok(await fullArt.isVisible());
-      assert.equal(await fullArt.getAttribute("preserveAspectRatio"), "xMidYMid meet");
-      assert.equal(await fullArt.locator("svg").getAttribute("overflow"), "hidden");
-      const [, , nativeWidth, nativeHeight] = (await fullArt.getAttribute("viewBox")).split(" ").map(Number);
+      const fullArt = page.locator("#v-decision img.v-full-card-portrait");
+      await fullArt.waitFor({ state: "visible" });
+      const nativeSize = await fullArt.evaluate(async (image) => {
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      });
+      assert.deepEqual(nativeSize, [337, 364], "use the original uncropped card, not the compressed atlas");
       const fitted = await fullArt.boundingBox();
-      assert.ok(fitted && Math.abs(fitted.width / fitted.height - nativeWidth / nativeHeight) < 0.02);
+      assert.ok(fitted && Math.abs(fitted.width / fitted.height - nativeSize[0] / nativeSize[1]) < 0.02);
       for (const name of ["Type", "Resource", "Activation cost", "Income"]) {
         assert.ok(await page.locator(".v-inspect-stats").getByText(name, { exact: true }).isVisible());
       }
@@ -1056,12 +1058,12 @@ async function checkHandCrewSwap(browser, url) {
       const g = s.game;
       g.phase = "play";
       g.players[0].active = [12, 13];
-      g.players[0].hand = [14];
+      g.players[0].hand = [14, 24];
       Object.assign(g.players[0].res, { Green: 4, Black: 2, Yellow: 2 });
       g.players[1].active = [0];
       g.players[1].hand = [];
       g.discard = [];
-      g.deck = Array.from({ length: 36 }, (_, id) => id).filter((id) => ![0, 12, 13, 14].includes(id));
+      g.deck = Array.from({ length: 36 }, (_, id) => id).filter((id) => ![0, 12, 13, 14, 24].includes(id));
       localStorage.setItem(key, JSON.stringify(s));
     }, saveKey);
     await page.reload();
@@ -1069,8 +1071,11 @@ async function checkHandCrewSwap(browser, url) {
     const swap = page.locator("#v-swap");
     const tab = (v) => page.locator('.v-phone-nav [data-view="' + v + '"]');
     assert.equal(await swap.isVisible(), false, "two active crew members do not unlock Swap");
+    const cap = page.locator("#v-distributor-limit");
+    assert.equal(await cap.isVisible(), false);
     await page.locator('#v-hand [data-action="activate"][data-id="14"]').click();
     assert.equal(await page.locator("#v-hand-crew-action #v-swap").isEnabled(), true);
+    assert.match(await cap.innerText(), /3\/3 distributor slots full.*Activate a legit business for 3 more/);
     await swap.click();
     assert.match(await text(page, "#v-decision"), /swap one of your active distributors/);
     await tab("tools").click();
@@ -1089,6 +1094,10 @@ async function checkHandCrewSwap(browser, url) {
     assert.equal(game.players[0].res.Green, 3);
     assert.equal(game.players[0].res.Black, 1);
     assert.equal(await swap.isVisible(), false, "breaking the crew hides Swap again");
+    await page.locator('#v-hand [data-action="activate"][data-id="24"]').click();
+    await page.locator('[data-action="generic-pick"][data-color="Green"]').click();
+    await page.locator('[data-action="generic-confirm"]').click();
+    assert.equal(await cap.isVisible(), false, "a legit business opens three slots and clears the cue");
   } finally {
     await page.close();
   }

@@ -104,6 +104,16 @@ function renderExpansionRace(ui: Ui, game: GameState): void {
   const legitGoal = game.tutorial ? 0 : LEGIT_BUSINESSES_TO_WIN;
   const dealerGoal = victoryTarget(game) - legitGoal;
   box.dataset.tutorial = String(!!game.tutorial);
+  const player = game.players[0];
+  const limit = capacity(player);
+  const owned = illegalCount(player);
+  const limitCue = el(ui, "v-distributor-limit");
+  const blocked = game.winner === null && owned >= limit && limit < 24;
+  limitCue.hidden = !blocked;
+  const text = blocked
+    ? owned + "/" + limit + " distributor slots full. Activate a legit business for 3 more."
+    : "";
+  if (limitCue.textContent !== text) limitCue.textContent = text;
   box.innerHTML =
     '<span class="v-desktop-word v-expansion-label">Expansion</span>' +
     '<span class="v-phone-only" aria-hidden="true"></span><span class="v-phone-race-key">' +

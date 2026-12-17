@@ -4141,3 +4141,18 @@ select {
   font-size: 23px;
   cursor: pointer;
 }
+
+/* Keep the capacity warning with the progress gauges, above the phone tabs. */
+#vice-smart .v-distributor-limit:not([hidden]) {
+  margin: 0;
+  padding: 5px 8px;
+  border-inline-start: 3px solid #d6ad68;
+  border-radius: 4px;
+  color: #f5e5bd;
+  background: #344031;
+  font-size: 12px;
+  font-weight: 650;
+}
+#vice-smart:where([data-layout="mobile"]) .v-distributor-limit {
+  order: 2;
+}
