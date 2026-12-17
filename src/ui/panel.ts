@@ -23,6 +23,8 @@ import type { Panel, Ui } from "./context.ts";
 import {
   crewMark,
   abilityLabel,
+  operatorBadge,
+  operatorIcon,
   blockedAttr,
   costText,
   costTokens,
@@ -309,7 +311,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
       const targets = rival.active.map(card).filter((c) => c.type === "illegal");
       return {
         heading: "Choose a target · " + op.biz,
-        phoneText: "Pick a rival. Each row shows the cost.",
+        phoneText: abilityLabel(op) + ". Pick a target to see the cost.",
         text:
           op.name +
           ". Select a rival distributor below. Each choice shows the ability cost" +
@@ -408,7 +410,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
           '"' +
           blockedAttr(reason) +
           ">" +
-          phoneLabel("Pay " + costText(cost) + " & use operator", "activate", undefined, "Use") +
+          phoneLabel("Pay " + costText(cost) + " & use operator", operatorIcon(op), undefined, "Use") +
           "</button></div>" +
           (reason ? '<p class="v-block-reason">' + escapeHTML(reason) + "</p>" : ""),
       };
@@ -446,7 +448,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
           (activationCost(c, p).length ? costTokens(c.cost) : "Free with The Burbs") +
           (c.type === "operator"
             ? "<p>" +
-              abilityLabel(c) +
+              operatorBadge(c, true) +
               ". After activation, pay " +
               (c.ability === "buy" ? "twice the target’s cost." : "the target’s cost.") +
               "</p>"

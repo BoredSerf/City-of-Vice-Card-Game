@@ -12,7 +12,7 @@ import {
 import type { Card, GameState, Side } from "../engine/index.ts";
 import {
   crewMark,
-  abilityLabel,
+  operatorBadge,
   actionCell,
   colorStyle,
   cardKind,
@@ -75,7 +75,7 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
         ? hasCrewBonus(game.players[who], "Arts District")
           ? '<span class="v-desktop-word">Required for expansion victory</span>' + phoneOnly(mark("board"))
           : '<span class="v-desktop-word">+3 distributor slots</span>' + phoneOnly(mark("board") + " +3")
-        : phoneLabel(abilityLabel(c), "target");
+        : operatorBadge(c, true);
   let content =
     '<div class="v-type-strip"><span class="v-desktop-word v-kind-name"><span aria-hidden="true">' +
     cardKind(c) +
@@ -104,6 +104,7 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
     content +=
       '<span class="v-namebar">' +
       escapeHTML(c.name) +
+      (zone === "operator" ? phoneOnly(operatorBadge(c)) : "") +
       "</span>" +
       portrait(c, isZombie(game, c.id)) +
       '<span class="v-biz">' +

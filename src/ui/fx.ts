@@ -4,7 +4,7 @@ import type { OperatorFx } from "../engine/index.ts";
 import type { Session } from "../app/storage.ts";
 import { buttonEl, el, focusOn, prefersReducedMotion, scrollTo } from "./context.ts";
 import type { Ui } from "./context.ts";
-import { escapeHTML, phoneOnly, portrait } from "./html.ts";
+import { escapeHTML, operatorGlyph, phoneOnly, portrait } from "./html.ts";
 
 /**
  * Announces, once per side, that an empire has reached 11 businesses.
@@ -100,6 +100,7 @@ export function playOperatorFX(ui: Ui, fx: OperatorFx, dismiss: () => void): voi
     '<p class="v-fx-owner">' +
     (fx.who === 0 ? "Your operator" : "Rival operator") +
     "</p><h2>" +
+    operatorGlyph(op) +
     FX_TITLES[kind] +
     '</h2><div class="v-fx-operator">' +
     portrait(op) +

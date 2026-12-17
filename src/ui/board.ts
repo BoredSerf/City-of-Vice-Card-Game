@@ -29,6 +29,7 @@ import type { Ui } from "./context.ts";
 import {
   crewMark,
   cardKind,
+  operatorBadge,
   colorStyle,
   escapeHTML,
   mark,
@@ -168,7 +169,11 @@ export function renderCatalog(ui: Ui): void {
         escapeHTML(c.name) +
         "</strong>" +
         token(c.color) +
-        (c.type === "illegal" ? phoneOnly(crewMark(c.crew)) : phoneOnly(cardKind(c))) +
+        (c.type === "illegal"
+          ? phoneOnly(crewMark(c.crew))
+          : c.type === "operator"
+            ? operatorBadge(c)
+            : phoneOnly(cardKind(c))) +
         '<span class="v-secondary v-desktop-word">' +
         escapeHTML(c.type === "illegal" ? c.crew : typeLabel(c)) +
         "</span></span></button>",

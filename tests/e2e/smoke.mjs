@@ -869,6 +869,59 @@ async function checkSymbolGuide(browser, url) {
   }
 }
 
+async function checkOperatorSymbols(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 320, height: 840 }, isMobile: true });
+  try {
+    await page.goto(url);
+    await page.locator("#v-layout").selectOption("mobile");
+    await page.locator('[data-action="opening"]').click();
+    const nightShift = page.locator('.v-opening-crew-head [data-crew-mark="Night Shift"] path');
+    assert.match(await nightShift.getAttribute("d"), /^M10 6a2/);
+    await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+    await page.evaluate(() => {
+      const key = "city-of-vice-save-v1";
+      const saved = JSON.parse(localStorage.getItem(key));
+      const g = saved.game;
+      g.phase = "play";
+      g.players[0].active = [0, 31];
+      g.players[0].hand = [30, 32, 34];
+      g.players[1].active = [22];
+      g.players[1].hand = [];
+      g.discard = [];
+      g.deck = Array.from({ length: 36 }, (_, i) => i).filter((id) => ![0, 22, 30, 31, 32, 34].includes(id));
+      localStorage.setItem(key, JSON.stringify(saved));
+    });
+    await page.reload();
+    await page.locator('[data-action="resume"]').click();
+    const shapes = new Set();
+    for (const [id, effect] of [
+      [30, "kill"],
+      [32, "coerce"],
+      [34, "buy"],
+    ]) {
+      const mark = page
+        .locator('#v-hand [data-card-id="' + id + '"] [data-operator-effect="' + effect + '"]:visible')
+        .first();
+      assert.ok(await mark.isVisible());
+      shapes.add(await mark.locator("path").first().getAttribute("d"));
+    }
+    assert.equal(shapes.size, 3, "each effect has its own shape");
+    await page.locator('[data-view="operators"]').click();
+    const hitman = page.locator('#v-operators [data-card-id="31"] .v-operator-effect:visible');
+    assert.equal(await hitman.innerText(), "Kill");
+    assert.equal(await hitman.locator('[data-operator-effect="kill"]').isVisible(), true);
+    await page.locator('[data-view="tools"]').click();
+    const legend = page.locator("#v-symbol-guide");
+    await legend.locator("summary").click();
+    for (const title of ["Hitman", "Ruffian", "Fixer", "Swap"]) {
+      assert.ok(await legend.getByText(title, { exact: true }).isVisible());
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkClubCashing(browser, url) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
   try {
@@ -974,6 +1027,8 @@ try {
   console.log("ok  hosted build       " + hosted);
   await checkPhone(browser, hosted);
   console.log("ok  phone layouts      320px, 390px, 430px");
+  await checkOperatorSymbols(browser, hosted);
+  console.log("ok  Coat Check and distinct operator symbols");
   await checkSymbolGuide(browser, hosted);
   console.log("ok  Symbols guide, all six resources and eight crews, no map tab");
   await checkSharpPhonePortraits(browser, hosted);

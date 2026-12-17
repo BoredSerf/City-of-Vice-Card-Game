@@ -26,7 +26,7 @@ const CREW_MARKS: Readonly<Record<string, string>> = {
   "The Burbs": '<path d="M3 14V9a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v5H3Zm8 0v6m3-11V5h7v4h-7"/>',
   Pipeline:
     '<path d="M21 4.5 17.5 8 15 5.5 18.5 2a6 6 0 0 0-7.6 7L3.5 16.5a2.8 2.8 0 0 0 4 4L15 13a6 6 0 0 0 6-8.5Z"/>',
-  "Night Shift": '<path d="M7 21V6a3 3 0 0 1 3-3h6m0 0 4 4H12l4-4Zm-2 7-1 2m5-2 1 2M4 21h6"/>',
+  "Night Shift": '<path d="M10 6a2 2 0 1 1 3 2c-1 1-1 2-1 3l8 4a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2l8-4"/>',
   "Arts District": '<path d="m10 12 7-8c2-2 4 0 2 2l-7 8m-2-2c-4 0-3 4-7 7 5 0 9-1 9-5l-2-2z"/>',
   "Hill Country": '<path d="M3 19l7-13 5 9 3-6 4 10H3Zm5-9 2 2 2-2"/>',
 };
@@ -52,6 +52,11 @@ const MARKS = {
   end: '<path d="m4 5 10 7L4 19V5Zm13 0h3v14h-3z"/>',
   waiting: '<path d="M6 3h12m-12 18h12M7 3c0 5 1 7 5 9-4 2-5 4-5 9m10-18c0 5-1 7-5 9 4 2 5 4 5 9"/>',
   draw: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8m-4-4h8"/>',
+  hitman:
+    '<path d="M12 3a7 7 0 0 0-4 13v4h8v-4a7 7 0 0 0-4-13Zm-2 14v3m4-3v3"/><circle cx="9" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="11" r="1.1" fill="currentColor" stroke="none"/><path d="m11.5 14 .5-1 .5 1"/>',
+  bounce: '<path d="M19 12v7h-9v-9h5M4 9l3-3 3 3M7 6v5a5 5 0 0 0 5 5h2"/>',
+  take: '<path d="M14 5h6v14h-6M4 12h12m-4-4 4 4-4 4"/>',
+  swapCards: '<path d="M3 4h5v6H3zm13 10h5v6h-5zM11 7h9m-3-3 3 3-3 3m-4 7H4m3-3-3 3 3 3"/>',
   discard: '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
   cash: '<circle cx="12" cy="12" r="8"/><path d="M12 6v12m3-9h-5a1.5 1.5 0 0 0 0 3h4a1.5 1.5 0 0 1 0 3H9"/>',
   activate: '<path d="M12 20V5m-6 6 6-6 6 6"/>',
@@ -115,14 +120,14 @@ export const phoneLabel = (text: string, icon: PhoneMark, amount?: number | stri
   );
 
 export const cardKind = (c: Card): string => {
-  const label = typeLabel(c);
+  const label = typeLabel(c) + (c.type === "operator" ? ": " + abilityLabel(c) : "");
   return (
     '<span class="v-card-kind" role="img" aria-label="' +
     escapeHTML(label) +
     '" title="' +
     escapeHTML(label) +
     '">' +
-    mark(c.type === "legit" ? "board" : c.type === "operator" ? "operator" : "dealer") +
+    (c.type === "operator" ? operatorGlyph(c) : mark(c.type === "legit" ? "board" : "dealer")) +
     "</span>"
   );
 };
@@ -186,6 +191,30 @@ const ABILITY_LABELS = {
   buy: "Take a distributor",
 } as const;
 export const abilityLabel = (op: Card): string => (op.ability ? ABILITY_LABELS[op.ability] : "");
+
+export const OPERATOR_EFFECTS = {
+  kill: { icon: "hitman", name: "Hitman", verb: "Kill" },
+  coerce: { icon: "bounce", name: "Ruffian", verb: "Bounce" },
+  buy: { icon: "take", name: "Fixer", verb: "Take" },
+} as const;
+
+export const operatorIcon = (op: Card): PhoneMark =>
+  op.ability ? OPERATOR_EFFECTS[op.ability].icon : "operator";
+
+export const operatorGlyph = (op: Card): string =>
+  '<span class="v-operator-glyph" data-operator-effect="' +
+  (op.ability ?? "") +
+  '" aria-hidden="true">' +
+  mark(operatorIcon(op)) +
+  "</span>";
+
+export const operatorBadge = (op: Card, long = false): string =>
+  '<span class="v-operator-effect" title="' +
+  escapeHTML(typeLabel(op) + ": " + abilityLabel(op)) +
+  '">' +
+  operatorGlyph(op) +
+  escapeHTML(long ? abilityLabel(op) : op.ability ? OPERATOR_EFFECTS[op.ability].verb : "") +
+  "</span>";
 
 export const blockedAttr = (reason: unknown): string => (reason ? " disabled" : "");
 

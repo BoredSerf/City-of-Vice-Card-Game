@@ -3984,3 +3984,33 @@ select {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+#vice-smart .v-operator-glyph {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+#vice-smart .v-operator-effect {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+#vice-smart .v-operator-effect .v-mark {
+  width: 15px;
+  height: 15px;
+}
+#vice-smart .v-fx h2 > .v-operator-glyph {
+  margin-inline-end: 5px;
+}
+#vice-smart:where([data-layout="mobile"]) #v-operators .v-namebar {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+}
+#vice-smart:where([data-layout="mobile"]) #v-operators .v-namebar > .v-phone-only {
+  display: flex;
+  font-size: 11px;
+  margin-top: 2px;
+  white-space: nowrap;
+}

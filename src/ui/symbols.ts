@@ -1,6 +1,6 @@
 import { CREW_NAMES, gameColors, resourceName } from "../engine/index.ts";
 import type { GameState } from "../engine/index.ts";
-import { crewMark, escapeHTML, mark, suit } from "./html.ts";
+import { crewMark, escapeHTML, mark, OPERATOR_EFFECTS, suit } from "./html.ts";
 import type { PhoneMark } from "./html.ts";
 
 type Entry = readonly [art: string, label: string, description?: string];
@@ -44,6 +44,11 @@ export function symbolLegend(game: GameState): string {
       action("operator", "Operator", "One-time ability"),
       ['<span class="v-symbol-zombie">Zombie</span>', "Killed portrait"],
     ]) +
+    group("Operator effects", [
+      action(OPERATOR_EFFECTS.kill.icon, OPERATOR_EFFECTS.kill.name, "Kill a distributor"),
+      action(OPERATOR_EFFECTS.coerce.icon, OPERATOR_EFFECTS.coerce.name, "Bounce a crew"),
+      action(OPERATOR_EFFECTS.buy.icon, OPERATOR_EFFECTS.buy.name, "Take a distributor"),
+    ]) +
     group("Moves", [
       action("income", "Collect", "Take income"),
       action("draw", "Draw", "Pay for a card"),
@@ -51,7 +56,7 @@ export function symbolLegend(game: GameState): string {
       action("cash", "Cash", "Card for resources"),
       action("discard", "Discard", "No cost or payout"),
       action("trade", "Trade", "Exchange resources"),
-      action("dealer", "Swap", "Swap distributors"),
+      action("swapCards", "Swap", "Swap distributors"),
       action("target", "Targets", "Choose a rival"),
       action("end", "End", "Pass the turn"),
       action("waiting", "Wait", "Rival’s turn"),
