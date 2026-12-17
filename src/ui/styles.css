@@ -2922,7 +2922,7 @@ select {
   flex: none;
   vertical-align: middle;
 }
-#vice-smart:where([data-layout="mobile"]) .v-suit {
+#vice-smart .v-suit {
   display: inline-grid;
   width: 24px;
   height: 24px;
@@ -2933,11 +2933,10 @@ select {
   border-radius: 6px;
   flex: none;
 }
-#vice-smart:where([data-layout="mobile"])
-  .v-suit:is([style*="#eee9d9"], [style*="#dfbd3c"], [style*="#9a917d"]) {
+#vice-smart .v-suit:is([style*="#eee9d9"], [style*="#dfbd3c"], [style*="#9a917d"]) {
   color: #24251f;
 }
-#vice-smart:where([data-layout="mobile"]) :is(.v-suit, .v-card-kind) .v-mark {
+#vice-smart :is(.v-suit, .v-card-kind) .v-mark {
   width: 16px;
   height: 16px;
 }
@@ -3624,10 +3623,7 @@ select {
 }
 
 /* Separate expansion requirements at a glance, including on the rival's turn. */
-#vice-smart:where([data-layout="mobile"]) .v-main > .v-race {
-  display: none;
-}
-#vice-smart:where([data-layout="mobile"]) #v-phone-race {
+#vice-smart #v-expansion-race {
   order: 2;
   display: grid;
   grid-template-columns: max-content minmax(0, 1.45fr) minmax(0, 1fr);
@@ -3638,44 +3634,44 @@ select {
   border-bottom: 1px solid #556957;
   background: #18271f;
 }
-#vice-smart:where([data-layout="mobile"]) #v-phone-race[data-tutorial="true"] {
+#vice-smart #v-expansion-race[data-tutorial="true"] {
   grid-template-columns: max-content minmax(0, 1fr);
 }
-#vice-smart:where([data-layout="mobile"]) .v-phone-race-key {
+#vice-smart .v-phone-race-key {
   display: flex;
   align-items: center;
   gap: 3px;
   font-size: 11px;
   font-weight: 700;
 }
-#vice-smart:where([data-layout="mobile"]) .v-phone-race-key .v-mark {
+#vice-smart .v-phone-race-key .v-mark {
   width: 14px;
   height: 14px;
 }
-#vice-smart:where([data-layout="mobile"]) .v-phone-race-side {
+#vice-smart .v-phone-race-side {
   font-size: 11px;
   font-weight: 700;
 }
-#vice-smart:where([data-layout="mobile"]) .v-phone-gauge {
+#vice-smart .v-phone-gauge {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 5px;
   min-width: 0;
 }
-#vice-smart:where([data-layout="mobile"]) .v-phone-gauge strong {
+#vice-smart .v-phone-gauge strong {
   min-width: 23px;
   text-align: right;
   font-size: 12px;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
-#vice-smart:where([data-layout="mobile"]) .v-phone-gauge-track {
+#vice-smart .v-phone-gauge-track {
   display: grid;
   grid-template-columns: repeat(var(--v-gauge-units), minmax(0, 1fr));
   gap: 2px;
 }
-#vice-smart:where([data-layout="mobile"]) .v-phone-gauge .v-pip {
+#vice-smart .v-phone-gauge .v-pip {
   display: block;
   width: auto;
   height: 7px;
@@ -3684,14 +3680,74 @@ select {
   border-radius: 2px;
   background: #314437;
 }
-#vice-smart:where([data-layout="mobile"]) .v-dealer-gauge .v-pip.on {
+#vice-smart .v-dealer-gauge .v-pip.on {
   border-color: #edd083;
   background: #edd083;
 }
-#vice-smart:where([data-layout="mobile"]) .v-legit-gauge .v-pip.on {
+#vice-smart .v-legit-gauge .v-pip.on {
   border-color: #79d0b5;
   background: #79d0b5;
 }
-#vice-smart:where([data-layout="mobile"]) .v-phone-gauge.is-full strong {
+#vice-smart .v-phone-gauge.is-full strong {
   color: #b6ebd0;
+}
+
+/* Desktop uses the phone's gauges and symbols with room for the full labels. */
+#vice-smart:where(:not([data-layout="mobile"])) #v-expansion-race {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  grid-template-columns: minmax(70px, 0.5fr) minmax(0, 2.15fr) minmax(0, 1.15fr);
+  gap: 6px clamp(12px, 3vw, 36px);
+  margin: 0 0 17px;
+  padding: 11px 16px;
+  border: 1px solid #536c5a;
+  border-radius: 8px;
+}
+#vice-smart:where(:not([data-layout="mobile"])) #v-expansion-race[data-tutorial="true"] {
+  grid-template-columns: minmax(70px, 0.5fr) minmax(0, 3.3fr);
+}
+#vice-smart:where(:not([data-layout="mobile"]))
+  :is(.v-phone-race-key, .v-phone-race-side, .v-expansion-label) {
+  font-weight: 700;
+  font-size: 13px;
+}
+#vice-smart:where(:not([data-layout="mobile"])) .v-expansion-label {
+  color: #b8c5b7;
+}
+#vice-smart:where(:not([data-layout="mobile"])) :is(.v-phone-race-key, .v-phone-race-side) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#vice-smart:where(:not([data-layout="mobile"])) .v-phone-race-side .v-mark {
+  width: 16px;
+  height: 16px;
+}
+#vice-smart:where(:not([data-layout="mobile"])) .v-phone-gauge strong {
+  min-width: 30px;
+  font-size: 14px;
+}
+#vice-smart:where(:not([data-layout="mobile"])) .v-phone-gauge-track {
+  gap: 4px;
+}
+#vice-smart:where(:not([data-layout="mobile"])) .v-phone-gauge .v-pip {
+  height: 10px;
+}
+#vice-smart:where(:not([data-layout="mobile"]))
+  :is(.v-token-desktop, .v-kind-name, .v-button .v-desktop-word:has(> .v-mark)) {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+#vice-smart:where(:not([data-layout="mobile"])) .v-suit {
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+}
+#vice-smart:where(:not([data-layout="mobile"]))
+  :is(.v-suit, .v-kind-name, .v-button .v-desktop-word)
+  .v-mark {
+  width: 13px;
+  height: 13px;
 }

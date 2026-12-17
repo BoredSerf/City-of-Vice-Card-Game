@@ -76,7 +76,9 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
           : '<span class="v-desktop-word">+3 distributor slots</span>' + phoneOnly(mark("board") + " +3")
         : phoneLabel(abilityLabel(c), "target");
   let content =
-    '<div class="v-type-strip"><span class="v-desktop-word">' +
+    '<div class="v-type-strip"><span class="v-desktop-word v-kind-name"><span aria-hidden="true">' +
+    cardKind(c) +
+    "</span>" +
     typeLabel(c) +
     "</span>" +
     phoneOnly(cardKind(c)) +
@@ -203,7 +205,9 @@ export function cashResourcePicker(
 export function forcedLegitCardView(game: GameState, id: number): string {
   const c = card(id);
   let content =
-    '<div class="v-type-strip"><span class="v-desktop-word">' +
+    '<div class="v-type-strip"><span class="v-desktop-word v-kind-name"><span aria-hidden="true">' +
+    cardKind(c) +
+    "</span>" +
     typeLabel(c) +
     "</span>" +
     phoneOnly(cardKind(c)) +

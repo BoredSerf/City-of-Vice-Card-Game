@@ -87,6 +87,7 @@ export const phoneOnly = (content: string): string => '<span class="v-phone-only
 
 export const phoneLabel = (text: string, icon: PhoneMark, amount?: number | string, short?: string): string =>
   '<span class="v-desktop-word">' +
+  (short ? mark(icon) : "") +
   escapeHTML(text) +
   "</span>" +
   phoneOnly(
@@ -126,7 +127,9 @@ const tokenContent = (color: CostColor, value?: string): string => {
   const amount = label.match(/[+−-]?\d+/)?.[0];
   return (
     '<span class="v-token-desktop">' +
-    dot(color) +
+    '<span aria-hidden="true">' +
+    suit(color) +
+    "</span>" +
     escapeHTML(label) +
     "</span>" +
     phoneOnly(suit(color) + (amount ? '<span class="v-phone-number">' + escapeHTML(amount) + "</span>" : ""))

@@ -410,7 +410,9 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   expect(buttons.slice(0, 2).map((b) => b.textContent)).toEqual(["New game", "Tutorial"]);
   click('[data-action="tutorial"]');
   expect(text("#v-game-mode")).toContain("Tutorial");
-  expect(text("#v-game-goal")).toBe("First to 6 active distributors wins");
+  expect(find('[role="progressbar"][aria-label="You: distributors"]')?.getAttribute("aria-valuemax")).toBe(
+    "6",
+  );
   expect(document.querySelectorAll("#v-resources .v-resource")).toHaveLength(3);
   expect(text("#v-resources")).not.toContain("Tar");
   expect(find("#v-end.v-tutorial-focus")).not.toBeNull();
@@ -423,7 +425,7 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   const starterColor = card(practice.players[0].active[0]!).color;
   const matching = practice.players[0].hand.find((id) => card(id).color === starterColor)!;
   click(`#v-hand [data-action="activate"][data-id="${matching}"]`);
-  expect(text("#v-player-score")).toBe("2 / 6");
+  expect(text('[role="progressbar"][aria-label="You: distributors"] strong')).toBe("2/6");
   expect(find("#v-end.v-tutorial-focus")).not.toBeNull();
   click("#v-end");
   untilPlayerTurn();
@@ -442,7 +444,7 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   expect(handIds()).not.toContain(lesson.cashId);
   expect(text("#v-tutorial-tip-title")).toContain("third business");
   click(`#v-hand [data-action="activate"][data-id="${lesson.activateId}"].v-tutorial-focus`);
-  expect(text("#v-player-score")).toBe("3 / 6");
+  expect(text('[role="progressbar"][aria-label="You: distributors"] strong')).toBe("3/6");
   expect(find("#v-tutorial-done[open]")).toBeNull();
   click("#v-end.v-tutorial-focus");
   untilPlayerTurn();
@@ -458,7 +460,7 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   click(`#v-hand [data-action="activate"][data-id="${lesson.legitId}"].v-tutorial-focus`);
   click('[data-action="generic-pick"].v-tutorial-focus');
   click('[data-action="generic-confirm"].v-tutorial-focus');
-  expect(text("#v-player-score")).toBe("3 / 6");
+  expect(text('[role="progressbar"][aria-label="You: distributors"] strong')).toBe("3/6");
   expect(find("#v-tutorial-done[open]")).not.toBeNull();
   expect(shown("#v-tutorial-tip")).toBe(false);
   click('[data-action="tutorial-continue"]');

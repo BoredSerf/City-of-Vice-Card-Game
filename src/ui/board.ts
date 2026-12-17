@@ -30,7 +30,6 @@ import {
   CREW_SYMBOLS,
   cardKind,
   colorStyle,
-  dot,
   escapeHTML,
   mark,
   phoneLabel,
@@ -97,21 +96,28 @@ function progressGauge(
   );
 }
 
-function renderPhoneRace(ui: Ui, game: GameState): void {
-  const box = el(ui, "v-phone-race");
+function renderExpansionRace(ui: Ui, game: GameState): void {
+  const box = el(ui, "v-expansion-race");
   const legitGoal = game.tutorial ? 0 : LEGIT_BUSINESSES_TO_WIN;
   const dealerGoal = victoryTarget(game) - legitGoal;
   box.dataset.tutorial = String(!!game.tutorial);
   box.innerHTML =
-    '<span aria-hidden="true"></span><span class="v-phone-race-key">' +
+    '<span class="v-desktop-word v-expansion-label">Expansion</span>' +
+    '<span class="v-phone-only" aria-hidden="true"></span><span class="v-phone-race-key">' +
     mark("dealer") +
     "Distributors</span>" +
-    (legitGoal ? '<span class="v-phone-race-key">' + mark("board") + "Legit biz</span>" : "") +
+    (legitGoal
+      ? '<span class="v-phone-race-key">' +
+        mark("board") +
+        '<span class="v-phone-only">Legit biz</span><span class="v-desktop-word">Legit businesses</span></span>'
+      : "") +
     game.players
       .map((player, index) => {
         const side = index === 0 ? "You" : "Rival";
         return (
-          '<span class="v-phone-race-side">' +
+          '<span class="v-phone-race-side"><span class="v-desktop-word">' +
+          mark(index === 0 ? "player" : "rival") +
+          "</span>" +
           side +
           "</span>" +
           progressGauge(side, "distributors", illegalCount(player), dealerGoal) +
@@ -233,21 +239,12 @@ export function renderBoard(ui: Ui, session: Session): void {
       : CREW_NAMES.map(
           (crew) => "<span><b>" + escapeHTML(CREW_SYMBOLS[crew]) + "</b>" + escapeHTML(crew) + "</span>",
         ).join(""));
-  renderPhoneRace(ui, game);
+  renderExpansionRace(ui, game);
   el(ui, "v-game-mode").textContent = game.tutorial
     ? "Tutorial · Leaf, Crystal & Powder"
     : "36-card base game";
-  el(ui, "v-game-goal").textContent = game.tutorial
-    ? "First to " + victoryTarget(game) + " active distributors wins"
-    : "Win with 12 businesses, including 3 legit businesses";
   el(ui, "v-standard-rules").hidden = game.tutorial === true;
   el(ui, "v-tutorial-rules").hidden = game.tutorial !== true;
-  el(ui, "v-player-score-label").textContent = game.tutorial ? "Your distributors" : "Your businesses";
-  el(ui, "v-rival-score-label").textContent = game.tutorial ? "Rival’s distributors" : "Rival’s businesses";
-  el(ui, "v-player-score").textContent = playerProgress + " / " + goal;
-  el(ui, "v-player-pips").innerHTML = pips(playerProgress, goal);
-  el(ui, "v-rival-score").textContent = rivalProgress + " / " + goal;
-  el(ui, "v-rival-pips").innerHTML = pips(rivalProgress, goal);
 
   el(ui, "v-resource-total").textContent = total(p.res) + " / " + resourceLimit(p);
   el(ui, "v-next-income").textContent =
@@ -262,7 +259,9 @@ export function renderBoard(ui: Ui, session: Session): void {
         colorStyle(c) +
         '"><span class="v-resource-title">' +
         '<span class="v-token-desktop">' +
-        dot(c) +
+        '<span aria-hidden="true">' +
+        suit(c) +
+        "</span>" +
         escapeHTML(resourceName(c)) +
         "</span>" +
         phoneOnly(suit(c)) +

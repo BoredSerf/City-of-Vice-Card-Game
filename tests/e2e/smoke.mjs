@@ -127,7 +127,10 @@ async function waitForPlayerTurn(page) {
 /** Follow all highlighted actions after collecting the opening income. */
 async function finishTutorialHints(page) {
   await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
-  assert.equal((await text(page, "#v-player-score")).trim(), "2 / 6");
+  assert.equal(
+    (await text(page, '[role="progressbar"][aria-label="You: distributors"] strong')).trim(),
+    "2/6",
+  );
   assert.equal(await page.locator(endButton + ".v-tutorial-focus").count(), 1);
   await page.locator(endButton).click();
   assert.equal(await waitForPlayerTurn(page), "play");
@@ -153,7 +156,10 @@ async function finishTutorialHints(page) {
   await page.locator('[data-action="generic-pick"].v-tutorial-focus').click();
   await page.locator('[data-action="generic-confirm"].v-tutorial-focus').click();
   await page.locator("#v-tutorial-done[open]").waitFor();
-  assert.equal((await text(page, "#v-player-score")).trim(), "3 / 6");
+  assert.equal(
+    (await text(page, '[role="progressbar"][aria-label="You: distributors"] strong')).trim(),
+    "3/6",
+  );
   await page.getByRole("button", { name: "Keep playing" }).click();
   assert.equal(await page.locator(".v-tutorial-focus").count(), 0);
 }
@@ -213,6 +219,22 @@ async function playThrough(browser, url, { offline }) {
   await page.locator('[data-action="choose-opening"][data-id="0"]').click();
   await page.locator("#v-game-board").waitFor();
   await checkPortraits(page.locator("#v-empire .v-portrait-art"));
+  const expansion = page.getByRole("region", { name: "Expansion progress", exact: true });
+  assert.equal(await expansion.isVisible(), true, "desktop shows the shared expansion gauges");
+  assert.equal(await expansion.getByRole("progressbar", { name: "You: distributors" }).innerText(), "1/9");
+  assert.equal(
+    await expansion.getByRole("progressbar", { name: "You: legit businesses" }).innerText(),
+    "0/3",
+  );
+  const leaf = page.locator("#v-resources .v-token-desktop").filter({ hasText: "Leaf" });
+  assert.equal(
+    await leaf.locator(".v-suit .v-mark").isVisible(),
+    true,
+    "desktop pairs suit symbols and names",
+  );
+  if (!offline && process.env.DESKTOP_GAUGE_SCREENSHOT) {
+    await page.screenshot({ path: process.env.DESKTOP_GAUGE_SCREENSHOT, animations: "disabled" });
+  }
 
   assert.match(await text(page, endButton), /Collect income/);
   await page.locator(endButton).click();
@@ -383,7 +405,7 @@ async function checkPhone(browser, url) {
     assert.equal(await text(page, "#v-turn"), startTurn, "tabs stay in the same match and turn");
     assert.equal(await page.locator("#v-resources").isVisible(), true);
     const incomeButton = page.getByRole("button", { name: /Collect income/ });
-    assert.equal(await incomeButton.locator(".v-mark").isVisible(), true);
+    assert.equal(await incomeButton.locator(".v-phone-only .v-mark").isVisible(), true);
     assert.equal(await incomeButton.locator(".v-desktop-word").isVisible(), false);
     assert.equal(await incomeButton.locator(".v-phone-label").innerText(), "Collect");
     await incomeButton.click();
