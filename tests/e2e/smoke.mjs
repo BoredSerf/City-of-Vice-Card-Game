@@ -269,7 +269,7 @@ async function checkPhone(browser, url) {
       true,
       "no sideways page scrolling at " + width,
     );
-    const tutorialGauge = page.getByRole("progressbar", { name: "You: dealers", exact: true });
+    const tutorialGauge = page.getByRole("progressbar", { name: "You: distributors", exact: true });
     assert.equal(await tutorialGauge.getAttribute("aria-valuemax"), "6");
     assert.equal(await tutorialGauge.getAttribute("aria-valuenow"), "1");
     assert.equal(
@@ -624,12 +624,16 @@ async function checkPhoneEndings(browser, url) {
         }, win);
         await page.reload();
         await page.locator('[data-action="resume"]').click();
-        const yourDealers = page.getByRole("progressbar", { name: "You: dealers", exact: true });
+        const yourDealers = page.getByRole("progressbar", { name: "You: distributors", exact: true });
         const yourLegit = page.getByRole("progressbar", { name: "You: legit businesses", exact: true });
-        const rivalDealers = page.getByRole("progressbar", { name: "Rival: dealers", exact: true });
+        const rivalDealers = page.getByRole("progressbar", { name: "Rival: distributors", exact: true });
         assert.equal(await yourDealers.innerText(), win ? "8/9" : "1/9");
         assert.equal(await yourLegit.innerText(), win ? "3/3" : "0/3");
-        assert.equal(await rivalDealers.innerText(), "1/9", "an active operator does not count as a dealer");
+        assert.equal(
+          await rivalDealers.innerText(),
+          "1/9",
+          "an active operator does not count as a distributor",
+        );
         if (win && viewport.width === 390 && process.env.GAUGE_SCREENSHOT) {
           await page.screenshot({ path: process.env.GAUGE_SCREENSHOT, animations: "disabled" });
         }

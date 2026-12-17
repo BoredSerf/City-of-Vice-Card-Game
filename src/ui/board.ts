@@ -64,14 +64,14 @@ const pips = (count: number, goal = 12): string =>
 
 function progressGauge(
   side: "You" | "Rival",
-  kind: "dealers" | "legit businesses",
+  kind: "distributors" | "legit businesses",
   owned: number,
   target: number,
 ): string {
   const progress = Math.min(owned, target);
   return (
     '<div class="v-phone-gauge' +
-    (kind === "dealers" ? " v-dealer-gauge" : " v-legit-gauge") +
+    (kind === "distributors" ? " v-dealer-gauge" : " v-legit-gauge") +
     (owned >= target ? " is-full" : "") +
     '" role="progressbar" aria-label="' +
     side +
@@ -105,7 +105,7 @@ function renderPhoneRace(ui: Ui, game: GameState): void {
   box.innerHTML =
     '<span aria-hidden="true"></span><span class="v-phone-race-key">' +
     mark("dealer") +
-    "Dealers</span>" +
+    "Distributors</span>" +
     (legitGoal ? '<span class="v-phone-race-key">' + mark("board") + "Legit biz</span>" : "") +
     game.players
       .map((player, index) => {
@@ -114,7 +114,7 @@ function renderPhoneRace(ui: Ui, game: GameState): void {
           '<span class="v-phone-race-side">' +
           side +
           "</span>" +
-          progressGauge(side, "dealers", illegalCount(player), dealerGoal) +
+          progressGauge(side, "distributors", illegalCount(player), dealerGoal) +
           (legitGoal ? progressGauge(side, "legit businesses", legitCount(player), legitGoal) : "")
         );
       })
