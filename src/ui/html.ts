@@ -31,7 +31,8 @@ const MARKS = {
   leaf: '<path d="M19 4c0 9-4 14-10 14a5 5 0 0 1-5-5C4 7 11 5 19 4Z"/><path d="m4 20 8-8"/>',
   crystal: '<path d="m12 3 7 6-3 11H8L5 9l7-6Z"/><path d="m5 9 7 3 7-3m-7 3v8"/>',
   tar: '<path d="M12 3c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13Z"/><path d="M8 16a4 4 0 0 0 3 3"/>',
-  powder: '<path d="M8 9h8l3 11H5L8 9Zm1 0V5h6v4M11 13h2m-2 3h2"/>',
+  powder:
+    '<path d="M3 18c2-1 4-5 6-7 2-2 4-2 6 0s4 6 6 7H3Z"/><circle cx="12" cy="5.5" r="1.35" fill="currentColor" stroke="none"/>',
   speed: '<path d="m13 2-8 12h6l-1 8 9-13h-6l0-7Z"/>',
   chill: '<path d="M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10Zm-2-8v4m-2-2h4"/>',
   any: '<path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/>',
