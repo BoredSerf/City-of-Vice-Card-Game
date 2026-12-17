@@ -6,6 +6,15 @@ import leon from "./art/vice-leon.webp";
 export const CARD_SHEETS = [sheet0, sheet1, sheet2] as const;
 export const LEON_ART = leon;
 
+const UNDEAD_ART = import.meta.glob<string>("./art/undead/card-*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
+/** Isolated from normal portrait preloads; a variant is fetched only when used. */
+export const undeadArt = (id: number): string | undefined => UNDEAD_ART["./art/undead/card-" + id + ".webp"];
+
 const warmed = new WeakSet<Document>();
 
 /** Start the shared images downloading before the player opens a card view. */

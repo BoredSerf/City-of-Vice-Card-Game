@@ -1,7 +1,7 @@
 /** Markup primitives shared by every screen. None of them read game state. */
 import { COLORS, RUST_BELT, resourceName } from "../engine/index.ts";
 import type { Card, CostColor } from "../engine/index.ts";
-import { CARD_SHEETS, LEON_ART } from "./art.ts";
+import { CARD_SHEETS, LEON_ART, undeadArt } from "./art.ts";
 
 export type Swatch = CostColor | "Operator";
 
@@ -233,19 +233,18 @@ const ATLAS_Y: readonly (readonly number[])[] = [
 ];
 
 export function portrait(c: Card, zombie = false): string {
-  const zombieClass = zombie ? " v-portrait-zombie" : "";
-  const zombieArt = zombie
-    ? '<svg class="v-zombie-etch" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 6 26l-2 6 7 10-1 8m-6-18 6 1m90-3-7 6 2 7-6 7 2 9m4-16-7-2m-84 40 7 3 1 8 9 4m76-16-7 6-7-1-5 9"/></svg><span class="v-zombie-tag">Zombie</span>'
-    : "";
+  const alternate = zombie ? undeadArt(c.id) : undefined;
+  if (alternate)
+    return (
+      '<div class="v-portrait v-portrait-zombie" aria-hidden="true"><img class="v-undead-art" src="' +
+      escapeHTML(alternate) +
+      '" alt="" draggable="false"></div>'
+    );
   if (c.id === 34)
     return (
-      '<div class="v-portrait' +
-      zombieClass +
-      '" aria-hidden="true"><img class="v-portrait-single" src="' +
+      '<div class="v-portrait" aria-hidden="true"><img class="v-portrait-single" src="' +
       escapeHTML(LEON_ART) +
-      '" alt="" draggable="false">' +
-      zombieArt +
-      "</div>"
+      '" alt="" draggable="false"></div>'
     );
   const sheet = Math.floor(c.id / 12);
   const n = c.id % 12;
@@ -259,14 +258,11 @@ export function portrait(c: Card, zombie = false): string {
   const h = (ys[row + 1] ?? 1536) - y - (row < 3 ? 5 : 0);
   const art = CARD_SHEETS[sheet] ?? CARD_SHEETS[0];
   return (
-    '<div class="v-portrait v-portrait-atlas' +
-    zombieClass +
-    '" aria-hidden="true"><svg class="v-portrait-art" viewBox="' +
+    '<div class="v-portrait v-portrait-atlas" aria-hidden="true"><svg class="v-portrait-art" viewBox="' +
     [x, y, w, h].join(" ") +
     '" preserveAspectRatio="xMidYMin slice" focusable="false"><image href="' +
     escapeHTML(art) +
     '" width="1024" height="1536"></image></svg>' +
-    zombieArt +
     "</div>"
   );
 }

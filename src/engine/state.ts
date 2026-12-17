@@ -64,6 +64,8 @@ export interface GameState {
   discard: number[];
   /** Public history of distributor identities killed this game; never a card zone. */
   zombieIds?: number[];
+  /** First-time victims whose undead art has not premiered on a visible return. */
+  concealedZombieIds?: number[];
   /** Newest first, capped at 45 entries. */
   logs: LogEntry[];
   rngState: number;
@@ -72,9 +74,11 @@ export interface GameState {
   pendingOperatorFX?: OperatorFx;
 }
 
-/** A hit changes the art, not the card's rules or current owner. */
-export const isZombie = (game: Pick<GameState, "zombieIds"> | undefined, id: number): boolean =>
-  game?.zombieIds?.includes(id) ?? false;
+/** The undead art debuts on a visible return, never during the first hit. */
+export const isZombie = (
+  game: Pick<GameState, "zombieIds" | "concealedZombieIds"> | undefined,
+  id: number,
+): boolean => !!game?.zombieIds?.includes(id) && !game.concealedZombieIds?.includes(id);
 
 type HasActive = { readonly active: readonly number[] };
 type HasHand = HasActive & { readonly hand: readonly number[] };

@@ -42,7 +42,6 @@ export function symbolLegend(game: GameState): string {
       action("dealer", "Distributor", "Earns resources"),
       action("board", "Legit business", "Opens slots"),
       action("operator", "Operator", "One-time ability"),
-      ['<span class="v-symbol-zombie">Zombie</span>', "Killed portrait"],
     ]) +
     group("Operator effects", [
       action(OPERATOR_EFFECTS.kill.icon, OPERATOR_EFFECTS.kill.name, "Kill a distributor"),

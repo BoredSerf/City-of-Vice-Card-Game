@@ -339,7 +339,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       const id = item.dataset.cardId;
       if (existing || !id || !/^\d{1,2}$/.test(id) || Number(id) > 35) continue;
       const portrait = item.querySelector(".v-portrait");
-      if (!portrait) continue;
+      if (!portrait || portrait.classList.contains("v-portrait-zombie")) continue;
       // Native image loading avoids delayed CSS background paints in WebKit.
       const image = root.ownerDocument.createElement("img");
       image.className = "v-phone-portrait-image";
@@ -361,9 +361,6 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
 
   function syncHandNavigation(): void {
     const { cards, index } = handPosition();
-    const selected =
-      root.dataset.layout === "mobile" && root.dataset.phoneView === "hand" ? cards[index] : undefined;
-    for (const item of cards) item.toggleAttribute("data-phone-selected", item === selected);
     syncPhonePortrait(cards, index);
     el(ui, "v-phone-card-position").textContent = cards.length ? `${index + 1}/${cards.length}` : "0";
     for (const chip of el(ui, "v-phone-jump").querySelectorAll<HTMLButtonElement>("button")) {

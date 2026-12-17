@@ -247,6 +247,13 @@ export function startTurn(s: GameState, who: Side, _rng: Rng): void {
   } else if (total(p.res) > resourceLimit(p)) s.phase = "trim";
 }
 
+/** Reveal a killed character once the player can actually see the card come back. */
+function revealZombie(s: GameState, id: number): void {
+  if (!s.concealedZombieIds?.includes(id)) return;
+  removeFrom(s.concealedZombieIds, id);
+  if (!s.concealedZombieIds.length) delete s.concealedZombieIds;
+}
+
 export function drawCard(
   s: GameState,
   who: Side,
@@ -270,6 +277,7 @@ export function drawCard(
     }
     const id = drawTop(s);
     p.hand.push(id);
+    if (who === 0) revealZombie(s, id);
     ids.push(id);
   }
   record(
@@ -381,6 +389,7 @@ export function activateCard(
   removeFrom(p.hand, id);
   p.suspended = p.suspended.filter((x) => x !== id);
   p.active.push(id);
+  revealZombie(s, id);
   record(s, (who === 0 ? "You activate " : "Rival activates ") + c.name + ".");
   if (c.type !== "operator" && complete(p, c.crew)) record(s, c.crew + " complete! " + CREW_BONUSES[c.crew]);
   checkWin(s);
@@ -543,7 +552,10 @@ export function useOperator(
         s.discard.push(targetId);
         killedIds.push(targetId);
         const zombieIds = (s.zombieIds ??= []);
-        if (!zombieIds.includes(targetId)) zombieIds.push(targetId);
+        if (!zombieIds.includes(targetId)) {
+          zombieIds.push(targetId);
+          (s.concealedZombieIds ??= []).push(targetId);
+        }
         record(s, op.name + " kills " + target.name + ".");
       }
     } else if (op.ability === "coerce") {

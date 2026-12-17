@@ -323,17 +323,14 @@ async function checkPhone(browser, url) {
     assert.equal(await suits.nth(1).getAttribute("aria-pressed"), "true");
     assert.equal(
       await suits.nth(1).evaluate((button) => getComputedStyle(button).backgroundColor),
-      "rgb(169, 214, 239)",
-      "the card selection is blue, not action gold",
+      "rgb(191, 219, 190)",
+      "only the selected shortcut uses pale green",
     );
     assert.equal(await suits.first().getAttribute("aria-pressed"), "false");
-    const selectedCard = hand.locator(".v-character[data-phone-selected]");
-    assert.equal(await selectedCard.count(), 1);
-    assert.equal(await selectedCard.getAttribute("data-card-id"), await suits.nth(1).getAttribute("data-id"));
-    assert.equal(
-      await selectedCard.evaluate((card) => getComputedStyle(card).outlineColor),
-      "rgb(169, 214, 239)",
+    const selectedCard = hand.locator(
+      '.v-character[data-card-id="' + (await suits.nth(1).getAttribute("data-id")) + '"]',
     );
+    assert.equal(await selectedCard.evaluate((card) => getComputedStyle(card).outlineStyle), "none");
     await suits.first().click();
     await page.waitForFunction(() =>
       document.querySelector("#v-phone-card-position")?.textContent?.startsWith("1/"),
@@ -405,7 +402,7 @@ async function checkPhone(browser, url) {
       ["Leaf", "Crystal", "Powder"],
     );
     assert.ok(await legend.getByText("Discard", { exact: true }).isVisible());
-    assert.ok(await legend.getByText("Zombie", { exact: true }).isVisible());
+    assert.equal(await legend.getByText("Zombie", { exact: true }).count(), 0, "no Easter egg spoiler");
     const catalog = page.locator("#v-catalog");
     await catalog.locator("summary").click();
     const galleryCards = await catalog
@@ -622,14 +619,15 @@ async function checkPhoneOperator(browser, url) {
   }
 }
 
-async function checkZombieCards(browser, url) {
+async function checkZombieCards(browser, url, mobile) {
   const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+    isMobile: mobile,
     reducedMotion: "reduce",
   });
   try {
     await page.goto(url);
+    await page.locator("#v-layout").selectOption(mobile ? "mobile" : "desktop");
     await page.locator('[data-action="opening"]').click();
     await page.locator('[data-action="choose-opening"][data-id="0"]').click();
     await page.locator("#v-game-board").waitFor();
@@ -651,19 +649,24 @@ async function checkZombieCards(browser, url) {
     });
     await page.reload();
     await page.locator('[data-action="resume"]').click();
-    await page.getByRole("button", { name: "Operators, 1 active", exact: true }).click();
+    if (mobile) await page.getByRole("button", { name: "Operators, 1 active", exact: true }).click();
     await page.locator('#v-operators [data-action="operator"][data-id="30"]').click();
     await page.locator('#v-decision [data-action="target"][data-id="3"]').click();
     await page.locator('#v-decision [data-action="operator-confirm"]').click();
-    const after = page.locator("#v-operator-fx .v-fx-target .v-portrait-zombie");
-    await after.waitFor();
-    assert.equal(await after.locator(".v-zombie-tag").textContent(), "Zombie");
-    assert.match(
-      await after.locator(".v-portrait-art").evaluate((el) => getComputedStyle(el).filter),
-      /grayscale/,
+    const victim = page.locator("#v-operator-fx .v-fx-target");
+    await victim.waitFor();
+    assert.equal(
+      await victim.locator(".v-portrait-zombie").count(),
+      0,
+      "the hit keeps the victim's normal art",
     );
-    if (process.env.ZOMBIE_SCREENSHOT) await page.screenshot({ path: process.env.ZOMBIE_SCREENSHOT });
+    assert.match(await victim.textContent(), /ELIMINATED/);
     await page.locator("#v-fx-ok").click();
+    assert.equal(
+      await page.locator("#v-roster .v-portrait-zombie").count(),
+      0,
+      "no catalog reveal after the hit",
+    );
     // Put the killed card at the top, as on a later shuffle. Use the real draw UI.
     await page.evaluate(() => {
       const key = "city-of-vice-save-v1";
@@ -674,13 +677,23 @@ async function checkZombieCards(browser, url) {
     });
     await page.reload();
     await page.locator('[data-action="resume"]').click();
+    assert.equal(
+      await page.locator("#v-roster .v-portrait-zombie").count(),
+      0,
+      "reloading does not spoil it",
+    );
     await page.locator('[data-action="draw"]').click();
     await page.locator('[data-action="draw-confirm"]').click();
     const zombie = page.locator('#v-hand [data-card-id="3"] .v-portrait-zombie');
     await zombie.waitFor();
-    const hd = zombie.locator(".v-phone-portrait-image:not([hidden])");
-    await hd.waitFor();
-    assert.match(await hd.evaluate((el) => getComputedStyle(el).filter), /grayscale/);
+    const alternate = zombie.locator("img.v-undead-art");
+    await alternate.evaluate((image) => image.decode());
+    assert.equal(await alternate.evaluate((image) => image.naturalWidth >= 600), true);
+    assert.equal(await alternate.evaluate((image) => getComputedStyle(image).filter), "none");
+    assert.equal(await zombie.locator(".v-phone-portrait-image, .v-zombie-tag").count(), 0);
+    assert.equal(await alternate.evaluate((image) => getComputedStyle(image).objectFit), "cover");
+    if (mobile && process.env.ZOMBIE_SCREENSHOT)
+      await page.screenshot({ path: process.env.ZOMBIE_SCREENSHOT });
   } finally {
     await page.close();
   }
@@ -875,7 +888,7 @@ async function checkSymbolGuide(browser, url) {
     assert.ok(await guide.getByText("The Rust Belt", { exact: true }).isVisible());
     assert.equal(await guide.getByText("Pipeline", { exact: true }).count(), 0);
     assert.ok(await guide.getByText("Legit business", { exact: true }).isVisible());
-    assert.ok(await guide.getByText("Killed portrait", { exact: true }).isVisible());
+    assert.equal(await guide.getByText("Killed portrait", { exact: true }).count(), 0);
     assert.ok(await guide.getByText("No cost or payout", { exact: true }).isVisible());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(await page.locator('#v-city-map, [data-view="map"], [data-action="map-toggle"]').count(), 0);
@@ -1063,8 +1076,9 @@ try {
   console.log("ok  36 HD phone cards; focused loading and desktop fallback");
   await checkPhoneOperator(browser, hosted);
   console.log("ok  landscape operator and victim rows at all three phone widths");
-  await checkZombieCards(browser, hosted);
-  console.log("ok  zombie variants on verified kills, reloads and HD phone portraits");
+  await checkZombieCards(browser, hosted, true);
+  await checkZombieCards(browser, hosted, false);
+  console.log("ok  undead art stays hidden until a visible redraw on phone and desktop");
   await checkPhoneEndings(browser, hosted);
   console.log("ok  centered victory and defeat at 320px, 390px, 430px");
   await checkRivalDoesNotStall(browser, hosted);

@@ -113,7 +113,7 @@ export function playOperatorFX(ui: Ui, fx: OperatorFx, dismiss: () => void): voi
           '<div class="v-fx-target" style="--delay:' +
           i * 70 +
           'ms"><div class="v-fx-image">' +
-          portrait(card(id), Boolean(fx.killedIds?.includes(id)) || isZombie(ui.session?.game, id)) +
+          portrait(card(id), isZombie(ui.session?.game, id)) +
           '<span class="v-fx-stamp">' +
           (kind === "kill" && !fx.killedIds?.includes(id) ? "ESCAPED" : FX_STAMPS[kind]) +
           "</span></div><strong>" +

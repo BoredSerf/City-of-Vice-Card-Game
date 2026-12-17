@@ -93,6 +93,13 @@ export function validateGame(value: unknown): GameState | null {
     state.zombieIds = [...ids];
   }
 
+  if (value.concealedZombieIds !== undefined) {
+    const ids = value.concealedZombieIds;
+    if (!isIds(ids) || new Set(ids).size !== ids.length || !ids.every((id) => state.zombieIds?.includes(id)))
+      return null;
+    state.concealedZombieIds = [...ids];
+  }
+
   if (value.winner !== null) {
     if (!isSide(value.winner) || phase !== "over") return null;
     if (value.winReason !== "elimination" && value.winReason !== "expansion") return null;

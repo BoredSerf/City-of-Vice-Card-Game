@@ -24,6 +24,7 @@ export function comparable(state: unknown): any {
   delete copy.rngState;
   delete copy.pendingOperatorFX;
   delete copy.zombieIds;
+  delete copy.concealedZombieIds;
   return copy;
 }
 

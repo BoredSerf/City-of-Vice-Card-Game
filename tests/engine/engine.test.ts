@@ -479,7 +479,7 @@ describe("revised crew bonuses", () => {
 });
 
 describe("zombie variants", () => {
-  it("marks an actual Hitman victim and persists the artwork through saves and another draw", () => {
+  it("keeps a first-time Hitman victim concealed through saves and reveals it on a redraw", () => {
     const game = arrange(deal(), { active0: [0, 30], active1: [3, 4] });
     game.phase = "play";
     game.players[0].res.Yellow = 1;
@@ -491,6 +491,11 @@ describe("zombie variants", () => {
     const saved = validateGame(JSON.parse(JSON.stringify(hit.state)));
     expect(saved?.zombieIds).toEqual([3]);
     expect(hit.fx?.killedIds).toEqual([3]);
+    expect(saved?.concealedZombieIds).toEqual([3]);
+    expect(isZombie(hit.state, 3)).toBe(false);
+    expect(isZombie(saved!, 3)).toBe(false);
+    expect(isZombie(validateGame({ ...hit.state, concealedZombieIds: undefined })!, 3)).toBe(true);
+    expect(validateGame({ ...hit.state, concealedZombieIds: [4] })).toBeNull();
     expect(isZombie(hit.state, 30)).toBe(false);
     expect(hit.state.discard).toEqual([3, 30]);
     expect(validateGame({ ...hit.state, zombieIds: [30] })).toBeNull();
@@ -502,6 +507,26 @@ describe("zombie variants", () => {
     const draw = must(reload, 0, { type: "draw", payment: ["Green"] });
     expect(draw.players[0].hand).toContain(3);
     expect(isZombie(draw, 3)).toBe(true);
+  });
+
+  it("keeps the rival's redraw private, then reveals the card on activation without concealing it again", () => {
+    const game = arrange(deal(), { active0: [0, 30, 31], active1: [3, 4] });
+    game.phase = "play";
+    game.players[0].res.Yellow = 2;
+    const hit = must(game, 0, { type: "use_operator", opId: 30, targetIds: [3] });
+    hit.discard = hit.discard.filter((id) => id !== 3);
+    hit.deck.push(3);
+    const rivalTurn = must(hit, 0, { type: "end_turn" });
+    rivalTurn.players[1].res.Yellow = 2;
+    const drawn = must(rivalTurn, 1, { type: "draw", payment: ["Yellow"] });
+    expect(drawn.players[1].hand).toContain(3);
+    expect(isZombie(drawn, 3)).toBe(false);
+    const played = must(drawn, 1, { type: "activate", id: 3 });
+    expect(isZombie(played, 3)).toBe(true);
+    const humanTurn = must(played, 1, { type: "end_turn" });
+    const killedAgain = must(humanTurn, 0, { type: "use_operator", opId: 31, targetIds: [3] });
+    expect(isZombie(killedAgain, 3)).toBe(true);
+    expect(killedAgain.zombieIds).toEqual([3]);
   });
 
   it("does not zombify protected escapes, bounced or stolen distributors, or ordinary discards", () => {
