@@ -33,7 +33,14 @@ import {
   portrait,
   token,
 } from "./html.ts";
-import { activationReason, cashReason, gateReason, missingPayment, operatorReason } from "./reasons.ts";
+import {
+  activationReason,
+  cashReason,
+  discardReason,
+  gateReason,
+  missingPayment,
+  operatorReason,
+} from "./reasons.ts";
 import { cashResourcePicker, crewCards, forcedLegitCardView, publicLocation } from "./views.ts";
 
 /** The step the player must finish before anything else, if there is one. */
@@ -251,6 +258,17 @@ function panelView(game: GameState, panel: Panel): PanelView {
             : ""),
       };
     }
+    case "discard": {
+      const c = card(panel.id);
+      return {
+        heading: "Discard " + c.name + "?",
+        text: "No cost. No resources gained.",
+        body:
+          '<div class="v-choice-row"><button type="button" class="v-button" data-action="discard-confirm" data-id="' +
+          c.id +
+          '">Discard card</button></div>',
+      };
+    }
     case "cash": {
       const c = card(panel.id);
       if (cashPayout(p, c) === 2)
@@ -452,7 +470,11 @@ function panelView(game: GameState, panel: Panel): PanelView {
               c.id +
               '"' +
               blockedAttr(cashReason(game, c)) +
-              ">Cash card</button></div>"
+              '>Cash card</button><button type="button" class="v-button" data-action="discard" data-id="' +
+              c.id +
+              '"' +
+              blockedAttr(discardReason(game)) +
+              ">Discard</button></div>"
             : "") +
           (c.type === "operator" && p.active.includes(c.id)
             ? '<button type="button" class="v-button v-danger-button" data-action="operator" data-id="' +

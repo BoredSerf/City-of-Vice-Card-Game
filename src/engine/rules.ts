@@ -411,6 +411,19 @@ export function cashCard(
   return null;
 }
 
+/** Make space without a payment or a cash reward. */
+export function discardFromHand(s: GameState, who: Side, id: number): string | null {
+  if (!legalTurn(s, who)) return "Finish the current step first.";
+  const p = s.players[who];
+  const c = findCard(id);
+  if (!c || !p.hand.includes(id)) return "Card is not in your hand.";
+  removeFrom(p.hand, id);
+  p.suspended = p.suspended.filter((x) => x !== id);
+  s.discard.push(id);
+  record(s, (who === 0 ? "You discard " : "Rival discards ") + c.name + ".");
+  return null;
+}
+
 export function tradeResources(s: GameState, who: Side, from: Color, to: Color): string | null {
   if (!legalTurn(s, who)) return "Finish the current step first.";
   const p = s.players[who];

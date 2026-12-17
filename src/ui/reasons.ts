@@ -76,12 +76,20 @@ export function cashReason(game: GameState, c: Card): string {
   );
 }
 
+export function discardReason(game: GameState): string {
+  return (
+    gateReason(game) ||
+    (game.phase === "draw_discard" ? "Choose one of the two drawn cards first" : "") ||
+    (tutorialHint(game) ? "Finish the guided moves first" : "")
+  );
+}
+
 export function drawReason(game: GameState): string {
   const p = you(game);
   return (
     gateReason(game) ||
     (p.hand.length >= 7
-      ? "Hand full: activate or cash a card"
+      ? "Hand full: activate, cash, or discard"
       : !game.deck.length && !game.discard.length
         ? "No cards left to draw"
         : missingPayment(p, Array<CostColor>(p.drawPrice).fill("Any")))

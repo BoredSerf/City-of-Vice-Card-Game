@@ -46,6 +46,7 @@ const MARKS = {
   end: '<path d="m4 5 10 7L4 19V5Zm13 0h3v14h-3z"/>',
   waiting: '<path d="M6 3h12m-12 18h12M7 3c0 5 1 7 5 9-4 2-5 4-5 9m10-18c0 5-1 7-5 9 4 2 5 4 5 9"/>',
   draw: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8m-4-4h8"/>',
+  discard: '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
   cash: '<circle cx="12" cy="12" r="8"/><path d="M12 6v12m3-9h-5a1.5 1.5 0 0 0 0 3h4a1.5 1.5 0 0 1 0 3H9"/>',
   activate: '<path d="M12 20V5m-6 6 6-6 6 6"/>',
   target: '<path d="M5 9V5h4m6 0h4v4m0 6v4h-4m-6 0H5v-4"/><circle cx="12" cy="12" r="2"/>',
@@ -229,8 +230,12 @@ export function actionCell(
     id +
     '" aria-label="' +
     escapeHTML(
-      ({ activate: "Activate", cash: "Cash", operator: "See Targets" } as Record<string, string>)[action] ??
-        label.replace(/<.*$/, ""),
+      (
+        { activate: "Activate", cash: "Cash", discard: "Discard", operator: "See Targets" } as Record<
+          string,
+          string
+        >
+      )[action] ?? label.replace(/<.*$/, ""),
     ) +
     '" aria-describedby="' +
     help +

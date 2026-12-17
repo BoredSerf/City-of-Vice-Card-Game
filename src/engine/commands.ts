@@ -15,6 +15,7 @@ export type Command =
   | { type: "collect_income" }
   | { type: "draw"; payment: Color[]; useDocksBonus?: boolean }
   | { type: "discard_draw_choice"; id: number }
+  | { type: "discard_hand"; id: number }
   | { type: "cash_pending_legit"; id: number; color: Color; extraColor?: Color }
   | { type: "activate"; id: number; picks?: Color[] }
   | { type: "cash"; id: number; color: Color; extraColor?: Color }
@@ -92,10 +93,12 @@ function run(s: GameState, who: Side, cmd: Command, rng: Rng): string | null {
       rules.startTurn(s, who, rng);
       return null;
     case "draw":
-      if (legalTurn(s, who) && p.hand.length >= 7) return "Hand full: activate or cash a card.";
+      if (legalTurn(s, who) && p.hand.length >= 7) return "Hand full: activate, cash, or discard a card.";
       return rules.drawCard(s, who, cmd.payment, cmd.useDocksBonus === true, rng);
     case "discard_draw_choice":
       return rules.discardDrawChoice(s, who, cmd.id);
+    case "discard_hand":
+      return rules.discardFromHand(s, who, cmd.id);
     case "cash_pending_legit": {
       // The prototype refused this at the resource limit and offered no other
       // move, leaving the player stuck. The human cashes anyway, then trims.

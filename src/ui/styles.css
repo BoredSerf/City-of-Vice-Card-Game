@@ -2789,7 +2789,7 @@ select {
 }
 #vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 #vice-smart:where([data-layout="mobile"]) #v-hand .v-card-actions .v-button {
   width: 100%;
@@ -3750,4 +3750,16 @@ select {
   .v-mark {
   width: 13px;
   height: 13px;
+}
+
+/* A last resort, not a competing primary action. Keep the label legible. */
+#vice-smart .v-button:is([data-action="discard"], [data-action="discard-confirm"]) {
+  background: #dcd6c7;
+  border: 1px dashed #746e60;
+  color: #514c40;
+  box-shadow: none;
+}
+#vice-smart .v-button:is([data-action="discard"], [data-action="discard-confirm"]):hover:not(:disabled) {
+  background: #e4ded0;
+  color: #514c40;
 }

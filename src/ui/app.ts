@@ -36,6 +36,7 @@ import { forcedPanel, renderPanel } from "./panel.ts";
 import {
   activationReason,
   drawReason,
+  discardReason,
   guidance,
   operatorReason,
   swapReason,
@@ -814,6 +815,13 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       if (findCard(id)) showPanel({ type: "cash", id });
       return;
     }
+
+    if (action === "discard") {
+      if (p.hand.includes(id) && !discardReason(game)) showPanel({ type: "discard", id });
+      return;
+    }
+    if (action === "discard-confirm" && panel?.type === "discard" && panel.id === id && !discardReason(game))
+      return act({ type: "discard_hand", id });
 
     // Drawing.
     if (action === "draw") {

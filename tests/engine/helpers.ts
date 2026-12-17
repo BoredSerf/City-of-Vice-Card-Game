@@ -53,6 +53,8 @@ export function execMine(s: GameState, who: Side, cmd: Command, rng: Rng): strin
       return rules.drawCard(s, who, cmd.payment, cmd.useDocksBonus === true, rng);
     case "discard_draw_choice":
       return rules.discardDrawChoice(s, who, cmd.id);
+    case "discard_hand":
+      return rules.discardFromHand(s, who, cmd.id);
     case "cash_pending_legit":
       return rules.cashPendingLegit(s, who, cmd.id, cmd.color, false, cmd.extraColor);
     case "activate":
@@ -83,6 +85,8 @@ export function execProto(P: any, s: any, who: Side, cmd: Command): string | nul
       return P.drawCard(s, who, cmd.payment, cmd.useDocksBonus === true);
     case "discard_draw_choice":
       return P.discardDrawChoice(s, who, cmd.id);
+    case "discard_hand":
+      throw new Error("Free hand discard is not part of the reference prototype.");
     case "cash_pending_legit":
       return P.cashPendingLegit(s, who, cmd.id, cmd.color);
     case "activate":

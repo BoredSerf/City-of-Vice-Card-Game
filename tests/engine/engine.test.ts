@@ -193,7 +193,7 @@ describe("rejections", () => {
     full.players[0].res = { ...emptyBank(), Green: 3 };
     expect(apply(frozenCopy(full), 0, { type: "draw", payment: ["Green"] })).toEqual({
       ok: false,
-      error: "Hand full: activate or cash a card.",
+      error: "Hand full: activate, cash, or discard a card.",
     });
 
     const fixer = arrange(base, { active0: [0, 1, 2, 34], hand0: [3, 4, 5, 6, 7, 8, 9], active1: [22] });
@@ -314,6 +314,37 @@ describe("validateGame", () => {
     expect(clean).not.toBeNull();
     expect(clean).not.toHaveProperty("extra");
     expect(clean).not.toHaveProperty("pendingOperatorFX");
+  });
+});
+
+describe("free hand discard", () => {
+  it("makes room in a full hand even when the resource bank is full", () => {
+    const s = arrange(deal(), { active0: [0], hand0: [1, 2, 3, 4, 5, 24, 30], active1: [22] });
+    s.phase = "play";
+    s.players[0].res = { ...emptyBank(), Green: resourceLimit(s.players[0]) };
+    expect(apply(s, 0, { type: "draw", payment: ["Green"] }).ok).toBe(false);
+    expect(apply(s, 0, { type: "cash", id: 24, color: "Green" }).ok).toBe(false);
+    const after = must(s, 0, { type: "discard_hand", id: 24 });
+    expect(after.players[0].hand).toEqual([1, 2, 3, 4, 5, 30]);
+    expect(after.players[0].res).toEqual(s.players[0].res);
+    expect(after.discard).toEqual([24]);
+    expect(after.current).toBe(s.current);
+    expect(after.turn).toBe(s.turn);
+    expect(after.phase).toBe("play");
+    expect(must(after, 0, { type: "draw", payment: ["Green"] }).players[0].hand).toHaveLength(7);
+  });
+
+  it("supports both players even with no resources, but only for their own hand in normal play", () => {
+    const s = arrange(deal(), { active0: [0], hand0: [30], active1: [22], hand1: [24] });
+    s.phase = "play";
+    expect(apply(s, 0, { type: "discard_hand", id: 0 }).ok).toBe(false);
+    expect(apply(s, 0, { type: "discard_hand", id: 24 }).ok).toBe(false);
+    expect(apply(s, 1, { type: "discard_hand", id: 24 }).ok).toBe(false);
+    expect(must(s, 0, { type: "discard_hand", id: 30 }).players[0].res).toEqual(emptyBank());
+    s.current = 1;
+    expect(must(s, 1, { type: "discard_hand", id: 24 }).players[1].res).toEqual(emptyBank());
+    s.phase = "draw_discard";
+    expect(apply(s, 1, { type: "discard_hand", id: 24 }).ok).toBe(false);
   });
 });
 

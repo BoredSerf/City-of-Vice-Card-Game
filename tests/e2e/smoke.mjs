@@ -822,6 +822,55 @@ async function checkClubCashing(browser, url) {
   }
 }
 
+async function checkFreeHandDiscard(browser, url) {
+  for (const width of [320, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: width < 500 });
+    try {
+      const page = await context.newPage();
+      await page.goto(url);
+      await page.locator('[data-action="opening"]').click();
+      await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+      await page.locator("#v-game-board").waitFor();
+      const saved = (update) => page.evaluate(update, "city-of-vice-save-v1");
+      const before = await saved((key) => {
+        const session = JSON.parse(localStorage.getItem(key));
+        const game = session.game;
+        game.phase = "play";
+        game.players[0].active = [0];
+        game.players[0].hand = [1, 2, 3, 4, 5, 24, 30];
+        game.players[0].res.Green = 10;
+        game.players[1].active = [22];
+        game.players[1].hand = [];
+        const used = game.players.flatMap((p) => [...p.active, ...p.hand]);
+        game.deck = Array.from({ length: 36 }, (_, id) => id).filter((id) => !used.includes(id));
+        game.discard = [];
+        localStorage.setItem(key, JSON.stringify(session));
+        return game;
+      });
+      await page.reload();
+      await page.locator('[data-action="resume"]').click();
+      assert.ok(await page.locator("#v-draw").isDisabled(), "full hand blocks drawing");
+      assert.ok(
+        await page.locator('#v-hand [data-action="cash"][data-id="1"]').isDisabled(),
+        "full bank blocks cashing",
+      );
+      const discard = page.locator('#v-hand [data-action="discard"][data-id="1"]');
+      assert.equal(await discard.evaluate((button) => getComputedStyle(button).borderTopStyle), "dashed");
+      await discard.click();
+      assert.match(await text(page, "#v-decision"), /No cost. No resources gained./);
+      await page.locator('#v-decision [data-action="discard-confirm"]').click();
+      const after = await saved((key) => JSON.parse(localStorage.getItem(key)).game);
+      assert.deepEqual(after.players[0].hand, before.players[0].hand.slice(1));
+      assert.deepEqual(after.players[0].res, before.players[0].res);
+      assert.deepEqual(after.discard, [1]);
+      assert.equal(after.turn, before.turn);
+      assert.equal(await page.locator("#v-draw").isEnabled(), true, "discard makes room to draw");
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 const dist = join(root, "dist");
 const standalone = join(root, "dist-standalone", "index.html");
 for (const path of [join(dist, "index.html"), standalone])
@@ -843,6 +892,8 @@ try {
   console.log("ok  centered victory and defeat at 320px, 390px, 430px");
   await checkRivalDoesNotStall(browser, hosted);
   console.log("ok  rival automatically continues after operator results and warnings");
+  await checkFreeHandDiscard(browser, hosted);
+  console.log("ok  free discard on phone and desktop with full hand and resource bank");
   await checkClubCashing(browser, hosted);
   console.log("ok  Club Circuit cashing and Trailer Park wording");
   await playThrough(browser, pathToFileURL(standalone).href, { offline: true });

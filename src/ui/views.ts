@@ -26,7 +26,7 @@ import {
   typeClass,
   typeLabel,
 } from "./html.ts";
-import { activationReason, cashReason, gateReason, operatorAvailability } from "./reasons.ts";
+import { activationReason, cashReason, discardReason, gateReason, operatorAvailability } from "./reasons.ts";
 
 export type CardZone = "hand" | "active" | "operator";
 
@@ -144,6 +144,7 @@ export function cardView(game: GameState, id: number, zone: CardZone = "hand", w
           "</span>",
         cashReason(game, c),
       ) +
+      actionCell("discard", id, phoneLabel("Discard", "discard", undefined, "Discard"), discardReason(game)) +
       "</div>";
   if (zone === "operator")
     content +=

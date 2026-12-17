@@ -13,6 +13,7 @@ export type Panel =
   | { type: "trade"; from: Color; to: Color | undefined }
   | { type: "swap"; ownId?: number }
   | { type: "cash"; id: number }
+  | { type: "discard"; id: number }
   | { type: "operator"; id: number }
   | { type: "preview"; opId: number; targetIds: number[] }
   | { type: "crew"; id: number }
