@@ -20,7 +20,7 @@ import type { Card, GameState } from "../engine/index.ts";
 import { el } from "./context.ts";
 import type { Panel, Ui } from "./context.ts";
 import {
-  CREW_SYMBOLS,
+  crewMark,
   abilityLabel,
   blockedAttr,
   costText,
@@ -62,6 +62,7 @@ interface PanelView {
   text: string;
   body: string;
   phoneText?: string;
+  headingCrew?: string;
 }
 
 function panelView(game: GameState, panel: Panel): PanelView {
@@ -335,7 +336,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
                     '" role="img" aria-label="' +
                     escapeHTML(c.crew) +
                     '">' +
-                    escapeHTML(CREW_SYMBOLS[c.crew]) +
+                    crewMark(c.crew) +
                     "</span>" +
                     (op.ability === "coerce" ? " ×" + ids.length : ""),
                 ) +
@@ -415,7 +416,8 @@ function panelView(game: GameState, panel: Panel): PanelView {
       const crew = card(panel.id).crew;
       const count = crewMembers(crew).filter((x) => p.active.includes(x.id)).length;
       return {
-        heading: CREW_SYMBOLS[crew] + " " + crew,
+        heading: crew,
+        headingCrew: crew,
         text: count + "/3 active for you. " + CREW_BONUSES[crew],
         body: crewCards(game, crew),
       };
@@ -452,7 +454,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
             ? '<button type="button" class="v-button" data-action="crew" data-id="' +
               c.id +
               '">' +
-              CREW_SYMBOLS[c.crew] +
+              crewMark(c.crew) +
               " Inspect " +
               escapeHTML(c.crew) +
               "</button><p>" +
@@ -548,11 +550,12 @@ export function renderPanel(ui: Ui, game: GameState): void {
     d.innerHTML = "";
     return;
   }
-  const { heading, text, body, phoneText } = panelView(game, panel);
+  const { heading, text, body, phoneText, headingCrew } = panelView(game, panel);
   d.dataset.panel = panel.type;
   const forced = panel.type === "trim" || panel.type === "legit_cash";
   d.innerHTML =
     '<div class="v-decision-head"><h2 id="v-decision-title">' +
+    (headingCrew ? crewMark(headingCrew) : "") +
     escapeHTML(heading) +
     "</h2>" +
     (!forced

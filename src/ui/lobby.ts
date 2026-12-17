@@ -7,7 +7,7 @@ import menuArt from "./art/menu.webp";
 import winArt from "./art/win.webp";
 import { el } from "./context.ts";
 import type { Ui } from "./context.ts";
-import { CREW_SYMBOLS, colorStyle, escapeHTML, inlineToken, phoneOnly, portrait } from "./html.ts";
+import { crewMark, colorStyle, escapeHTML, inlineToken, phoneOnly, portrait } from "./html.ts";
 
 const crewBonusReference = (): string =>
   '<section class="v-rules-bonuses"><h2>Crew bonuses</h2><div class="v-rules-bonus-grid">' +
@@ -76,7 +76,7 @@ function openingPage(): string {
     CREW_NAMES.map(
       (crew) =>
         '<section class="v-opening-crew"><header class="v-opening-crew-head"><h2>' +
-        phoneOnly(escapeHTML(CREW_SYMBOLS[crew])) +
+        crewMark(crew) +
         escapeHTML(crew) +
         '</h2><p class="v-desktop-word"><strong>Complete crew bonus:</strong> ' +
         escapeHTML(CREW_BONUSES[crew]) +

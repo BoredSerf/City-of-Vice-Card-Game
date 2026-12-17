@@ -3763,3 +3763,19 @@ select {
   background: #e4ded0;
   color: #514c40;
 }
+
+/* One line-art crew mark across lobby, hand, board, and operator choices. */
+#vice-smart .v-crew-mark {
+  display: inline-flex;
+  vertical-align: middle;
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+#vice-smart .v-crew-mark .v-mark {
+  width: 100%;
+  height: 100%;
+}
+#vice-smart :is(.v-opening-crew-head, .v-decision-head) h2 > .v-crew-mark {
+  margin-inline-end: 0.35em;
+}

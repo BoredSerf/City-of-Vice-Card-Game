@@ -16,15 +16,18 @@ export const COLOR_VALUES: Readonly<Record<Swatch, string>> = {
   Operator: "#a62e29",
 };
 
-export const CREW_SYMBOLS: Readonly<Record<string, string>> = {
-  "The Docks": "✦",
-  "Club Circuit": "♦",
-  "Trailer Park": "⚒",
-  "The Burbs": "♠",
-  Pipeline: "⚙",
-  "Night Shift": "☾",
-  "Arts District": "♣",
-  "Hill Country": "▲",
+const CREW_MARKS: Readonly<Record<string, string>> = {
+  "The Docks":
+    '<path d="M12 7v13m-3-9h6M4 14c0 4 4 6 8 6s8-2 8-6M4 14l3 2m13-2-3 2"/><circle cx="12" cy="5" r="2"/>',
+  "Club Circuit":
+    '<path d="M12 3v3M5 13h14M12 6c-4 3-4 11 0 14m0-14c4 3 4 11 0 14"/><circle cx="12" cy="13" r="7"/>',
+  "Trailer Park":
+    '<path d="M3 8a3 3 0 0 1 3-3h9l3 4v8h-5m-4 0H3V8Zm15 9h3M7 8h5v4H7z"/><circle cx="11" cy="17" r="2"/>',
+  "The Burbs": '<path d="M3 14V9a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v5H3Zm8 0v6m3-11V5h7v4h-7"/>',
+  Pipeline: '<path d="M4 7h9a4 4 0 0 1 4 4v9M4 12h8v8M4 5v9m6 6h9"/>',
+  "Night Shift": '<path d="M7 21V6a3 3 0 0 1 3-3h6m0 0 4 4H12l4-4Zm-2 7-1 2m5-2 1 2M4 21h6"/>',
+  "Arts District": '<path d="m10 12 7-8c2-2 4 0 2 2l-7 8m-2-2c-4 0-3 4-7 7 5 0 9-1 9-5l-2-2z"/>',
+  "Hill Country": '<path d="M3 19l7-13 5 9 3-6 4 10H3Zm5-9 2 2 2-2"/>',
 };
 
 const MARKS = {
@@ -32,7 +35,7 @@ const MARKS = {
   crystal: '<path d="m12 3 7 6-3 11H8L5 9l7-6Z"/><path d="m5 9 7 3 7-3m-7 3v8"/>',
   tar: '<path d="M12 3c3 5 7 9 7 13a7 7 0 0 1-14 0c0-4 4-8 7-13Z"/><path d="M8 16a4 4 0 0 0 3 3"/>',
   powder:
-    '<path d="M3 18c2-1 4-5 6-7 2-2 4-2 6 0s4 6 6 7H3Z"/><circle cx="12" cy="5.5" r="1.35" fill="currentColor" stroke="none"/>',
+    '<path d="M3 18c3-1 3-5 7-5 1-3 4-3 6-1 2 0 3 4 5 6H3z"/><circle cx="8" cy="7" r="1.35" fill="currentColor" stroke="none"/><circle cx="15" cy="5" r="1.35" fill="currentColor" stroke="none"/>',
   speed: '<path d="m13 2-8 12h6l-1 8 9-13h-6l0-7Z"/>',
   chill: '<path d="M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10Zm-2-8v4m-2-2h4"/>',
   any: '<path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/>',
@@ -59,10 +62,21 @@ const MARKS = {
 } as const;
 
 export type PhoneMark = keyof typeof MARKS;
-export const mark = (name: PhoneMark): string =>
+const markSvg = (shapes: string): string =>
   '<svg class="v-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  MARKS[name] +
+  shapes +
   "</svg>";
+
+export const mark = (name: PhoneMark): string => markSvg(MARKS[name]);
+
+export const crewMark = (crew: string): string =>
+  Object.hasOwn(CREW_MARKS, crew)
+    ? '<span class="v-crew-mark" data-crew-mark="' +
+      escapeHTML(crew) +
+      '" aria-hidden="true">' +
+      markSvg(CREW_MARKS[crew]!) +
+      "</span>"
+    : "";
 
 const SUIT_MARK: Record<CostColor, PhoneMark> = {
   Green: "leaf",

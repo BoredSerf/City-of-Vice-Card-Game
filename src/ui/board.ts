@@ -27,7 +27,7 @@ import type { Session } from "../app/storage.ts";
 import { buttonEl, el } from "./context.ts";
 import type { Ui } from "./context.ts";
 import {
-  CREW_SYMBOLS,
+  crewMark,
   cardKind,
   colorStyle,
   escapeHTML,
@@ -167,7 +167,7 @@ export function renderCatalog(ui: Ui): void {
         escapeHTML(c.name) +
         "</strong>" +
         token(c.color) +
-        (c.type === "illegal" ? phoneOnly(escapeHTML(CREW_SYMBOLS[c.crew])) : phoneOnly(cardKind(c))) +
+        (c.type === "illegal" ? phoneOnly(crewMark(c.crew)) : phoneOnly(cardKind(c))) +
         '<span class="v-secondary v-desktop-word">' +
         escapeHTML(c.type === "illegal" ? c.crew : typeLabel(c)) +
         "</span></span></button>",
@@ -236,9 +236,9 @@ export function renderBoard(ui: Ui, session: Session): void {
     "Operator</span>" +
     (game.tutorial
       ? ""
-      : CREW_NAMES.map(
-          (crew) => "<span><b>" + escapeHTML(CREW_SYMBOLS[crew]) + "</b>" + escapeHTML(crew) + "</span>",
-        ).join(""));
+      : CREW_NAMES.map((crew) => "<span><b>" + crewMark(crew) + "</b>" + escapeHTML(crew) + "</span>").join(
+          "",
+        ));
   renderExpansionRace(ui, game);
   el(ui, "v-game-mode").textContent = game.tutorial
     ? "Tutorial · Leaf, Crystal & Powder"
@@ -321,7 +321,7 @@ export function renderBoard(ui: Ui, session: Session): void {
   el(ui, "v-phone-jump").innerHTML = p.hand
     .map((id, i) => {
       const c = card(id);
-      const kind = c.type === "illegal" && !game.tutorial ? escapeHTML(CREW_SYMBOLS[c.crew]) : cardKind(c);
+      const kind = c.type === "illegal" && !game.tutorial ? crewMark(c.crew) : cardKind(c);
       return (
         '<button type="button" class="v-button" data-action="phone-jump" data-id="' +
         id +

@@ -10,7 +10,7 @@ import {
 } from "../engine/index.ts";
 import type { Card, GameState, Side } from "../engine/index.ts";
 import {
-  CREW_SYMBOLS,
+  crewMark,
   abilityLabel,
   actionCell,
   colorStyle,
@@ -44,7 +44,7 @@ export function connectionView(game: GameState, c: Card, who: Side = 0): string 
     " crew; " +
     count +
     ' of 3 active"><span class="v-crew-symbol" aria-hidden="true">' +
-    CREW_SYMBOLS[c.crew] +
+    crewMark(c.crew) +
     '</span><span class="v-crew-title">' +
     escapeHTML(c.crew) +
     '</span><span class="v-crew-count">' +
