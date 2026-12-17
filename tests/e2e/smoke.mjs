@@ -1049,6 +1049,13 @@ async function checkHandCrewSwap(browser, url) {
     await page.locator('[data-action="resume"]').click();
     const swap = page.locator("#v-swap");
     const tab = (v) => page.locator('.v-phone-nav [data-view="' + v + '"]');
+    const tracker = page.locator("#v-hand-crew-tracker");
+    const rust = tracker.getByRole("button", { name: /The Rust Belt/ });
+    assert.ok(await tracker.isVisible());
+    assert.ok(await rust.locator('[data-crew-mark="The Rust Belt"]').isVisible());
+    assert.equal(await rust.locator('[data-status="active"]').count(), 2);
+    assert.equal(await rust.locator('[data-status="in hand"]').count(), 1);
+    assert.ok(!(await rust.innerText()).match(/[A-Za-z]/), "crew tracker exposes no visible names");
     assert.equal(await swap.isVisible(), false, "two active crew members do not unlock Swap");
     const bonuses = page.locator("#v-hand-bonuses");
     assert.equal(await bonuses.isVisible(), false, "no crew bonus section for a partial crew");
@@ -1056,6 +1063,7 @@ async function checkHandCrewSwap(browser, url) {
     assert.equal(await cap.isVisible(), false);
     await page.locator('#v-hand [data-action="activate"][data-id="14"]').click();
     assert.equal(await page.locator("#v-hand-bonuses #v-swap").isEnabled(), true);
+    assert.equal(await rust.locator('[data-status="active"]').count(), 3);
     assert.ok(await bonuses.getByRole("button", { name: "The Rust Belt bonus" }).isVisible());
     assert.match(await cap.innerText(), /3\/3 distributor slots full.*Activate a legit business for 3 more/);
     await swap.click();
@@ -1085,6 +1093,8 @@ async function checkHandCrewSwap(browser, url) {
     assert.equal(game.players[0].res.Black, 1);
     assert.equal(await swap.isVisible(), false, "breaking the crew hides Swap again");
     assert.equal(await bonuses.isVisible(), false, "losing the only complete crew hides its section");
+    assert.equal(await rust.locator('[data-status="missing"] .v-suit[aria-label="Tar"]').count(), 1);
+    assert.equal(await tracker.getByRole("button", { name: /The Docks/ }).count(), 1);
     await page.locator('#v-hand [data-action="activate"][data-id="24"]').click();
     await page.locator('[data-action="generic-pick"][data-color="Green"]').click();
     await page.locator('[data-action="generic-confirm"]').click();

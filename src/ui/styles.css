@@ -4172,3 +4172,66 @@ select {
   padding-inline-start: 7px;
   font-size: 12px;
 }
+
+/* Own crew progress: crew icon and the three resources, with icon-coded ownership. */
+#vice-smart #v-hand-crew-tracker {
+  display: none;
+}
+#vice-smart:where([data-layout="mobile"]) #v-hand-crew-tracker:not([hidden]) {
+  display: grid;
+  gap: 4px;
+  margin-top: 7px;
+  padding: 4px 6px 6px;
+  border: 1px solid #62745d;
+  border-radius: 7px;
+  background: #20352a;
+}
+#vice-smart .v-crew-track-key {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  color: #e9dfc4;
+}
+#vice-smart .v-crew-track-key > span {
+  display: inline-grid;
+  min-width: 16px;
+  min-height: 16px;
+  place-items: center;
+  font-size: 14px;
+}
+#vice-smart .v-crew-track-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 4px;
+}
+#vice-smart .v-crew-track-row {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  min-height: 44px;
+  gap: 3px;
+  place-items: center;
+  padding: 3px 5px;
+}
+#vice-smart .v-crew-track-row .v-crew-mark {
+  margin: 0;
+}
+#vice-smart .v-crew-track-slot {
+  display: grid;
+  gap: 1px;
+  place-items: center;
+}
+#vice-smart .v-crew-track-state {
+  display: inline-grid;
+  height: 12px;
+  place-items: center;
+  font-size: 12px;
+  line-height: 1;
+}
+#vice-smart .v-crew-track-state .v-mark,
+#vice-smart .v-crew-track-key .v-mark {
+  width: 12px;
+  height: 12px;
+}
+#vice-smart .v-crew-track-slot[data-status="missing"] .v-suit {
+  opacity: 0.5;
+}
