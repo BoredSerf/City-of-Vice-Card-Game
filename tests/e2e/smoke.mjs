@@ -346,33 +346,12 @@ async function checkPhone(browser, url) {
       "tools",
     ]);
     await page.getByRole("button", { name: "Tools", exact: true }).click();
-    const matchControls = page.locator("#v-tools-match-controls");
-    assert.deepEqual(
-      await matchControls.evaluate((el) =>
-        [...el.children].map((control) => control.textContent.trim().split("\n")[0]),
-      ),
-      ["Main menu", "New game", "Layout"],
-    );
-    const match = await page.locator("#v-tools-match").boundingBox();
-    const reference = await page.locator("#v-symbol-guide").boundingBox();
-    assert.ok(match && reference && match.y + match.height <= reference.y);
-    assert.equal(await page.locator("#v-trade").isVisible(), false);
-    assert.equal(await page.locator("#v-swap").isVisible(), false);
+    assert.ok(await page.locator("#v-symbol-guide").isVisible());
+    for (const id of ["v-board-menu", "v-new-game", "v-layout", "v-trade", "v-swap"])
+      assert.equal(await page.locator("#" + id).isVisible(), false, id + " is not shown in Tools");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    if (width === 390) {
-      const layout = page.locator("#v-layout");
-      const turnBefore = await text(page, "#v-turn");
-      await layout.selectOption("desktop");
-      assert.equal(await page.locator(".v-header #v-board-menu").count(), 1);
-      assert.equal(await page.locator(".v-header #v-new-game").count(), 1);
-      assert.equal(await bottom.evaluate((el) => getComputedStyle(el).position), "static");
-      assert.equal(await page.locator("#v-empire").isVisible(), true);
-      assert.equal(await text(page, "#v-turn"), turnBefore, "switching layout preserves the match");
-      await layout.selectOption("mobile");
-      assert.equal(await bottom.evaluate((el) => getComputedStyle(el).position), "fixed");
-      await layout.selectOption("auto");
-    }
     await page.locator('[data-action="phone-view"][data-view="hand"]').click();
+    assert.ok(await page.locator(".v-header #v-board-menu").isVisible(), "main menu is reachable from Hand");
     const buttons = await bottom.locator("button").evaluateAll((els) =>
       els.map((el) => ({
         bottom: el.getBoundingClientRect().bottom,

@@ -162,9 +162,6 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   // Move the original controls to their phone slots without duplicating them.
   // On desktop and in the lobby they keep their original homes.
   const mobileChrome = [
-    [root.querySelector("#v-board-menu"), root.querySelector("#v-tools-match-controls")],
-    [root.querySelector("#v-new-game"), root.querySelector("#v-tools-match-controls")],
-    [root.querySelector(".v-layout-picker"), root.querySelector("#v-tools-match-controls")],
     [root.querySelector("#v-recap"), root.querySelector("#v-tools-recap")],
     [root.querySelector("#v-swap-control"), root.querySelector("#v-hand-crew-action")],
   ].flatMap(([element, slot]) => {

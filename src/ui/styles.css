@@ -2592,8 +2592,7 @@ select {
 #vice-smart:where([data-layout="mobile"]) #v-game-board {
   padding-bottom: var(--v-phone-dock);
 }
-#vice-smart:where([data-layout="mobile"]:not([data-phone-view="tools"])):has(#v-game-board:not([hidden]))
-  .v-layout-picker {
+#vice-smart:where([data-layout="mobile"]):has(#v-game-board:not([hidden])) .v-layout-picker {
   display: none;
 }
 #vice-smart:where([data-layout="mobile"]) .v-header {
@@ -2610,11 +2609,14 @@ select {
   font-size: 9px;
   letter-spacing: 0.05em;
 }
-#vice-smart:where([data-layout="mobile"]:not([data-phone-view="tools"])) .v-header-actions .v-button {
+#vice-smart:where([data-layout="mobile"]) .v-header-actions .v-button:not(#v-board-menu),
+#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-board-menu {
   display: none;
 }
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-header {
-  flex-wrap: wrap;
+#vice-smart:where([data-layout="mobile"]) .v-header-actions #v-board-menu {
+  min-height: 44px;
+  padding: 4px 8px;
+  font-size: 12px;
 }
 #vice-smart:where([data-layout="mobile"]) .v-main {
   gap: 6px;
@@ -3816,11 +3818,8 @@ select {
   margin-inline-end: 0.35em;
 }
 
-/* A phone Tools sheet: match controls, then reference. */
-#vice-smart :is(.v-tool-heading, .v-tool-mark, #v-tools-match, #v-tools-recap, #v-swap-help) {
-  display: none;
-}
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) .v-header-actions > [data-action="rules"] {
+/* Phone Tools is reference-only. */
+#vice-smart :is(.v-tool-heading, .v-tool-mark, #v-tools-recap, #v-swap-help) {
   display: none;
 }
 #vice-smart:where([data-layout="mobile"][data-phone-view="tools"])
@@ -3928,43 +3927,10 @@ select {
   #v-tools-recap:has(#v-recap:not([hidden])) {
   display: block;
 }
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match {
-  order: 5;
-  display: block;
-  min-width: 0;
-  padding: 6px;
-  border: 1px solid #4f634f;
-  border-radius: 8px;
-  background: #213226;
-}
 #vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-recap {
   margin: 4px 0;
   padding: 4px 6px;
 }
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match-controls {
-  display: flex;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match-controls > .v-button {
-  min-height: 44px;
-  padding: 3px 5px;
-  flex: 1 1 auto;
-  font-size: 12px;
-}
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match .v-layout-picker {
-  position: static;
-  flex: 1 1 auto;
-  margin: 0;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-}
-#vice-smart:where([data-layout="mobile"][data-phone-view="tools"]) #v-tools-match label {
-  font-size: 12px;
-}
-
 #vice-smart .v-symbol-legend {
   display: grid;
   gap: 10px;
