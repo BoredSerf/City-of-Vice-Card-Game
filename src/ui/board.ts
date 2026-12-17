@@ -259,6 +259,7 @@ export function renderStockpile(ui: Ui, game: GameState, from?: Color): void {
   const stockpile = el(ui, "v-resources");
   stockpile.dataset.stockpileColors = String(colors.length);
   stockpile.innerHTML =
+    '<h2 class="v-phone-only v-stockpile-title">Your resources</h2>' +
     prompt +
     colors
       .map((c) => {

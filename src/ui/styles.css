@@ -2587,7 +2587,7 @@ select {
 }
 #vice-smart:where([data-layout="mobile"]) {
   --v-phone-safe: env(safe-area-inset-bottom, 0px);
-  --v-phone-dock: calc(119px + var(--v-phone-safe));
+  --v-phone-dock: calc(137px + var(--v-phone-safe));
 }
 #vice-smart:where([data-layout="mobile"]) #v-game-board {
   padding-bottom: var(--v-phone-dock);
@@ -4058,6 +4058,14 @@ select {
 }
 
 /* The phone stockpile doubles as a two-tap trade surface. */
+#vice-smart:where([data-layout="mobile"]) #v-resources .v-stockpile-title {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
+}
 #vice-smart:where([data-layout="mobile"]) #v-resources {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }

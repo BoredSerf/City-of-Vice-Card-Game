@@ -299,6 +299,7 @@ async function checkPhone(browser, url) {
       0,
       "tutorial has no legit requirement",
     );
+    assert.ok(await page.getByRole("heading", { name: /^Your hand/ }).isVisible());
     const hand = page.locator("#v-hand");
     assert.ok(await hand.evaluate((el) => el.scrollWidth > el.clientWidth), "hand scrolls at phone width");
     const position = page.locator("#v-phone-card-position");
@@ -1052,7 +1053,7 @@ async function checkHandCrewSwap(browser, url) {
     const tracker = page.locator("#v-hand-crew-tracker");
     const rust = tracker.getByRole("group", { name: /The Rust Belt/ });
     assert.ok(await tracker.isVisible());
-    assert.ok(await tracker.getByRole("heading", { name: "Active cards", exact: true }).isVisible());
+    assert.ok(await tracker.getByRole("heading", { name: "Your active cards", exact: true }).isVisible());
     assert.ok(await rust.locator('[data-crew-mark="The Rust Belt"]').isVisible());
     assert.equal(await rust.locator(".v-suit").count(), 2);
     for (const [id, name] of [
@@ -1177,7 +1178,11 @@ async function checkStockpileTrade(browser, url) {
       const source = page.locator('[data-action="stockpile-trade"][data-color="Green"]');
       const destination = page.locator('[data-action="stockpile-trade"][data-color="Blue"]');
       assert.ok(await destination.isDisabled(), "resources without enough stock cannot start a trade");
-      assert.ok((await source.boundingBox()).height >= 44);
+      const title = page.getByRole("heading", { name: "Your resources", exact: true });
+      const labelBox = await title.boundingBox();
+      const sourceBox = await source.boundingBox();
+      assert.ok(labelBox && sourceBox && labelBox.y + labelBox.height <= sourceBox.y);
+      assert.ok(sourceBox.height >= 44);
       await source.click();
       assert.match(
         await page.locator(".v-stockpile-prompt").innerText(),
