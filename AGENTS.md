@@ -1,11 +1,11 @@
 # City of Vice
 
 City of Vice is a browser-based 36-card game for one human player against a
-heuristic rival. On this branch the application is all TypeScript: a pure rules
-engine in `src/engine`, storage in `src/app`, and the browser interface in `src/ui`.
-That direction is proposed in [PD-003](docs/decisions/PD-003-typescript-rewrite.md)
-and awaits the product owner's decision. The original prototype is the
-self-contained `index.html`, kept unchanged as the behavior reference.
+heuristic rival. The application is all TypeScript: a pure rules engine in
+`src/engine`, storage in `src/app`, and the browser interface in `src/ui`
+([PD-003](docs/decisions/PD-003-typescript-rewrite.md), merged by the product
+owner on 2026-12-14). The original prototype is the self-contained `index.html`,
+kept unchanged as the reference for rules that have not been revised since.
 
 ## Project contents
 
@@ -13,9 +13,10 @@ self-contained `index.html`, kept unchanged as the behavior reference.
 | --- | --- |
 | [`README.md`](README.md) | Product overview; how to run, build and check the application. |
 | [`docs/MVP_PLAN.md`](docs/MVP_PLAN.md) | Authoritative MVP scope, architecture, acceptance criteria, non-goals, and future delivery tracks. |
-| [`IMPLEMENTATION.md`](IMPLEMENTATION.md) | Slice roadmap of the earlier OCaml approach; PD-003 proposes retiring it. |
+| [`IMPLEMENTATION.md`](IMPLEMENTATION.md) | Slice roadmap of the earlier OCaml approach, superseded by PD-003. |
+| [`docs/decisions/`](docs/decisions/) | Product decisions, including every rule change since the prototype. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Human and agent workflow for prototype changes, baselines, deltas, and review. |
-| [`index.html`](index.html) | Existing playable prototype and behavioral parity reference. |
+| [`index.html`](index.html) | The original prototype; parity reference for rules that have not been revised. |
 
 Read the documents above before changing the application. Run `npm run verify`
 before proposing a change, and route any rule conflict or material scope change to

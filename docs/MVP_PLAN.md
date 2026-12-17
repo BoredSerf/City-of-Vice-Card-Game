@@ -28,15 +28,19 @@ Characterization expectations remain observations until a specific intended rule
 or correction is approved. FR-001 priority remains `unset`; architecture,
 platform scope and the remaining acceptance criteria are unchanged.
 
-## Proposed amendment 2026-12-12 (not yet accepted)
+## Amendment 2026-12-12 (merged 2026-12-14)
 
-A maintainer proposes [PD-003](decisions/PD-003-typescript-rewrite.md): rebuild the
-MVP as one TypeScript application. If the product owner accepts it, PD-003 replaces
-the OCaml engine, Melange boundary and generated facade in sections 3–5 and the
-slice sequence that followed from them; the outcome, product principles,
-acceptance intent and non-goals stand, and unresolved rule decisions stay
-unresolved. Until it is accepted, this plan stands as written. The code on the
-proposing branch follows PD-003 and is described in the [README](../README.md).
+A maintainer proposed [PD-003](decisions/PD-003-typescript-rewrite.md): rebuild the
+MVP as one TypeScript application. The product owner merged it on 2026-12-14. It
+replaces the OCaml engine, Melange boundary and generated facade in sections 3–5
+and the slice sequence that followed from them; the outcome, product principles
+and non-goals stand. The sections below are kept as originally written and still
+describe the OCaml design in places.
+
+Since then the product owner has changed rules and the interface through PD-004
+onward in [`decisions/`](decisions/), so parity with the prototype now applies only
+to rules that have not been revised. The application is described in the
+[README](../README.md).
 
 ## 1. Outcome
 
