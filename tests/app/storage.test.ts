@@ -7,7 +7,7 @@ import {
   saveAchievements,
 } from "../../src/app/achievements.ts";
 import { SAVE_KEY, clearSession, loadSession, newSession, saveSession } from "../../src/app/storage.ts";
-import { apply, newGame } from "../../src/engine/index.ts";
+import { apply, FARM_CREW, newGame, tradeRate } from "../../src/engine/index.ts";
 import type { GameState } from "../../src/engine/index.ts";
 
 function memoryStorage(): Storage {
@@ -169,6 +169,29 @@ describe("achievements", () => {
       unlocked: ["baby-steps"],
     });
     expect(recordOutcome(first.record, tutorial, false)).toEqual({ record: first.record, unlocked: [] });
+  });
+
+  it("keeps the renamed farm crew’s saved badge and trade bonus", () => {
+    const storage = memoryStorage();
+    storage.setItem(
+      ACHIEVEMENT_KEY,
+      JSON.stringify({
+        earned: ["crew-Hill Country", "crew-" + FARM_CREW, "model-un"],
+        winStreak: 4,
+      }),
+    );
+    expect(loadAchievements(storage)).toEqual({ earned: ["crew-" + FARM_CREW, "model-un"], winStreak: 4 });
+    expect(tradeRate({ active: [21, 22, 23] })).toBe(2);
+    expect(tradeRate({ active: [21, 22] })).toBe(4);
+    const session = newSession(game());
+    session.game.logs = [{ turn: 1, side: 0, msg: "Hill Country complete!" }];
+    session.aiRecap = { turn: 1, events: ["Rival activates Hill Country."] };
+    saveSession(storage, session);
+    const loaded = loadSession(storage);
+    expect(loaded.status).toBe("ok");
+    if (loaded.status !== "ok") throw new Error("Could not load legacy match");
+    expect(loaded.session.game.logs[0]?.msg).toBe(FARM_CREW + " complete!");
+    expect(loaded.session.aiRecap?.events).toEqual(["Rival activates " + FARM_CREW + "."]);
   });
 
   it("reads the prototype's stored record and ignores junk", () => {

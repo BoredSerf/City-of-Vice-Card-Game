@@ -1,5 +1,5 @@
 /** Markup primitives shared by every screen. None of them read game state. */
-import { COLORS, RUST_BELT, resourceName } from "../engine/index.ts";
+import { COLORS, FARM_CREW, RUST_BELT, resourceName } from "../engine/index.ts";
 import type { Card, CostColor } from "../engine/index.ts";
 import { CARD_SHEETS, LEON_ART, fullArt, undeadArt } from "./art.ts";
 
@@ -30,8 +30,8 @@ const CREW_MARKS: Readonly<Record<string, string>> = {
   "Night Shift":
     '<path d="M6.5 2.2 7.6 4.6 10 5.7 7.6 6.8 6.5 9.2 5.4 6.8 3 5.7l2.4-1.1Zm10.1.5.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8Z" fill="currentColor" stroke="none"/><g><path d="M12 20.2v-6.4l8-2.2v6.8m-8-2.3 8-2.2"/><ellipse cx="9.8" cy="20.4" rx="2.3" ry="1.65" transform="rotate(-17 9.8 20.4)" fill="currentColor" stroke="none"/><ellipse cx="17.8" cy="18.6" rx="2.3" ry="1.65" transform="rotate(-17 17.8 18.6)" fill="currentColor" stroke="none"/></g>',
   "Arts District": '<path d="m10 12 7-8c2-2 4 0 2 2l-7 8m-2-2c-4 0-3 4-7 7 5 0 9-1 9-5l-2-2z"/>',
-  "Hill Country":
-    '<path d="M1.2 22.6C3.1 15.6 5.4 11.3 8.3 11.3c2.2 0 4.2 2.8 5.6 5.6M10.3 22.6c1.8-5.2 4-8.8 6.4-8.8 2.6 0 4.7 3.9 6.1 8.8M13.7 16.4l1.2-9.6h1.6l1.2 7.4"/><path d="M14.8 1.5h1.8v3.8h3.8v1.8h-3.8v3.8h-1.8V7.1H11V5.3h3.8Z" transform="rotate(26 15.7 6.2)" fill="currentColor" stroke="none"/>',
+  [FARM_CREW]:
+    '<path d="M8.5 21.8l2-14h3l2 14H8.5Zm1.3-5.4h4.3m-2.9 5.4v-2.4h1.6v2.4"/><path d="M10.9 1.2h2.2v5.1h5.1v2.2h-5.1v5.1h-2.2V8.5H5.8V6.3h5.1Z" transform="rotate(26 12 7.4)" fill="currentColor" stroke="none"/>',
 };
 
 const MARKS = {

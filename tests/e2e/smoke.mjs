@@ -1031,8 +1031,8 @@ async function checkOperatorSymbols(browser, url) {
     const burbs = page.locator('.v-opening-crew-head [data-crew-mark="The Burbs"] svg');
     assert.match(await burbs.locator('path[fill="currentColor"]').getAttribute("d"), /^M3 15V8.4/);
     assert.match(await burbs.locator("path").last().getAttribute("d"), /^M16 9.5V2.3/);
-    const hill = page.locator('.v-opening-crew-head [data-crew-mark="Hill Country"] svg');
-    assert.match(await hill.locator("path").first().getAttribute("d"), /^M1.2 22.6C3.1 15.6.*M10.3 22.6/);
+    const hill = page.locator('.v-opening-crew-head [data-crew-mark="The Boonies"] svg');
+    assert.match(await hill.locator("path").first().getAttribute("d"), /^M8.5 21.8l2-14/);
     assert.equal(
       await hill.locator('path[fill="currentColor"]').count(),
       1,

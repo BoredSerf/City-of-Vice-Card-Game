@@ -25,3 +25,9 @@ Existing unlocks are preserved.
 **Baby Steps** is earned once on a tutorial victory. Practice still does not
 replace a regular saved game, alter a regular win streak, or grant regular
 match badges.
+
+## The Boonies rename
+
+Hill Country is now The Boonies, represented by a standalone tall windmill.
+The original card IDs and 2-for-1 trade bonus are unchanged. Legacy crew
+achievement IDs and saved game logs use the current name when loaded.

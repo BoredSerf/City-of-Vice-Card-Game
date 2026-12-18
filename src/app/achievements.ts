@@ -1,4 +1,11 @@
-import { card, COLORS, CREW_NAMES, earnedVictoryAchievements, resourceName } from "../engine/index.ts";
+import {
+  card,
+  COLORS,
+  CREW_NAMES,
+  currentCrewText,
+  earnedVictoryAchievements,
+  resourceName,
+} from "../engine/index.ts";
 import type { Color, GameState } from "../engine/index.ts";
 
 export interface Achievement {
@@ -78,7 +85,14 @@ export function loadAchievements(storage: Storage): AchievementRecord {
       const { earned, winStreak } = saved as { earned?: unknown; winStreak?: unknown };
       if (Array.isArray(earned) && Number.isInteger(winStreak) && (winStreak as number) >= 0)
         return {
-          earned: earned.filter((id): id is string => ACHIEVEMENTS.some((a) => a.id === id)),
+          earned: [
+            ...new Set(
+              earned
+                .filter((id): id is string => typeof id === "string")
+                .map((id) => (id.startsWith("crew-") ? "crew-" + currentCrewText(id.slice(5)) : id))
+                .filter((id) => ACHIEVEMENTS.some((a) => a.id === id)),
+            ),
+          ],
           winStreak: winStreak as number,
         };
     }
