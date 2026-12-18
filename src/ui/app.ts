@@ -202,7 +202,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
   }
 
   function recordAchievements(session: Session): void {
-    if (session.game.tutorial || session.game.winner === null || session.achievementsRecorded) return;
+    if (session.game.winner === null || session.achievementsRecorded) return;
     session.achievementsRecorded = true;
     const { record, unlocked } = recordOutcome(ui.achievements, session.game, session.usedOperator);
     ui.achievements = record;

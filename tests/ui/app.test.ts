@@ -16,6 +16,7 @@ import {
   newGame,
   newTutorial,
 } from "../../src/engine/index.ts";
+import * as engine from "../../src/engine/index.ts";
 import type { GameState } from "../../src/engine/index.ts";
 import { mount } from "../../src/ui/app.ts";
 import { crewMark, mark, OPERATOR_EFFECTS, suit } from "../../src/ui/html.ts";
@@ -89,14 +90,14 @@ describe("menu", () => {
     expect(find('[data-action="resume"]')).toBeNull();
   });
 
-  it("shows the rules and the eighteen achievements", () => {
+  it("shows the rules and the twenty achievements", () => {
     start();
     click('[data-action="show-rules"]');
     expect(text("#v-lobby h1")).toBe("Rules");
     click('[data-action="main-menu"]');
     click('[data-action="show-achievements"]');
-    expect(text(".v-achievements-intro")).toContain("0 of 18 earned");
-    expect(document.querySelectorAll(".v-achievement")).toHaveLength(18);
+    expect(text(".v-achievements-intro")).toContain("0 of 20 earned");
+    expect(document.querySelectorAll(".v-achievement")).toHaveLength(20);
   });
 });
 
@@ -118,6 +119,8 @@ it("shows the current symbols for locked and earned achievements", () => {
       mark("trophy"),
       mark("dove"),
       mark("zombie"),
+      mark("world"),
+      mark("footsteps"),
       ...CREW_NAMES.map(crewMark),
       ...COLORS.map(suit),
     ].map(iconMarkup),
@@ -235,6 +238,46 @@ describe("saved games", () => {
 });
 
 describe("winning", () => {
+  it("announces Baby Steps on a tutorial win without changing a saved match or streak", () => {
+    saveSession(localStorage, newSession(dealt(1, 0)));
+    const standardSave = localStorage.getItem(SAVE_KEY);
+    localStorage.setItem(ACHIEVEMENT_KEY, JSON.stringify({ earned: ["brutal"], winStreak: 9 }));
+    const practice = newTutorial(7);
+    const pool = engine.TUTORIAL_CARDS.filter((c) => c.type === "illegal");
+    const starterIds = pool.slice(0, 5).map((c) => c.id);
+    const last = pool[5]!;
+    const rival = pool[6]!;
+    const business = engine.TUTORIAL_CARDS.find((c) => c.type === "legit")!;
+    practice.players[0].active = [...starterIds, business.id];
+    practice.players[0].hand = [last.id];
+    practice.players[0].res = { ...emptyBank(), [last.color]: 1 };
+    practice.players[1].active = [rival.id];
+    practice.players[1].hand = [];
+    const used = new Set([...practice.players[0].active, last.id, rival.id]);
+    practice.deck = engine.TUTORIAL_CARDS.map((c) => c.id).filter((id) => !used.has(id));
+    practice.discard = [];
+    practice.phase = "play";
+    practice.turn = 5;
+    delete practice.tutorialLesson;
+    const makeTutorial = vi.spyOn(engine, "newTutorial").mockReturnValueOnce(practice);
+    try {
+      start();
+      click('[data-action="tutorial"]');
+      click(`#v-hand [data-action="inspect"][data-id="${last.id}"]`);
+      click(`[data-action="activate"][data-id="${last.id}"]`);
+      expect(text(".v-achievement-toast")).toContain("Baby Steps");
+      expect(JSON.parse(localStorage.getItem(ACHIEVEMENT_KEY) ?? "{}")).toEqual({
+        earned: ["brutal", "baby-steps"],
+        winStreak: 9,
+      });
+      expect(localStorage.getItem(SAVE_KEY)).toBe(standardSave);
+      for (let i = 0; i < 40 && !shown("#v-lobby"); i++) vi.advanceTimersByTime(200);
+      expect(text("#v-lobby")).toContain("Baby Steps");
+    } finally {
+      makeTutorial.mockRestore();
+    }
+  });
+
   it("shows the victory screen and records achievements once", () => {
     // Eleven businesses in play and the twelfth, which completes Trailer Park, affordable in hand.
     const last = card(8);

@@ -50,6 +50,8 @@ export function achievementBadge({ badge }: Achievement): string {
       return mark("trophy");
     case "dove":
     case "zombie":
+    case "world":
+    case "footsteps":
       return mark(badge.kind);
     case "crew":
       return crewMark(badge.crew);

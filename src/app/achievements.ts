@@ -1,4 +1,4 @@
-import { COLORS, CREW_NAMES, earnedVictoryAchievements, resourceName } from "../engine/index.ts";
+import { card, COLORS, CREW_NAMES, earnedVictoryAchievements, resourceName } from "../engine/index.ts";
 import type { Color, GameState } from "../engine/index.ts";
 
 export interface Achievement {
@@ -10,6 +10,8 @@ export interface Achievement {
     | { kind: "streak" }
     | { kind: "dove" }
     | { kind: "zombie" }
+    | { kind: "world" }
+    | { kind: "footsteps" }
     | { kind: "crew"; crew: string }
     | { kind: "resource"; color: Color };
 }
@@ -34,6 +36,19 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     name: "Zombie Attack!",
     description: "Activate a zombie distributor in a regular match.",
     badge: { kind: "zombie" },
+  },
+  {
+    id: "model-un",
+    name: "Model UN",
+    description:
+      "Win with no two active distributors from the same crew. Currently requires an elimination win.",
+    badge: { kind: "world" },
+  },
+  {
+    id: "baby-steps",
+    name: "Baby Steps",
+    description: "Win the tutorial.",
+    badge: { kind: "footsteps" },
   },
   ...CREW_NAMES.map((name) => ({
     id: "crew-" + name,
@@ -93,11 +108,20 @@ export function recordOutcome(
   game: GameState,
   usedOperator: boolean | null = null,
 ): { record: AchievementRecord; unlocked: string[] } {
-  if (game.tutorial || game.winner === null) return { record, unlocked: [] };
+  if (game.winner === null) return { record, unlocked: [] };
+  if (game.tutorial) {
+    const next = game.winner === 0 ? unlockAchievement(record, "baby-steps") : record;
+    return { record: next, unlocked: next === record ? [] : ["baby-steps"] };
+  }
   if (game.winner !== 0) return { record: { earned: record.earned, winStreak: 0 }, unlocked: [] };
   const winStreak = record.winStreak + 1;
   const won = earnedVictoryAchievements(game, winStreak);
   if (usedOperator === false) won.push("clean-hands");
+  const crews = game.players[0].active
+    .map(card)
+    .filter((c) => c.type === "illegal")
+    .map((c) => c.crew);
+  if (crews.length > 0 && new Set(crews).size === crews.length) won.push("model-un");
   const before = new Set(record.earned);
   return {
     record: { earned: [...new Set([...record.earned, ...won])], winStreak },

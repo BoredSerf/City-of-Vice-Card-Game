@@ -200,7 +200,7 @@ async function playThrough(browser, url, { offline }) {
   assert.match(await text(page, "#v-lobby h1"), /Rules/);
   await page.locator('#v-lobby [data-action="main-menu"]').click();
   await page.locator('[data-action="show-achievements"]').click();
-  assert.match(await text(page, ".v-achievements-intro"), /0 of 18 earned/);
+  assert.match(await text(page, ".v-achievements-intro"), /0 of 20 earned/);
   await page.locator('#v-lobby [data-action="main-menu"]').click();
 
   await page.locator('[data-action="tutorial"]').click();

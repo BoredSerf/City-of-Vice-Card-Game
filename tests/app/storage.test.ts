@@ -111,9 +111,9 @@ describe("achievements", () => {
     return s;
   };
 
-  it("lists eighteen achievements", () => {
-    expect(ACHIEVEMENTS).toHaveLength(18);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(18);
+  it("lists twenty achievements", () => {
+    expect(ACHIEVEMENTS).toHaveLength(20);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(20);
   });
 
   it("awards a win once, tracks the streak, and resets it on a loss", () => {
@@ -136,8 +136,33 @@ describe("achievements", () => {
     expect(recordOutcome(record, victory, false).unlocked).toContain("clean-hands");
     expect(recordOutcome(record, victory, true).unlocked).not.toContain("clean-hands");
     expect(recordOutcome(record, victory, null).unlocked).not.toContain("clean-hands");
-    expect(recordOutcome(record, { ...victory, tutorial: true }, false).unlocked).toEqual([]);
+    expect(recordOutcome(record, { ...victory, tutorial: true }, false).unlocked).not.toContain(
+      "clean-hands",
+    );
     expect(recordOutcome(record, { ...victory, winner: 1 }, false).unlocked).toEqual([]);
+  });
+
+  it("checks only active distributors for Model UN", () => {
+    const record = { earned: [], winStreak: 0 };
+    const unique = won("elimination", [0, 3, 8, 24, 25, 31]);
+    unique.players[0].hand = [1, 2, 4];
+    expect(recordOutcome(record, unique, true).unlocked).toContain("model-un");
+    const repeat = won("elimination", [...unique.players[0].active, 1]);
+    expect(recordOutcome(record, repeat, true).unlocked).not.toContain("model-un");
+    expect(recordOutcome(record, { ...unique, winner: 1 }, true).unlocked).toEqual([]);
+    expect(recordOutcome(record, { ...unique, tutorial: true }, true).unlocked).toEqual(["baby-steps"]);
+  });
+
+  it("awards Baby Steps once without touching the regular win streak", () => {
+    const record = { earned: ["brutal"], winStreak: 9 };
+    const tutorial = { ...won("expansion", [0, 3, 8]), tutorial: true as const };
+    expect(recordOutcome(record, { ...tutorial, winner: 1 }, false)).toEqual({ record, unlocked: [] });
+    const first = recordOutcome(record, tutorial, false);
+    expect(first).toEqual({
+      record: { earned: ["brutal", "baby-steps"], winStreak: 9 },
+      unlocked: ["baby-steps"],
+    });
+    expect(recordOutcome(first.record, tutorial, false)).toEqual({ record: first.record, unlocked: [] });
   });
 
   it("reads the prototype's stored record and ignores junk", () => {
