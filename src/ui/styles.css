@@ -1088,15 +1088,22 @@ select {
   height: 44px;
   border-radius: 50%;
   background: #17271f;
-  color: #aeb7aa;
-  font-size: 22px;
+  border: 1px solid #667467;
+  color: #ded8c3;
 }
 #vice-smart .v-achievement.is-earned .v-achievement-icon {
-  background: var(--v-gold);
-  color: #272d20;
+  border-color: var(--v-gold);
+  color: var(--v-gold);
+}
+#vice-smart .v-achievement:not(.is-earned) .v-achievement-icon > * {
+  opacity: 0.7;
+}
+#vice-smart .v-achievement-icon > .v-mark {
+  width: 24px;
+  height: 24px;
 }
 #vice-smart .v-achievement strong,
-#vice-smart .v-achievement span {
+#vice-smart .v-achievement .v-secondary {
   display: block;
 }
 #vice-smart .v-achievement p {

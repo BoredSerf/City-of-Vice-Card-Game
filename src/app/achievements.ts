@@ -1,11 +1,15 @@
 import { COLORS, CREW_NAMES, earnedVictoryAchievements, resourceName } from "../engine/index.ts";
-import type { GameState } from "../engine/index.ts";
+import type { Color, GameState } from "../engine/index.ts";
 
 export interface Achievement {
   id: string;
   name: string;
   description: string;
-  icon: string;
+  badge:
+    | { kind: "elimination" }
+    | { kind: "streak" }
+    | { kind: "crew"; crew: string }
+    | { kind: "resource"; color: Color };
 }
 
 export const ACHIEVEMENTS: readonly Achievement[] = [
@@ -13,20 +17,20 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     id: "brutal",
     name: "Brutal Victory",
     description: "Win by eliminating every rival distributor.",
-    icon: "☠",
+    badge: { kind: "elimination" },
   },
-  { id: "streak-10", name: "Untouchable", description: "Win 10 games in a row.", icon: "★" },
+  { id: "streak-10", name: "Untouchable", description: "Win 10 games in a row.", badge: { kind: "streak" } },
   ...CREW_NAMES.map((name) => ({
     id: "crew-" + name,
     name: name + " Crew",
     description: "Win with all three members of " + name + " active.",
-    icon: "♣",
+    badge: { kind: "crew" as const, crew: name },
   })),
   ...COLORS.map((color) => ({
     id: "monopoly-" + color,
     name: color + " Monopoly",
     description: "Win with every " + resourceName(color) + " business active, including its legit business.",
-    icon: "◆",
+    badge: { kind: "resource" as const, color },
   })),
 ];
 

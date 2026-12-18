@@ -7,6 +7,8 @@ import { ACHIEVEMENT_KEY } from "../../src/app/achievements.ts";
 import { SAVE_KEY, loadSession, newSession, saveSession } from "../../src/app/storage.ts";
 import {
   CARDS,
+  COLORS,
+  CREW_NAMES,
   activationCost,
   apply,
   card,
@@ -16,6 +18,7 @@ import {
 } from "../../src/engine/index.ts";
 import type { GameState } from "../../src/engine/index.ts";
 import { mount } from "../../src/ui/app.ts";
+import { crewMark, mark, OPERATOR_EFFECTS, suit } from "../../src/ui/html.ts";
 
 const shell = readFileSync(resolve(process.cwd(), "web/index.html"), "utf8");
 const markup = shell.match(/<main id="vice-smart"[\s\S]*<\/main>/)?.[0];
@@ -95,6 +98,28 @@ describe("menu", () => {
     expect(text(".v-achievements-intro")).toContain("0 of 16 earned");
     expect(document.querySelectorAll(".v-achievement")).toHaveLength(16);
   });
+});
+
+it("shows the current symbols for locked and earned achievements", () => {
+  localStorage.setItem(
+    ACHIEVEMENT_KEY,
+    JSON.stringify({ earned: ["brutal", "crew-Night Shift", "monopoly-White"], winStreak: 2 }),
+  );
+  start();
+  click('[data-action="show-achievements"]');
+  const iconMarkup = (html: string) => {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    return template.innerHTML;
+  };
+  expect([...document.querySelectorAll(".v-achievement-icon")].map((node) => node.innerHTML)).toEqual(
+    [mark(OPERATOR_EFFECTS.kill.icon), mark("trophy"), ...CREW_NAMES.map(crewMark), ...COLORS.map(suit)].map(
+      iconMarkup,
+    ),
+  );
+  expect(
+    [...document.querySelectorAll(".v-achievement.is-earned strong")].map((node) => node.textContent),
+  ).toEqual(["Brutal Victory", "Night Shift Crew", "White Monopoly"]);
 });
 
 describe("a new game", () => {

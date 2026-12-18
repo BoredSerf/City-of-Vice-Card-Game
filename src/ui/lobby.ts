@@ -1,13 +1,24 @@
 /** Everything shown instead of the board: menu, opening choice, rules, achievements, outcome. */
 import { CREW_BONUSES, CREW_NAMES, crewMembers, resourceName } from "../engine/index.ts";
 import { ACHIEVEMENTS, recordOutcome, saveAchievements } from "../app/achievements.ts";
+import type { Achievement } from "../app/achievements.ts";
 import type { Session } from "../app/storage.ts";
 import loseArt from "./art/lose.webp";
 import menuArt from "./art/menu.webp";
 import winArt from "./art/win.webp";
 import { el } from "./context.ts";
 import type { Ui } from "./context.ts";
-import { crewMark, colorStyle, escapeHTML, inlineToken, phoneOnly, portrait } from "./html.ts";
+import {
+  crewMark,
+  colorStyle,
+  escapeHTML,
+  inlineToken,
+  mark,
+  OPERATOR_EFFECTS,
+  phoneOnly,
+  portrait,
+  suit,
+} from "./html.ts";
 
 const crewBonusReference = (): string =>
   '<section class="v-rules-bonuses"><h2>Crew bonuses</h2><div class="v-rules-bonus-grid">' +
@@ -42,6 +53,19 @@ function rulesPage(ui: Ui): string {
   );
 }
 
+function achievementBadge({ badge }: Achievement): string {
+  switch (badge.kind) {
+    case "elimination":
+      return mark(OPERATOR_EFFECTS.kill.icon);
+    case "streak":
+      return mark("trophy");
+    case "crew":
+      return crewMark(badge.crew);
+    case "resource":
+      return suit(badge.color);
+  }
+}
+
 function achievementsPage(ui: Ui): string {
   const earned = new Set(ui.achievements.earned);
   return (
@@ -57,7 +81,7 @@ function achievementsPage(ui: Ui): string {
         '<article class="v-achievement' +
         (earned.has(a.id) ? " is-earned" : "") +
         '"><span class="v-achievement-icon" aria-hidden="true">' +
-        (earned.has(a.id) ? a.icon : "?") +
+        achievementBadge(a) +
         "</span><div><strong>" +
         escapeHTML(a.name) +
         '</strong><span class="v-secondary">' +
