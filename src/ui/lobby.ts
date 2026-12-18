@@ -14,7 +14,6 @@ import {
   inlineToken,
   mark,
   OPERATOR_EFFECTS,
-  phoneOnly,
   portrait,
   suit,
 } from "./html.ts";

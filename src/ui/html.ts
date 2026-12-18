@@ -74,7 +74,6 @@ const MARKS = {
   activate: '<path d="M12 20V5m-6 6 6-6 6 6"/>',
   target: '<path d="M5 9V5h4m6 0h4v4m0 6v4h-4m-6 0H5v-4"/><circle cx="12" cy="12" r="2"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
-  expand: '<path d="m5 9 7 7 7-7"/>',
   rival: '<path d="m12 3 9 5v7l-9 6-9-6V8l9-5Z"/><path d="m8 10 4 5 4-5"/>',
   player: '<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>',
   trade: '<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/>',
@@ -155,8 +154,6 @@ export const escapeHTML = (value: unknown): string =>
   String(value).replace(/[&<>"']/g, (c) => ESCAPES[c] ?? c);
 
 export const colorStyle = (color: Swatch): string => "--v-card-color:" + COLOR_VALUES[color];
-export const dot = (color: Swatch): string =>
-  '<span class="v-dot" style="' + colorStyle(color) + '" aria-hidden="true"></span>';
 const tokenContent = (color: CostColor, value?: string): string => {
   const label = value ?? resourceName(color);
   const amount = label.match(/[+−-]?\d+/)?.[0];
