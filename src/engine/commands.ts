@@ -20,7 +20,7 @@ export type Command =
   | { type: "activate"; id: number; picks?: Color[] }
   | { type: "cash"; id: number; color: Color; extraColor?: Color }
   | { type: "trade"; from: Color; to: Color }
-  | { type: "trade_distributors"; ownId: number; rivalId: number; picks?: Color[] }
+  | { type: "trade_distributors"; ownId: number; rivalId: number }
   | { type: "use_operator"; opId: number; targetIds: number[]; picks?: Color[] }
   | { type: "trim"; color: Color }
   | { type: "end_turn" };
@@ -116,7 +116,7 @@ function run(s: GameState, who: Side, cmd: Command, rng: Rng): string | null {
     case "trade":
       return rules.tradeResources(s, who, cmd.from, cmd.to);
     case "trade_distributors":
-      return rules.tradeDistributors(s, who, cmd.ownId, cmd.rivalId, cmd.picks);
+      return rules.tradeDistributors(s, who, cmd.ownId, cmd.rivalId);
     case "use_operator": {
       const op = findCard(cmd.opId);
       const noRoom = illegalCount(p) >= capacity(p) && p.hand.length >= 7;

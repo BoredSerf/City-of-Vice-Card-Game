@@ -465,14 +465,8 @@ export function tradeResources(s: GameState, who: Side, from: Color, to: Color):
   return null;
 }
 
-/** The Rust Belt: swap one of your active distributors for one of the rival's. */
-export function tradeDistributors(
-  s: GameState,
-  who: Side,
-  ownId: number,
-  rivalId: number,
-  picks?: readonly CostColor[],
-): string | null {
+/** The Rust Belt: a free swap of one active distributor from each side. */
+export function tradeDistributors(s: GameState, who: Side, ownId: number, rivalId: number): string | null {
   if (!legalTurn(s, who)) return "Finish the current step first.";
   const p = s.players[who];
   const other = s.players[foe(who)];
@@ -487,10 +481,6 @@ export function tradeDistributors(
     !other.active.includes(rivalId)
   )
     return "Choose one active distributor from each side.";
-  const cost = [...own.cost, ...rival.cost];
-  if (resolveCost(p, cost, picks) === null)
-    return "Need " + cost.map(resourceName).join(" + ") + " to pay the target and gift costs.";
-  pay(p, cost, picks);
   p.active[p.active.indexOf(ownId)] = rivalId;
   other.active[other.active.indexOf(rivalId)] = ownId;
   p.tradedDistributors = true;

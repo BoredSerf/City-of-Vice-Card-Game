@@ -1167,7 +1167,7 @@ async function checkHandCrewSwap(browser, url) {
     await page.locator('#v-decision [data-action="close"]').click();
     assert.match(await cap.innerText(), /3\/3 distributor slots full.*Activate a legit business for 3 more/);
     await swap.click();
-    assert.match(await text(page, "#v-decision"), /swap one of your active distributors/);
+    assert.match(await text(page, "#v-decision"), /swap one of your active distributors.*No resource cost/);
     await tab("tools").click();
     assert.equal(await swap.isVisible(), false);
     assert.equal(await page.locator("#v-trade").isVisible(), false);
@@ -1184,13 +1184,13 @@ async function checkHandCrewSwap(browser, url) {
     const rival = page.locator('[data-action="swap-confirm"][data-id="0"]');
     assert.ok(await rival.locator('.v-swap-identity .v-suit[aria-label="Leaf"]').isVisible());
     assert.ok(await rival.locator('[data-crew-mark="The Docks"]').isVisible());
-    assert.ok(await rival.locator(".v-swap-cost").isVisible());
+    assert.equal(await rival.locator(".v-swap-cost").count(), 0);
     await rival.click();
     const game = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).game, saveKey);
     assert.deepEqual(game.players[0].active, [0, 13, 14]);
     assert.deepEqual(game.players[1].active, [12]);
-    assert.equal(game.players[0].res.Green, 3);
-    assert.equal(game.players[0].res.Black, 1);
+    assert.equal(game.players[0].res.Green, 4);
+    assert.equal(game.players[0].res.Black, 2);
     assert.equal(await swap.isVisible(), false, "breaking the crew hides Swap again");
     assert.equal(await bonuses.isVisible(), false, "losing the only complete crew hides its section");
     assert.equal(await rust.locator(".v-suit").count(), 2);

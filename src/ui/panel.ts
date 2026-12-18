@@ -243,7 +243,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
       };
       return {
         heading: "Trade distributors",
-        text: "Once per turn, swap one of your active distributors for one of the rival’s. Pay both activation costs.",
+        text: "Once per turn, swap one of your active distributors for one of the rival’s. No resource cost.",
         body:
           '<p>Your distributor:</p><div class="v-choice-row">' +
           distributors(p.active)
@@ -264,9 +264,8 @@ function panelView(game: GameState, panel: Panel): PanelView {
           (panel.ownId !== undefined
             ? '<p>Rival distributor:</p><div class="v-choice-row">' +
               distributors(rival.active)
-                .map((id) => {
-                  const cost = [...card(panel.ownId!).cost, ...card(id).cost];
-                  return (
+                .map(
+                  (id) =>
                     '<button class="v-button v-swap-choice" data-action="swap-confirm" data-id="' +
                     id +
                     '" aria-label="' +
@@ -276,19 +275,12 @@ function panelView(game: GameState, panel: Panel): PanelView {
                         ", " +
                         resourceName(card(id).color) +
                         ", " +
-                        card(id).crew +
-                        ". Cost: " +
-                        costText(cost),
+                        card(id).crew,
                     ) +
-                    '"' +
-                    blockedAttr(missingPayment(p, cost)) +
-                    ">" +
+                    '">' +
                     choiceName(id) +
-                    '<span class="v-swap-cost">Cost ' +
-                    costTokens(cost) +
-                    "</span></button>"
-                  );
-                })
+                    "</button>",
+                )
                 .join("") +
               "</div>"
             : ""),

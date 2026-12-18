@@ -66,7 +66,7 @@ export function execMine(s: GameState, who: Side, cmd: Command, rng: Rng): strin
     case "trade":
       return rules.tradeResources(s, who, cmd.from, cmd.to);
     case "trade_distributors":
-      return rules.tradeDistributors(s, who, cmd.ownId, cmd.rivalId, cmd.picks);
+      return rules.tradeDistributors(s, who, cmd.ownId, cmd.rivalId);
     case "use_operator":
       return rules.useOperator(s, who, cmd.opId, cmd.targetIds, cmd.picks);
     case "trim":
@@ -98,7 +98,7 @@ export function execProto(P: any, s: any, who: Side, cmd: Command): string | nul
     case "trade":
       return P.tradeResources(s, who, cmd.from, cmd.to);
     case "trade_distributors":
-      return P.tradeDistributors(s, who, cmd.ownId, cmd.rivalId, cmd.picks);
+      return P.tradeDistributors(s, who, cmd.ownId, cmd.rivalId);
     case "use_operator":
       return P.useOperator(s, who, cmd.opId, cmd.targetIds, cmd.picks);
     case "trim":
