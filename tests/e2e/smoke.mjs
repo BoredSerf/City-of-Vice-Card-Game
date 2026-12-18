@@ -1026,10 +1026,10 @@ async function checkOperatorSymbols(browser, url) {
     });
     assert.ok(gap > 1, "Midnight Notes keeps visible space between the stars and notes");
     const burbs = page.locator('.v-opening-crew-head [data-crew-mark="The Burbs"] svg');
-    assert.match(await burbs.locator("path").first().getAttribute("d"), /^M2.7 15.3v-4.6a4.2/);
-    assert.match(await burbs.locator("path").last().getAttribute("d"), /^M16 12.7V2.9/);
+    assert.match(await burbs.locator('path[fill="currentColor"]').getAttribute("d"), /^M3 15V8.4/);
+    assert.match(await burbs.locator("path").last().getAttribute("d"), /^M16 9.5V2.3/);
     const hill = page.locator('.v-opening-crew-head [data-crew-mark="Hill Country"] svg');
-    assert.match(await hill.locator("path").first().getAttribute("d"), /^M2.3 21c/);
+    assert.match(await hill.locator("path").first().getAttribute("d"), /^M2 21.2C4.3 14.9.*C15.2 13/);
     assert.equal(
       await hill.locator('path[fill="currentColor"]').count(),
       1,
