@@ -2,7 +2,6 @@ import {
   HAND_LIMIT,
   RUST_BELT,
   activationCost,
-  afford,
   apply,
   card,
   hasCrewBonus,
@@ -105,16 +104,13 @@ export const MOMENTS: Moment[] = [
       yourMove(s) && (s.zombieIds ?? []).some((id) => s.players.some((p) => p.active.includes(id))),
   },
   {
-    name: "The Rust Belt with a swap you can pay for",
+    name: "The Rust Belt with a distributor to swap",
     wanted: (s) =>
       yourMove(s) &&
       hasCrewBonus(you(s), RUST_BELT) &&
       !you(s).tradedDistributors &&
-      distributors(you(s).active).some((own) =>
-        distributors(rival(s).active).some((theirs) =>
-          afford(you(s), [...card(own).cost, ...card(theirs).cost]),
-        ),
-      ),
+      distributors(you(s).active).length > 0 &&
+      distributors(rival(s).active).length > 0,
     then: () => press("swap", "swap-own", "swap-confirm"),
   },
   {

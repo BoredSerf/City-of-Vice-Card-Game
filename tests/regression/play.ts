@@ -4,7 +4,6 @@ import {
   HAND_LIMIT,
   RUST_BELT,
   TUTORIAL_COLORS,
-  afford,
   apply,
   card,
   cashPayout,
@@ -29,15 +28,10 @@ function bonusMove(s: GameState, q: Rng): Command | null {
   const distributors = (ids: readonly number[]) => ids.filter((id) => card(id).type === "illegal");
   const options: Command[] = [];
   if (hasCrewBonus(p, RUST_BELT) && !p.tradedDistributors) {
-    // Prefer a swap the bank can pay for; both cards' activation costs are due.
     const pairs = distributors(p.active).flatMap((ownId) =>
       distributors(rival.active).map((rivalId) => ({ ownId, rivalId })),
     );
-    const payable = pairs.filter(({ ownId, rivalId }) =>
-      afford(p, [...card(ownId).cost, ...card(rivalId).cost]),
-    );
-    const pair = payable.length ? pick(payable, q) : pairs.length ? pick(pairs, q) : null;
-    if (pair) options.push({ type: "trade_distributors", ...pair });
+    if (pairs.length) options.push({ type: "trade_distributors", ...pick(pairs, q) });
   }
   if (hasCrewBonus(p, "Club Circuit") && inHand("legit").length)
     options.push({
@@ -109,9 +103,7 @@ export function humanCommand(s: GameState, q: Rng): Command {
     case 4: {
       const ownId = p.active.length && q() < 0.9 ? pick(p.active, q) : anyId();
       const rivalId = rival.active.length && q() < 0.9 ? pick(rival.active, q) : anyId();
-      return q() < 0.7
-        ? { type: "trade_distributors", ownId, rivalId }
-        : { type: "trade_distributors", ownId, rivalId, picks: picks(wild(ownId) + wild(rivalId)) };
+      return { type: "trade_distributors", ownId, rivalId };
     }
     case 5:
       // Free discard: allowed only with a full hand, so try it both when it is and when it is not.
@@ -149,7 +141,7 @@ export function deal(seed: number): GameState {
 /**
  * The first position, in a fixed series of seeded games, where it is your move
  * and `wanted` holds. Lets a test start from a moment that random play reaches
- * only now and then: a forced discard, a full hand, a swap you can afford.
+ * only now and then: a forced discard, a full hand, a distributor to swap.
  */
 export function findMoment(what: string, wanted: (s: GameState) => boolean): GameState {
   const starts = [
