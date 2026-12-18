@@ -1038,7 +1038,11 @@ async function checkOperatorSymbols(browser, url) {
       1,
       "the rounded hill has a windmill",
     );
-    assert.equal(await hill.locator('path[stroke-width="1.25"]').count(), 1, "the hill has grass");
+    assert.equal(
+      await hill.locator("path").count(),
+      2,
+      "the badge contains only the rounded hill and windmill",
+    );
     await page.locator('[data-action="choose-opening"][data-id="0"]').click();
     await page.evaluate(() => {
       const key = "city-of-vice-save-v1";

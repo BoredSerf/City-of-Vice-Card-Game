@@ -40,6 +40,6 @@ The crew’s cards and 2-for-1 trade bonus remain unchanged.
 
 ## Hill Country restored
 
-Hill Country is again the active crew name. Its badge keeps the tall windmill
-and grass, with the ground drawn as a single rounded hill. Countryside and
+Hill Country is again the active crew name. Its badge shows only a tall
+windmill on a single rounded hill. Countryside and
 The Boonies in saved achievement IDs and logs map back to Hill Country.
