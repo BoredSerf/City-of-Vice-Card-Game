@@ -17,10 +17,10 @@ earned badges and win streaks use the existing save format.
 
 ## Model UN and Baby Steps
 
-**Model UN** requires a standard win without repeated crews among the player's
-active distributors. Legit businesses, operators, cards in hand, and rivals do
-not affect the check. With eight crews and an expansion goal of nine or more
-distributors, it is currently earned through an elimination victory.
+**Model UN** requires a standard win with at least one active distributor from
+each crew. Expansion and elimination wins both qualify, and duplicate crews are
+allowed. Legit businesses, operators, cards in hand, and rivals do not count.
+Existing unlocks are preserved.
 
 **Baby Steps** is earned once on a tutorial victory. Practice still does not
 replace a regular saved game, alter a regular win streak, or grant regular

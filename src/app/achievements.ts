@@ -40,8 +40,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   {
     id: "model-un",
     name: "Model UN",
-    description:
-      "Win with no two active distributors from the same crew. Currently requires an elimination win.",
+    description: "Win with at least one active distributor from every crew.",
     badge: { kind: "world" },
   },
   {
@@ -117,11 +116,13 @@ export function recordOutcome(
   const winStreak = record.winStreak + 1;
   const won = earnedVictoryAchievements(game, winStreak);
   if (usedOperator === false) won.push("clean-hands");
-  const crews = game.players[0].active
-    .map(card)
-    .filter((c) => c.type === "illegal")
-    .map((c) => c.crew);
-  if (crews.length > 0 && new Set(crews).size === crews.length) won.push("model-un");
+  const crews = new Set(
+    game.players[0].active
+      .map(card)
+      .filter((c) => c.type === "illegal")
+      .map((c) => c.crew),
+  );
+  if (CREW_NAMES.every((crew) => crews.has(crew))) won.push("model-un");
   const before = new Set(record.earned);
   return {
     record: { earned: [...new Set([...record.earned, ...won])], winStreak },

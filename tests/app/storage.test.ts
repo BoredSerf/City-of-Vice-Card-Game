@@ -142,15 +142,21 @@ describe("achievements", () => {
     expect(recordOutcome(record, { ...victory, winner: 1 }, false).unlocked).toEqual([]);
   });
 
-  it("checks only active distributors for Model UN", () => {
+  it("requires every crew active for Model UN and allows duplicate crews in an expansion win", () => {
     const record = { earned: [], winStreak: 0 };
-    const unique = won("elimination", [0, 3, 8, 24, 25, 31]);
-    unique.players[0].hand = [1, 2, 4];
-    expect(recordOutcome(record, unique, true).unlocked).toContain("model-un");
-    const repeat = won("elimination", [...unique.players[0].active, 1]);
-    expect(recordOutcome(record, repeat, true).unlocked).not.toContain("model-un");
-    expect(recordOutcome(record, { ...unique, winner: 1 }, true).unlocked).toEqual([]);
-    expect(recordOutcome(record, { ...unique, tutorial: true }, true).unlocked).toEqual(["baby-steps"]);
+    const delegates = [0, 3, 6, 9, 12, 15, 18, 21];
+    const elimination = won("elimination", [...delegates, 31]);
+    expect(recordOutcome(record, elimination, true).unlocked).toContain("model-un");
+    const expansion = won("expansion", [...delegates, 1, 24, 25, 26]);
+    expect(recordOutcome(record, expansion, false).unlocked).toContain("model-un");
+    const missing = won("expansion", [0, 1, 2, 3, 6, 9, 12, 15, 18, 24, 25, 26]);
+    missing.players[0].hand = [21];
+    expect(recordOutcome(record, missing, false).unlocked).not.toContain("model-un");
+    expect(recordOutcome(record, { ...expansion, winner: 1 }, false).unlocked).toEqual([]);
+    expect(recordOutcome(record, { ...expansion, tutorial: true }, false).unlocked).toEqual(["baby-steps"]);
+    const prior = { earned: ["model-un"], winStreak: 2 };
+    expect(recordOutcome(prior, missing, false).record.earned).toContain("model-un");
+    expect(recordOutcome(prior, expansion, false).unlocked).not.toContain("model-un");
   });
 
   it("awards Baby Steps once without touching the regular win streak", () => {

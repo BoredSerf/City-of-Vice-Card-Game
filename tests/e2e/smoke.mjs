@@ -818,7 +818,7 @@ async function checkPhoneEndings(browser, url) {
           game.current = 0;
           game.phase = "play";
           game.turn = 9;
-          game.players[0].active = win ? [0, 1, 2, 3, 4, 5, 6, 7, 24, 25, 26] : [0];
+          game.players[0].active = win ? [0, 3, 6, 9, 12, 15, 18, 21, 24, 25, 26] : [0];
           game.players[0].hand = win ? [8] : [1];
           game.players[0].res.Green = 1;
           game.players[1].active = win ? [22] : [22, 30];
@@ -853,6 +853,10 @@ async function checkPhoneEndings(browser, url) {
         const end = page.locator("#v-lobby.v-ending");
         await end.waitFor();
         assert.equal(await end.locator("h1").innerText(), win ? "VICTORY" : "Brutal Defeat");
+        if (win) {
+          assert.match(await end.innerText(), /Model UN/, "expansion with all eight crews unlocks Model UN");
+          assert.match(await text(page, ".v-achievement-toast"), /Model UN/);
+        }
         const layout = await end.evaluate((pane) => {
           const box = pane.getBoundingClientRect();
           const mid = (rect) => rect.left + rect.width / 2;
