@@ -176,7 +176,7 @@ describe("achievements", () => {
     storage.setItem(
       ACHIEVEMENT_KEY,
       JSON.stringify({
-        earned: ["crew-Hill Country", "crew-The Boonies", "crew-" + FARM_CREW, "model-un"],
+        earned: ["crew-Countryside", "crew-The Boonies", "crew-" + FARM_CREW, "model-un"],
         winStreak: 4,
       }),
     );
@@ -184,7 +184,7 @@ describe("achievements", () => {
     expect(tradeRate({ active: [21, 22, 23] })).toBe(2);
     expect(tradeRate({ active: [21, 22] })).toBe(4);
     const session = newSession(game());
-    session.game.logs = [{ turn: 1, side: 0, msg: "Hill Country complete!" }];
+    session.game.logs = [{ turn: 1, side: 0, msg: "Countryside complete!" }];
     session.aiRecap = { turn: 1, events: ["Rival activates The Boonies."] };
     saveSession(storage, session);
     const loaded = loadSession(storage);

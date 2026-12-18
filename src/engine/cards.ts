@@ -32,9 +32,9 @@ export const isColor = (value: unknown): value is Color => (COLORS as readonly u
 
 const INDEPENDENT = "Independent";
 export const RUST_BELT = "The Rust Belt";
-export const FARM_CREW = "Countryside";
+export const FARM_CREW = "Hill Country";
 export const currentCrewText = (text: string): string =>
-  text.replace(/\bPipeline\b/g, RUST_BELT).replace(/\b(?:Hill Country|The Boonies)\b/g, FARM_CREW);
+  text.replace(/\bPipeline\b/g, RUST_BELT).replace(/\b(?:Countryside|The Boonies)\b/g, FARM_CREW);
 
 const CREW_ROWS: readonly (readonly [
   crew: string,
