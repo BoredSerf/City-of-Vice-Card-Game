@@ -150,7 +150,10 @@ async function finishTutorialHints(page) {
   await page.locator('#v-operators [data-action="operator"].v-tutorial-focus').click();
   await page.locator('[data-action="target"].v-tutorial-focus').click();
   await page.locator('[data-action="operator-confirm"].v-tutorial-focus').click();
-  await page.locator('[data-action="operator-ok"]:enabled').click();
+  const hitmanOK = page.locator('[data-action="operator-ok"].v-tutorial-focus:enabled');
+  await hitmanOK.waitFor();
+  assert.match(await hitmanOK.evaluate((button) => getComputedStyle(button).backgroundImage), /gradient/);
+  await hitmanOK.click();
   assert.match(await text(page, "#v-tutorial-tip-title"), /buy a legit business/i);
   await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
   await page.locator('[data-action="generic-pick"].v-tutorial-focus').click();

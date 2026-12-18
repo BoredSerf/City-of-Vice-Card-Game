@@ -427,6 +427,7 @@ describe("decision panels", () => {
     expect(shown("#v-operator-fx")).toBe(true);
     for (let i = 0; i < 40 && !find('[data-action="operator-ok"]:not([disabled])'); i++)
       vi.advanceTimersByTime(200);
+    expect(find('[data-action="operator-ok"].v-tutorial-focus')).toBeNull();
     click('[data-action="operator-ok"]');
     expect(shown("#v-operator-fx")).toBe(false);
     expect(text("#v-end .v-desktop-word")).toBe("End turn");
@@ -532,9 +533,11 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   click('#v-operators [data-action="operator"].v-tutorial-focus');
   click(`[data-action="target"][data-id="${lesson.targetId}"].v-tutorial-focus`);
   click('[data-action="operator-confirm"].v-tutorial-focus');
-  for (let i = 0; i < 40 && !find('[data-action="operator-ok"]:not([disabled])'); i++)
-    vi.advanceTimersByTime(200);
-  click('[data-action="operator-ok"]');
+  const ok = find("#v-fx-ok") as HTMLButtonElement;
+  expect(ok.disabled).toBe(true);
+  expect(ok.classList.contains("v-tutorial-focus")).toBe(false);
+  for (let i = 0; i < 40 && ok.disabled; i++) vi.advanceTimersByTime(200);
+  click('[data-action="operator-ok"].v-tutorial-focus');
   expect(text("#v-tutorial-tip-title")).toContain("Buy a legit business");
   click(`#v-hand [data-action="activate"][data-id="${lesson.legitId}"].v-tutorial-focus`);
   click('[data-action="generic-pick"].v-tutorial-focus');
