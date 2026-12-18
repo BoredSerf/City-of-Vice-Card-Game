@@ -8,7 +8,7 @@ export interface Achievement {
   badge:
     | { kind: "elimination" }
     | { kind: "streak" }
-    | { kind: "cleanHands" }
+    | { kind: "dove" }
     | { kind: "zombie" }
     | { kind: "crew"; crew: string }
     | { kind: "resource"; color: Color };
@@ -23,10 +23,11 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   },
   { id: "streak-10", name: "Untouchable", description: "Win 10 games in a row.", badge: { kind: "streak" } },
   {
+    // Stable ID so earned copies survive the rename.
     id: "clean-hands",
-    name: "Clean Hands",
+    name: "Unhostile Takeover",
     description: "Win a regular match without using an operator.",
-    badge: { kind: "cleanHands" },
+    badge: { kind: "dove" },
   },
   {
     id: "zombie-attack",

@@ -1,6 +1,6 @@
 # PD-005: Live achievement unlocks
 
-The regular game awards **Clean Hands** for a victory with no successful operator
+The regular game awards **Unhostile Takeover** for a victory with no successful operator
 ability used by the player. Activating an operator without using its ability does
 not disqualify the player. An opponent's ability does not count against the player.
 This is tracked across reloads; legacy in-progress saves with no tracking cannot

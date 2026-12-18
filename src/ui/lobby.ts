@@ -48,7 +48,7 @@ export function achievementBadge({ badge }: Achievement): string {
       return mark(OPERATOR_EFFECTS.kill.icon);
     case "streak":
       return mark("trophy");
-    case "cleanHands":
+    case "dove":
     case "zombie":
       return mark(badge.kind);
     case "crew":

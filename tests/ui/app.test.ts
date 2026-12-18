@@ -103,7 +103,7 @@ describe("menu", () => {
 it("shows the current symbols for locked and earned achievements", () => {
   localStorage.setItem(
     ACHIEVEMENT_KEY,
-    JSON.stringify({ earned: ["brutal", "crew-Night Shift", "monopoly-White"], winStreak: 2 }),
+    JSON.stringify({ earned: ["brutal", "clean-hands", "crew-Night Shift", "monopoly-White"], winStreak: 2 }),
   );
   start();
   click('[data-action="show-achievements"]');
@@ -116,7 +116,7 @@ it("shows the current symbols for locked and earned achievements", () => {
     [
       mark(OPERATOR_EFFECTS.kill.icon),
       mark("trophy"),
-      mark("cleanHands"),
+      mark("dove"),
       mark("zombie"),
       ...CREW_NAMES.map(crewMark),
       ...COLORS.map(suit),
@@ -124,7 +124,7 @@ it("shows the current symbols for locked and earned achievements", () => {
   );
   expect(
     [...document.querySelectorAll(".v-achievement.is-earned strong")].map((node) => node.textContent),
-  ).toEqual(["Brutal Victory", "Night Shift Crew", "White Monopoly"]);
+  ).toEqual(["Brutal Victory", "Unhostile Takeover", "Night Shift Crew", "White Monopoly"]);
 });
 
 describe("a new game", () => {
@@ -266,7 +266,7 @@ describe("winning", () => {
       expect.arrayContaining(["crew-The Docks", "crew-Club Circuit", "crew-Trailer Park", "clean-hands"]),
     );
     expect(text("#v-lobby")).toContain("unlocked");
-    expect(text(".v-achievement-toast")).toContain("Clean Hands");
+    expect(text(".v-achievement-toast")).toContain("Unhostile Takeover");
 
     // Coming back to the finished game does not count the win twice.
     start();

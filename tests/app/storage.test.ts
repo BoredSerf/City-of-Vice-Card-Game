@@ -130,7 +130,7 @@ describe("achievements", () => {
     expect(recordOutcome(second.record, game())).toEqual({ record: second.record, unlocked: [] });
   });
 
-  it("grants Clean Hands only for a verified operator-free regular win", () => {
+  it("grants Unhostile Takeover only for a verified operator-free regular win", () => {
     const victory = won("expansion", []);
     const record = { earned: [], winStreak: 0 };
     expect(recordOutcome(record, victory, false).unlocked).toContain("clean-hands");
