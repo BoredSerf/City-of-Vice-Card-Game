@@ -32,7 +32,9 @@ export const isColor = (value: unknown): value is Color => (COLORS as readonly u
 
 const INDEPENDENT = "Independent";
 export const RUST_BELT = "The Rust Belt";
-export const currentCrewText = (text: string): string => text.replace(/\bPipeline\b/g, RUST_BELT);
+export const FARM_CREW = "Hill Country";
+export const currentCrewText = (text: string): string =>
+  text.replace(/\bPipeline\b/g, RUST_BELT).replace(/\b(?:Countryside|The Boonies)\b/g, FARM_CREW);
 
 const CREW_ROWS: readonly (readonly [
   crew: string,
@@ -95,7 +97,7 @@ const CREW_ROWS: readonly (readonly [
     ],
   ],
   [
-    "Hill Country",
+    FARM_CREW,
     [
       ["Sunny Rattle", "Yellow", "Roadside Stand"],
       ["Flint Wheeler", "Blue", "Trucking Route"],
@@ -174,9 +176,9 @@ export const CREW_BONUSES: Readonly<Record<string, string>> = {
   "Club Circuit": "Cash an inactive legit business for two resources of your choice.",
   "Trailer Park": "When a distributor would be killed or stolen, it returns to your hand instead.",
   "The Burbs": "Activate operators for free. You still pay to use their abilities.",
-  [RUST_BELT]: "Once per turn, swap an active distributor with your rival. Pay both cards’ activation costs.",
+  [RUST_BELT]: "Once per turn, swap one active distributor with your rival for free.",
   "Night Shift": "Gain 1 extra resource each turn and hold up to 12.",
   "Arts District":
     "Play distributors without legit businesses. You still need 3 active legit businesses to win by expansion.",
-  "Hill Country": "Trade 2 resources for 1 instead of 4 for 1.",
+  [FARM_CREW]: "Trade 2 resources for 1 instead of 4 for 1.",
 };

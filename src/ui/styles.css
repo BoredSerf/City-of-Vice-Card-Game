@@ -1088,16 +1088,63 @@ select {
   height: 44px;
   border-radius: 50%;
   background: #17271f;
-  color: #aeb7aa;
-  font-size: 22px;
+  border: 1px solid #667467;
+  color: #ded8c3;
 }
 #vice-smart .v-achievement.is-earned .v-achievement-icon {
-  background: var(--v-gold);
-  color: #272d20;
+  border-color: var(--v-gold);
+  color: var(--v-gold);
+}
+#vice-smart .v-achievement:not(.is-earned) .v-achievement-icon > * {
+  opacity: 0.7;
+}
+#vice-smart .v-achievement-icon > .v-mark {
+  width: 24px;
+  height: 24px;
 }
 #vice-smart .v-achievement strong,
-#vice-smart .v-achievement span {
+#vice-smart .v-achievement .v-secondary {
   display: block;
+}
+#vice-smart .v-achievement-toast:not(:empty) {
+  position: fixed;
+  inset-block-start: max(12px, env(safe-area-inset-top));
+  inset-inline-end: max(12px, env(safe-area-inset-right));
+  z-index: 40;
+  width: min(290px, calc(100vw - 24px));
+  padding: 10px 13px;
+  border: 1px solid var(--v-gold);
+  border-radius: 10px;
+  background: #17271f;
+  color: #fff5df;
+  box-shadow: 0 4px 18px #0008;
+  pointer-events: none;
+}
+#vice-smart .v-achievement-toast strong {
+  color: var(--v-gold);
+  font-size: 12px;
+}
+#vice-smart .v-achievement-toast ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 3px;
+}
+#vice-smart .v-achievement-toast li,
+#vice-smart .v-achievement-toast-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#vice-smart .v-achievement-toast li {
+  font-size: 14px;
+}
+#vice-smart .v-achievement-toast-badge {
+  width: 24px;
+  flex: none;
+  justify-content: center;
+  color: var(--v-gold);
 }
 #vice-smart .v-achievement p {
   color: var(--v-muted);
@@ -4187,17 +4234,11 @@ select {
   outline: 2px solid #79a484;
   outline-offset: -2px;
 }
-#vice-smart .v-swap-identity,
-#vice-smart .v-swap-cost {
+#vice-smart .v-swap-identity {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-}
-#vice-smart .v-swap-cost {
-  border-inline-start: 1px solid currentColor;
-  padding-inline-start: 7px;
-  font-size: 12px;
 }
 
 /* Active distributors only, grouped by crew. */

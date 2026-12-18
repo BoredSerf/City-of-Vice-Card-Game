@@ -399,7 +399,7 @@ describe("recorded prototype scenarios", () => {
             break;
           case "trade_distributors":
             outProto = P.tradeDistributors(proto, ...a);
-            outMine = rules.tradeDistributors(mine, a[0], a[1], a[2], a[3]);
+            outMine = rules.tradeDistributors(mine, a[0], a[1], a[2]);
             break;
           case "discard_draw_choice":
             outProto = P.discardDrawChoice(proto, ...a);

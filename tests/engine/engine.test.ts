@@ -434,20 +434,30 @@ describe("revised crew bonuses", () => {
     expect(s.discard).toContain(4);
   });
 
-  it("The Rust Belt lets you pay to swap active distributors only once in a turn", () => {
+  it("The Rust Belt swaps active distributors for free, only once in a turn", () => {
     let s = arrange(deal(), { active0: [12, 13, 14, 0, 24], active1: [3, 4] });
     s.phase = "play";
-    s.players[0].res.Green = 2;
-    s.players[0].res.Yellow = 2;
-    s.players[0].res.Blue = 1;
+    s.players[0].res = emptyBank();
     s = must(s, 0, { type: "trade_distributors", ownId: 0, rivalId: 3 });
     expect(s.players[0].active).toContain(3);
     expect(s.players[1].active).toContain(0);
-    expect(s.players[0].res.Green).toBe(1);
-    expect(s.players[0].res.Yellow).toBe(1);
+    expect(s.players[0].res).toEqual(emptyBank());
     expect(apply(s, 0, { type: "trade_distributors", ownId: 3, rivalId: 0 }).ok).toBe(false);
     s = must(must(s, 0, { type: "end_turn" }), 1, { type: "end_turn" });
     expect(apply(s, 0, { type: "trade_distributors", ownId: 3, rivalId: 0 }).ok).toBe(true);
+  });
+
+  it("lets the rival choose a worthwhile free swap with an empty bank", () => {
+    const s = arrange(deal(), { active0: [0, 1, 2], active1: [12, 13, 14, 3, 24] });
+    s.current = 1;
+    s.phase = "play";
+    s.players[1].res = emptyBank();
+    const cmd = chooseCommand(viewFor(s, 1));
+    expect(cmd).toEqual({ type: "trade_distributors", ownId: 3, rivalId: 0 });
+    if (!cmd) throw new Error("The rival passed on the free swap");
+    const next = must(s, 1, cmd);
+    expect(next.players[1].res).toEqual(emptyBank());
+    expect(next.players[1].tradedDistributors).toBe(true);
   });
 
   it("The Rust Belt does not intercept a rival operator anymore", () => {

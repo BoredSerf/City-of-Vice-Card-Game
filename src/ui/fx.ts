@@ -164,6 +164,9 @@ export function playOperatorFX(ui: Ui, fx: OperatorFx, dismiss: () => void): voi
         if (!stillShowing()) return;
         ui.fxAwaitingOK = true;
         ok.disabled = false;
+        // This result interrupts board rendering, so the tutorial guide
+        // cannot put its usual gold highlight on the next button.
+        if (session?.game.tutorial && kind === "kill") ok.classList.add("v-tutorial-focus");
         focusOn(ok);
       },
       reduced ? 100 : 1450 + fx.targets.length * 80,

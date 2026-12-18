@@ -7,7 +7,7 @@ import {
   saveAchievements,
 } from "../../src/app/achievements.ts";
 import { SAVE_KEY, clearSession, loadSession, newSession, saveSession } from "../../src/app/storage.ts";
-import { apply, newGame } from "../../src/engine/index.ts";
+import { apply, FARM_CREW, newGame, tradeRate } from "../../src/engine/index.ts";
 import type { GameState } from "../../src/engine/index.ts";
 
 function memoryStorage(): Storage {
@@ -40,6 +40,7 @@ describe("saved sessions", () => {
       ...newSession(game()),
       aiRecap: { turn: 1, events: ["Rival collects 1 resources."] },
       rivalSteps: 3,
+      usedOperator: true,
     };
     session.victoryWarnings = [true, false];
     saveSession(storage, session);
@@ -79,7 +80,10 @@ describe("saved sessions", () => {
         rivalSteps: -2,
       }),
     );
-    expect(loadSession(storage)).toEqual({ status: "ok", session: newSession(game()) });
+    expect(loadSession(storage)).toEqual({
+      status: "ok",
+      session: { ...newSession(game()), usedOperator: null },
+    });
   });
 
   it("keeps playing when storage throws", () => {
@@ -107,9 +111,9 @@ describe("achievements", () => {
     return s;
   };
 
-  it("lists sixteen achievements", () => {
-    expect(ACHIEVEMENTS).toHaveLength(16);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(16);
+  it("lists twenty achievements", () => {
+    expect(ACHIEVEMENTS).toHaveLength(20);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(20);
   });
 
   it("awards a win once, tracks the streak, and resets it on a loss", () => {
@@ -124,6 +128,70 @@ describe("achievements", () => {
     const lost = { ...won("expansion", []), winner: 1 as const };
     expect(recordOutcome(second.record, lost).record).toEqual({ earned: first.record.earned, winStreak: 0 });
     expect(recordOutcome(second.record, game())).toEqual({ record: second.record, unlocked: [] });
+  });
+
+  it("grants Unhostile Takeover only for a verified operator-free regular win", () => {
+    const victory = won("expansion", []);
+    const record = { earned: [], winStreak: 0 };
+    expect(recordOutcome(record, victory, false).unlocked).toContain("clean-hands");
+    expect(recordOutcome(record, victory, true).unlocked).not.toContain("clean-hands");
+    expect(recordOutcome(record, victory, null).unlocked).not.toContain("clean-hands");
+    expect(recordOutcome(record, { ...victory, tutorial: true }, false).unlocked).not.toContain(
+      "clean-hands",
+    );
+    expect(recordOutcome(record, { ...victory, winner: 1 }, false).unlocked).toEqual([]);
+  });
+
+  it("requires every crew active for Model UN and allows duplicate crews in an expansion win", () => {
+    const record = { earned: [], winStreak: 0 };
+    const delegates = [0, 3, 6, 9, 12, 15, 18, 21];
+    const elimination = won("elimination", [...delegates, 31]);
+    expect(recordOutcome(record, elimination, true).unlocked).toContain("model-un");
+    const expansion = won("expansion", [...delegates, 1, 24, 25, 26]);
+    expect(recordOutcome(record, expansion, false).unlocked).toContain("model-un");
+    const missing = won("expansion", [0, 1, 2, 3, 6, 9, 12, 15, 18, 24, 25, 26]);
+    missing.players[0].hand = [21];
+    expect(recordOutcome(record, missing, false).unlocked).not.toContain("model-un");
+    expect(recordOutcome(record, { ...expansion, winner: 1 }, false).unlocked).toEqual([]);
+    expect(recordOutcome(record, { ...expansion, tutorial: true }, false).unlocked).toEqual(["baby-steps"]);
+    const prior = { earned: ["model-un"], winStreak: 2 };
+    expect(recordOutcome(prior, missing, false).record.earned).toContain("model-un");
+    expect(recordOutcome(prior, expansion, false).unlocked).not.toContain("model-un");
+  });
+
+  it("awards Baby Steps once without touching the regular win streak", () => {
+    const record = { earned: ["brutal"], winStreak: 9 };
+    const tutorial = { ...won("expansion", [0, 3, 8]), tutorial: true as const };
+    expect(recordOutcome(record, { ...tutorial, winner: 1 }, false)).toEqual({ record, unlocked: [] });
+    const first = recordOutcome(record, tutorial, false);
+    expect(first).toEqual({
+      record: { earned: ["brutal", "baby-steps"], winStreak: 9 },
+      unlocked: ["baby-steps"],
+    });
+    expect(recordOutcome(first.record, tutorial, false)).toEqual({ record: first.record, unlocked: [] });
+  });
+
+  it("keeps the renamed farm crew’s saved badge and trade bonus", () => {
+    const storage = memoryStorage();
+    storage.setItem(
+      ACHIEVEMENT_KEY,
+      JSON.stringify({
+        earned: ["crew-Countryside", "crew-The Boonies", "crew-" + FARM_CREW, "model-un"],
+        winStreak: 4,
+      }),
+    );
+    expect(loadAchievements(storage)).toEqual({ earned: ["crew-" + FARM_CREW, "model-un"], winStreak: 4 });
+    expect(tradeRate({ active: [21, 22, 23] })).toBe(2);
+    expect(tradeRate({ active: [21, 22] })).toBe(4);
+    const session = newSession(game());
+    session.game.logs = [{ turn: 1, side: 0, msg: "Countryside complete!" }];
+    session.aiRecap = { turn: 1, events: ["Rival activates The Boonies."] };
+    saveSession(storage, session);
+    const loaded = loadSession(storage);
+    expect(loaded.status).toBe("ok");
+    if (loaded.status !== "ok") throw new Error("Could not load legacy match");
+    expect(loaded.session.game.logs[0]?.msg).toBe(FARM_CREW + " complete!");
+    expect(loaded.session.aiRecap?.events).toEqual(["Rival activates " + FARM_CREW + "."]);
   });
 
   it("reads the prototype's stored record and ignores junk", () => {

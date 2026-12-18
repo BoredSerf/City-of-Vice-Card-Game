@@ -124,8 +124,7 @@ export function chooseCommand(v: PlayerView): Command | null {
         const rival = card(rivalId);
         if (own.crew === rival.crew) continue;
         const completes = p.active.filter((id) => card(id).crew === rival.crew).length === 2;
-        if ((completes || complete(other, rival.crew)) && afford(p, [...own.cost, ...rival.cost]))
-          return { type: "trade_distributors", ownId, rivalId };
+        if (completes || complete(other, rival.crew)) return { type: "trade_distributors", ownId, rivalId };
       }
     }
   }

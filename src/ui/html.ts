@@ -1,5 +1,5 @@
 /** Markup primitives shared by every screen. None of them read game state. */
-import { COLORS, RUST_BELT, resourceName } from "../engine/index.ts";
+import { COLORS, FARM_CREW, RUST_BELT, resourceName } from "../engine/index.ts";
 import type { Card, CostColor } from "../engine/index.ts";
 import { CARD_SHEETS, LEON_ART, fullArt, undeadArt } from "./art.ts";
 
@@ -22,13 +22,16 @@ const CREW_MARKS: Readonly<Record<string, string>> = {
   "Club Circuit":
     '<path d="M12 3v3M5 13h14M12 6c-4 3-4 11 0 14m0-14c4 3 4 11 0 14"/><circle cx="12" cy="13" r="7"/>',
   "Trailer Park":
-    '<path d="M3 8a3 3 0 0 1 3-3h9l3 4v8h-5m-4 0H3V8Zm15 9h3M7 8h5v4H7z"/><circle cx="11" cy="17" r="2"/>',
-  "The Burbs": '<path d="M3 14V9a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v5H3Zm8 0v6m3-11V5h7v4h-7"/>',
+    '<g stroke-width="1.5"><path d="M2.7 15.6V10A5 5 0 0 1 7.8 5h7.9a5 5 0 0 1 5 5v5.6H15m-4.4 0H2.7m18 0 2.2 1.2M5.9 8.5h4.7v3.4H5.9zm8.2 0h3.3v5h-3.3Z"/><circle cx="12.8" cy="16.3" r="2.2"/></g>',
+  "The Burbs":
+    '<g stroke-width="1.5"><path d="M3 15V8.4a3 3 0 0 1 3-3h8.5V11h3V5.4h1.2A3.3 3.3 0 0 1 22 8.7V15h-7.7v6.6h-2.8V15Z" fill="currentColor" stroke="none"/><path d="M16 9.5V2.3l4.8 1.5L16 5.6"/></g>',
   [RUST_BELT]:
     '<path d="M21 4.5 17.5 8 15 5.5 18.5 2a6 6 0 0 0-7.6 7L3.5 16.5a2.8 2.8 0 0 0 4 4L15 13a6 6 0 0 0 6-8.5Z"/>',
-  "Night Shift": '<path d="M10 6a2 2 0 1 1 3 2c-1 1-1 2-1 3l8 4a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2l8-4"/>',
+  "Night Shift":
+    '<path d="M6.5 2.2 7.6 4.6 10 5.7 7.6 6.8 6.5 9.2 5.4 6.8 3 5.7l2.4-1.1Zm10.1.5.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8Z" fill="currentColor" stroke="none"/><g><path d="M12 20.2v-6.4l8-2.2v6.8m-8-2.3 8-2.2"/><ellipse cx="9.8" cy="20.4" rx="2.3" ry="1.65" transform="rotate(-17 9.8 20.4)" fill="currentColor" stroke="none"/><ellipse cx="17.8" cy="18.6" rx="2.3" ry="1.65" transform="rotate(-17 17.8 18.6)" fill="currentColor" stroke="none"/></g>',
   "Arts District": '<path d="m10 12 7-8c2-2 4 0 2 2l-7 8m-2-2c-4 0-3 4-7 7 5 0 9-1 9-5l-2-2z"/>',
-  "Hill Country": '<path d="M3 19l7-13 5 9 3-6 4 10H3Zm5-9 2 2 2-2"/>',
+  [FARM_CREW]:
+    '<path d="M1.8 22.5Q12 13.7 22.2 22.5M8.5 18.6l2-10.8h3l2 10.8m-5.7-3.6h4.3m-2.9 3.1v-1.6h1.6v1.6"/><path d="M10.9 1.2h2.2v5.1h5.1v2.2h-5.1v5.1h-2.2V8.5H5.8V6.3h5.1Z" transform="rotate(26 12 7.4)" fill="currentColor" stroke="none"/>',
 };
 
 const MARKS = {
@@ -50,6 +53,14 @@ const MARKS = {
     '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
   income: '<path d="M12 3v12m-4-4 4 4 4-4M5 17v4h14v-4"/>',
   end: '<path d="m4 5 10 7L4 19V5Zm13 0h3v14h-3z"/>',
+  dove: '<path d="M22 8l-3.1 1.6c-.8 5.5-4.3 9-9 9H3l3.5-3.4c-2.2-2.2-3.6-5.1-4-9 3.7 1 6.6 2.7 8.7 5.2.6-3 2.6-5.5 5.3-7.4.2 1.5 0 2.6-.3 3.6C17.7 6 19.4 6 20.1 7.5L22 8Z"/><circle cx="18.4" cy="8.3" r=".65" fill="currentColor" stroke="none"/><path d="m20.5 9.2 1.2 4.7m-.6-2.4-2-.4m2.4 2.2 1.7-1.6" stroke-width="1.25"/>',
+  zombie:
+    '<g stroke-width="1.45"><path d="M4 20v-6a4 4 0 0 1 4-4h.5m-2 6h3m-1.5-1.5v3M2 21l4-1 3 1 3-1.1 3 1.1 3.5-1 3.5 1M12 20l1.3-4-2-2-.4-3.5a1.1 1.1 0 0 1 2.1-.6l1 2.5.4-6.2 2.5-3a1 1 0 0 1 1.7.9l-1.5 3-.2 3.6 2-3.6 2 .3a1 1 0 0 1 0 1.9l-1 .3-1.3 3.4 1.7-1.5 1.1.5a1 1 0 0 1-.7 1.8l-1.9 2.2-2 4.2"/></g>',
+  world:
+    '<g stroke-width="1.5"><circle cx="12" cy="10" r="6.2"/><path d="M6 10h12m-6-6.2c-3.4 3.4-3.4 9 0 12.4m0-12.4c3.4 3.4 3.4 9 0 12.4M2.3 9.5c-.5 5.8 2.7 9.4 7.8 11.2m11.6-11.2c.5 5.8-2.7 9.4-7.8 11.2M2.5 13l2.5 1.5m-.8 3.1 3 .4m14.3-5-2.5 1.5m.8 3.1-3 .4"/></g>',
+  footsteps:
+    '<path d="M5.5 12C3.5 11 3.4 8.7 4.1 6.9c.6-1.7 2.5-2.9 4-2.2 1.8.9 1.6 2.9.8 4.4-.8 1.6-1.7 3.7-3.4 2.9Zm-1 2.2c1.3-.3 2.2.6 2 1.9l-.2.9c-.2 1-1.1 1.6-2 1.3-.9-.3-1.2-1.1-1-2l.2-.8c.1-.6.5-1.1 1-1.3Zm11.1 1.2c-1.9.3-2.5-1.8-2.9-3.6-.5-1.7-.2-3.6 1.7-4.2 1.6-.5 3.1 1 3.5 2.7.5 2-.2 4.8-2.3 5.1Zm.3 2.4c.7 0 1.3.4 1.5 1.1l.3.9c.2.9-.3 1.8-1.2 2-.9.2-1.7-.3-2-1.2l-.2-.8c-.3-1 .5-2 1.6-2Z"/>',
+  trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/>',
   waiting: '<path d="M6 3h12m-12 18h12M7 3c0 5 1 7 5 9-4 2-5 4-5 9m10-18c0 5-1 7-5 9 4 2 5 4 5 9"/>',
   draw: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8m-4-4h8"/>',
   hitman:

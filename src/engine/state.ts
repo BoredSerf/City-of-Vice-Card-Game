@@ -1,4 +1,4 @@
-import { COLORS, CREW_NAMES, TUTORIAL_COLORS, card, crewMembers } from "./cards.ts";
+import { COLORS, CREW_NAMES, FARM_CREW, TUTORIAL_COLORS, card, crewMembers } from "./cards.ts";
 import type { Card, Color, CostColor } from "./cards.ts";
 
 export type Side = 0 | 1;
@@ -115,7 +115,7 @@ export const crewBonus = (p: HasActive): number => CREW_NAMES.filter((crew) => c
 
 export const operatorLimit = (_p?: unknown): number => 2;
 export const resourceLimit = (p: HasActive): number => (hasCrewBonus(p, "Night Shift") ? 12 : 10);
-export const tradeRate = (p: HasActive): number => (hasCrewBonus(p, "Hill Country") ? 2 : 4);
+export const tradeRate = (p: HasActive): number => (hasCrewBonus(p, FARM_CREW) ? 2 : 4);
 export const capacity = (p: HasActive): number =>
   hasCrewBonus(p, "Arts District") ? 24 : 3 * (legitCount(p) + 1);
 export const activationCost = (c: Card, p?: HasActive): readonly CostColor[] =>

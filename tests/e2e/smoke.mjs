@@ -150,7 +150,10 @@ async function finishTutorialHints(page) {
   await page.locator('#v-operators [data-action="operator"].v-tutorial-focus').click();
   await page.locator('[data-action="target"].v-tutorial-focus').click();
   await page.locator('[data-action="operator-confirm"].v-tutorial-focus').click();
-  await page.locator('[data-action="operator-ok"]:enabled').click();
+  const hitmanOK = page.locator('[data-action="operator-ok"].v-tutorial-focus:enabled');
+  await hitmanOK.waitFor();
+  assert.match(await hitmanOK.evaluate((button) => getComputedStyle(button).backgroundImage), /gradient/);
+  await hitmanOK.click();
   assert.match(await text(page, "#v-tutorial-tip-title"), /buy a legit business/i);
   await page.locator('#v-hand [data-action="activate"].v-tutorial-focus').click();
   await page.locator('[data-action="generic-pick"].v-tutorial-focus').click();
@@ -200,7 +203,7 @@ async function playThrough(browser, url, { offline }) {
   assert.match(await text(page, "#v-lobby h1"), /Rules/);
   await page.locator('#v-lobby [data-action="main-menu"]').click();
   await page.locator('[data-action="show-achievements"]').click();
-  assert.match(await text(page, ".v-achievements-intro"), /0 of 16 earned/);
+  assert.match(await text(page, ".v-achievements-intro"), /0 of 20 earned/);
   await page.locator('#v-lobby [data-action="main-menu"]').click();
 
   await page.locator('[data-action="tutorial"]').click();
@@ -703,7 +706,7 @@ async function checkZombieCards(browser, url, mobile) {
       game.phase = "play";
       game.players[0].active = [0, 30];
       game.players[0].hand = [];
-      game.players[0].res.Yellow = 1;
+      game.players[0].res.Yellow = 3;
       game.players[0].res.Green = 1;
       game.players[1].active = [3, 4];
       game.players[1].hand = [];
@@ -767,7 +770,22 @@ async function checkZombieCards(browser, url, mobile) {
         return Math.abs(box.width / box.height - image.naturalWidth / image.naturalHeight) < 0.02;
       });
       assert.ok(uncropped, "undead art is shown at its full native aspect ratio");
+    } else {
+      await page.locator('#v-hand [data-action="inspect"][data-id="3"]').click();
     }
+    const toast = page.locator(".v-achievement-toast");
+    assert.equal(await toast.textContent(), "", "viewing the zombie does not unlock the badge");
+    await page.locator('#v-decision [data-action="activate"][data-id="3"]').click();
+    await toast.getByText("Zombie Attack!", { exact: true }).waitFor();
+    assert.equal(await toast.getAttribute("role"), "status");
+    assert.equal(await toast.evaluate((node) => getComputedStyle(node).pointerEvents), "none");
+    const achievement = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem("city-of-vice-achievements-v1")));
+    assert.deepEqual(await achievement(), { earned: ["zombie-attack"], winStreak: 0 });
+    await page.reload();
+    await page.locator('[data-action="resume"]').click();
+    assert.equal(await toast.textContent(), "", "resuming does not replay the notification");
+    assert.deepEqual(await achievement(), { earned: ["zombie-attack"], winStreak: 0 });
   } finally {
     await page.close();
   }
@@ -800,7 +818,7 @@ async function checkPhoneEndings(browser, url) {
           game.current = 0;
           game.phase = "play";
           game.turn = 9;
-          game.players[0].active = win ? [0, 1, 2, 3, 4, 5, 6, 7, 24, 25, 26] : [0];
+          game.players[0].active = win ? [0, 3, 6, 9, 12, 15, 18, 21, 24, 25, 26] : [0];
           game.players[0].hand = win ? [8] : [1];
           game.players[0].res.Green = 1;
           game.players[1].active = win ? [22] : [22, 30];
@@ -835,6 +853,10 @@ async function checkPhoneEndings(browser, url) {
         const end = page.locator("#v-lobby.v-ending");
         await end.waitFor();
         assert.equal(await end.locator("h1").innerText(), win ? "VICTORY" : "Brutal Defeat");
+        if (win) {
+          assert.match(await end.innerText(), /Model UN/, "expansion with all eight crews unlocks Model UN");
+          assert.match(await text(page, ".v-achievement-toast"), /Model UN/);
+        }
         const layout = await end.evaluate((pane) => {
           const box = pane.getBoundingClientRect();
           const mid = (rect) => rect.left + rect.width / 2;
@@ -992,8 +1014,35 @@ async function checkOperatorSymbols(browser, url) {
     assert.match(await page.locator(".v-opening-bonus-tip[open] p").innerText(), /draw 2 cards/);
     await crewBonuses.first().click();
     assert.equal(await page.locator(".v-opening-bonus-tip[open]").count(), 0);
-    const nightShift = page.locator('.v-opening-crew-head [data-crew-mark="Night Shift"] path');
-    assert.match(await nightShift.getAttribute("d"), /^M10 6a2/);
+    const nightShift = page.locator('.v-opening-crew-head [data-crew-mark="Night Shift"] svg');
+    assert.equal(await nightShift.locator("ellipse").count(), 2, "Night Shift shows two music notes");
+    const starPath = nightShift.locator(':scope > path[fill="currentColor"]');
+    assert.equal(((await starPath.getAttribute("d")).match(/[Mm]/g) ?? []).length, 2);
+    const gap = await nightShift.evaluate((svg) => {
+      const stars = svg.querySelector(":scope > path").getBBox();
+      const notes = svg.querySelector(":scope > g").getBBox();
+      // Only the facing edge of the notes is stroked.
+      return notes.y - (stars.y + stars.height) - 0.9;
+    });
+    assert.ok(gap > 1, "Midnight Notes keeps visible space between the stars and notes");
+    const camper = page.locator('.v-opening-crew-head [data-crew-mark="Trailer Park"] svg');
+    assert.match(await camper.locator("path").getAttribute("d"), /^M2.7 15.6V10A5/);
+    assert.equal(await camper.locator("circle").count(), 1);
+    const burbs = page.locator('.v-opening-crew-head [data-crew-mark="The Burbs"] svg');
+    assert.match(await burbs.locator('path[fill="currentColor"]').getAttribute("d"), /^M3 15V8.4/);
+    assert.match(await burbs.locator("path").last().getAttribute("d"), /^M16 9.5V2.3/);
+    const hill = page.locator('.v-opening-crew-head [data-crew-mark="Hill Country"] svg');
+    assert.match(await hill.locator("path").first().getAttribute("d"), /^M1.8 22.5Q12 13.7 22.2 22.5/);
+    assert.equal(
+      await hill.locator('path[fill="currentColor"]').count(),
+      1,
+      "the rounded hill has a windmill",
+    );
+    assert.equal(
+      await hill.locator("path").count(),
+      2,
+      "the badge contains only the rounded hill and windmill",
+    );
     await page.locator('[data-action="choose-opening"][data-id="0"]').click();
     await page.evaluate(() => {
       const key = "city-of-vice-save-v1";
@@ -1122,7 +1171,7 @@ async function checkHandCrewSwap(browser, url) {
     await page.locator('#v-decision [data-action="close"]').click();
     assert.match(await cap.innerText(), /3\/3 distributor slots full.*Activate a legit business for 3 more/);
     await swap.click();
-    assert.match(await text(page, "#v-decision"), /swap one of your active distributors/);
+    assert.match(await text(page, "#v-decision"), /swap one of your active distributors.*No resource cost/);
     await tab("tools").click();
     assert.equal(await swap.isVisible(), false);
     assert.equal(await page.locator("#v-trade").isVisible(), false);
@@ -1139,13 +1188,13 @@ async function checkHandCrewSwap(browser, url) {
     const rival = page.locator('[data-action="swap-confirm"][data-id="0"]');
     assert.ok(await rival.locator('.v-swap-identity .v-suit[aria-label="Leaf"]').isVisible());
     assert.ok(await rival.locator('[data-crew-mark="The Docks"]').isVisible());
-    assert.ok(await rival.locator(".v-swap-cost").isVisible());
+    assert.equal(await rival.locator(".v-swap-cost").count(), 0);
     await rival.click();
     const game = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).game, saveKey);
     assert.deepEqual(game.players[0].active, [0, 13, 14]);
     assert.deepEqual(game.players[1].active, [12]);
-    assert.equal(game.players[0].res.Green, 3);
-    assert.equal(game.players[0].res.Black, 1);
+    assert.equal(game.players[0].res.Green, 4);
+    assert.equal(game.players[0].res.Black, 2);
     assert.equal(await swap.isVisible(), false, "breaking the crew hides Swap again");
     assert.equal(await bonuses.isVisible(), false, "losing the only complete crew hides its section");
     assert.equal(await rust.locator(".v-suit").count(), 2);
@@ -1353,7 +1402,7 @@ try {
   await checkPhone(browser, hosted);
   console.log("ok  phone layouts      320px, 390px, 430px");
   await checkOperatorSymbols(browser, hosted);
-  console.log("ok  Coat Check and distinct operator symbols");
+  console.log("ok  Midnight Notes and distinct operator symbols");
   await checkSymbolGuide(browser, hosted);
   console.log("ok  Symbols guide, all six resources and eight crews, no map tab");
   await checkSharpPhonePortraits(browser, hosted);
