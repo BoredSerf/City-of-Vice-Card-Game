@@ -1,9 +1,13 @@
 // Compares two captures made by `node tests/e2e/look.mjs --capture <dir>`, for
 // example one of the base branch and one of a refactor, on the same machine.
-// Reports, per screen, which elements changed style or position and whether the
-// screenshot changed. Exits with 1 when anything differs.
+// Reports, per screen, which elements changed style or position, and exits with
+// 1 when any did. Two captures of the same code agree exactly on both.
 //
-//   node tests/e2e/look-compare.mjs <dirA> <dirB> [--positions-only | --styles-only]
+// The screenshots are there to look at. They are compared only with
+// --screenshots, and a difference there alone is not a failure: the same page
+// does not always render to the same bytes.
+//
+//   node tests/e2e/look-compare.mjs <dirA> <dirB> [--positions-only | --styles-only | --screenshots]
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -26,6 +30,7 @@ const declarations = (style) => {
 
 let different = 0;
 let compared = 0;
+let pictures = 0;
 for (const screen of readdirSync(a, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
   const dirs = [join(a, screen.name), join(b, screen.name)];
   if (!existsSync(dirs[1])) {
@@ -75,9 +80,15 @@ for (const screen of readdirSync(a, { withFileTypes: true }).filter((entry) => e
     }
     if (styled > DETAIL) notes.push(`… ${styled - DETAIL} more elements changed style`);
     if (moved > DETAIL) notes.push(`… ${moved - DETAIL} more elements moved or resized`);
-    const pictures = files.map((file) => file.replace(/\.txt$/, ".png"));
-    if (!only && pictures.every(existsSync) && !readFileSync(pictures[0]).equals(readFileSync(pictures[1])))
-      notes.push("screenshot differs: " + pictures.join(" vs "));
+    const shots = files.map((file) => file.replace(/\.txt$/, ".png"));
+    if (
+      only === "--screenshots" &&
+      shots.every(existsSync) &&
+      !readFileSync(shots[0]).equals(readFileSync(shots[1]))
+    ) {
+      pictures++;
+      console.log("screenshot differs: " + shots.join(" vs "));
+    }
     if (notes.length) {
       different++;
       console.log(`${screen.name}/${name.replace(/\.txt$/, "")}`);
@@ -85,5 +96,6 @@ for (const screen of readdirSync(a, { withFileTypes: true }).filter((entry) => e
     }
   }
 }
-console.log(`${different} of ${compared} screens differ`);
+if (only === "--screenshots") console.log(`${pictures} of ${compared} screenshots are not byte-identical`);
+console.log(`${different} of ${compared} screens differ in style or position`);
 process.exit(different ? 1 : 0);

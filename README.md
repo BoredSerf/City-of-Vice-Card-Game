@@ -85,9 +85,9 @@ with it. If it was not, the code change altered the game.
 To see what changed, record both versions and compare: set
 `REGRESSION_DUMP=<dir>` for the engine and interface records, or run
 `node tests/e2e/look.mjs --capture <dir>` and then
-`node tests/e2e/look-compare.mjs <dirA> <dirB>`. A capture also holds element
-positions and screenshots, which are comparable only between runs on one
-machine.
+`node tests/e2e/look-compare.mjs <dirA> <dirB>`. A capture also holds every
+element's position, comparable only between runs on one machine, and a
+screenshot of each screen to look at.
 
 ## Layout
 

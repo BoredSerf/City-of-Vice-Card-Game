@@ -11,9 +11,9 @@
 //
 //   node tests/e2e/look.mjs                  compare with tests/regression/look.golden.json
 //   UPDATE_GOLDEN=1 node tests/e2e/look.mjs  record it again after an intended change
-//   node tests/e2e/look.mjs --capture <dir>  also save, per screen, a screenshot and every
-//                                            element's styles and position, to compare two
-//                                            versions on one machine (see look-compare.mjs)
+//   node tests/e2e/look.mjs --capture <dir>  also save, per screen, every element's styles and
+//                                            position and a screenshot, to compare two versions
+//                                            on one machine (see look-compare.mjs)
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -330,11 +330,8 @@ async function record(browser, base, screen) {
         mkdirSync(dir, { recursive: true });
         Object.assign(styles, print.styles);
         writeFileSync(join(dir, slug(name) + ".txt"), print.lines.join("\n") + "\n");
-        await page.screenshot({
-          path: join(dir, slug(name) + ".png"),
-          fullPage: true,
-          animations: "disabled",
-        });
+        // The visible part only: a full-page picture resizes the window, and the game reacts to that.
+        await page.screenshot({ path: join(dir, slug(name) + ".png"), animations: "disabled" });
       }
     }
     // The unexercised-rule tally lives in the page, so carry it from story to story.
