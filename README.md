@@ -57,6 +57,7 @@ browser test needs Chromium once: `npx playwright install chromium`.
 | `npm test` | Engine, save, achievement and interface tests (Vitest). |
 | `npm run test:prototype` | The prototype's own tests and recorded scenarios. |
 | `npm run test:e2e` | Plays the built game in Chromium, hosted and standalone. |
+| `npm run test:look` | Compares the look of the built game with the record (below). |
 | `npm run typecheck` | Strict TypeScript; the engine also compiles without the DOM. |
 
 The strongest check is `tests/engine/parity.test.ts`. It loads the prototype's
@@ -64,6 +65,29 @@ rules engine out of `index.html` and plays seeded games through it and the
 TypeScript engine side by side, comparing every result and the full state after
 every action, then replays the 92 recorded prototype scenarios. Set
 `PARITY_GAMES=3000` for a longer run.
+
+### Regression records
+
+`tests/regression` holds recordings of what the game does and how it looks
+today, so that reworking the code cannot change either unnoticed. `npm run
+verify` replays them all.
+
+| Record | What it pins |
+| --- | --- |
+| `engine.test.ts` | 412 seeded games against the rival: every command, refusal and state, including practice matches and every crew bonus. |
+| `ui/*.test.ts` | 48 seeded click-throughs of the interface in the phone and wide layouts: the page markup and the saved data after every step. |
+| `tests/e2e/look.mjs` | The computed style of every displayed element on 749 screens at seven screen sizes, in Chromium. |
+
+A failure names the game, click-through or screen that changed. If the change
+was intended, run `npm run golden:update` and commit the regenerated records
+with it. If it was not, the code change altered the game.
+
+To see what changed, record both versions and compare: set
+`REGRESSION_DUMP=<dir>` for the engine and interface records, or run
+`node tests/e2e/look.mjs --capture <dir>` and then
+`node tests/e2e/look-compare.mjs <dirA> <dirB>`. A capture also holds every
+element's position, comparable only between runs on one machine, and a
+screenshot of each screen to look at.
 
 ## Layout
 

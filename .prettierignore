@@ -1,2 +1,5 @@
 # Static markup carried over from the prototype; kept as written.
 web/index.html
+
+# Regression records are written by `npm run golden:update`.
+tests/regression/**/*.golden.json

@@ -1,0 +1,3766 @@
+{
+ "about": "Regression record of the rules engine. Regenerate with `npm run golden:update`.",
+ "coverage": {
+  "accepted": {
+   "activate": 4227,
+   "cash": 1796,
+   "cash_pending_legit": 81,
+   "collect_income": 412,
+   "discard_draw_choice": 90,
+   "discard_hand": 109,
+   "draw": 5086,
+   "end_turn": 3829,
+   "trade": 350,
+   "trade_distributors": 29,
+   "trim": 864,
+   "use_operator": 637
+  },
+  "refused": {
+   "activate": 830,
+   "cash": 339,
+   "cash_pending_legit": 9,
+   "discard_draw_choice": 8,
+   "discard_hand": 908,
+   "draw": 466,
+   "trade": 967,
+   "trade_distributors": 971,
+   "trim": 14,
+   "use_operator": 1796
+  },
+  "rivalAccepted": {
+   "activate": 4636,
+   "cash": 1604,
+   "cash_pending_legit": 162,
+   "discard_draw_choice": 68,
+   "draw": 5616,
+   "trade": 262,
+   "trade_distributors": 29,
+   "use_operator": 683
+  },
+  "crewBonusGames": {
+   "Arts District": 62,
+   "Club Circuit": 62,
+   "Hill Country": 65,
+   "Night Shift": 56,
+   "The Burbs": 62,
+   "The Docks": 60,
+   "The Rust Belt": 64,
+   "Trailer Park": 60
+  },
+  "doubleCash": 10
+ },
+ "full": [
+  {
+   "seed": 1000,
+   "steps": 101,
+   "accepted": 42,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "cde523b435e9"
+  },
+  {
+   "seed": 1001,
+   "steps": 78,
+   "accepted": 25,
+   "refused": 8,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "2939f3c6728d"
+  },
+  {
+   "seed": 1002,
+   "steps": 118,
+   "accepted": 54,
+   "refused": 20,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "a91b235fbb4c"
+  },
+  {
+   "seed": 1003,
+   "steps": 105,
+   "accepted": 44,
+   "refused": 23,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "d280f47a85bc"
+  },
+  {
+   "seed": 1004,
+   "steps": 90,
+   "accepted": 37,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "8ee845a33b73"
+  },
+  {
+   "seed": 1005,
+   "steps": 224,
+   "accepted": 93,
+   "refused": 44,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "9174d453d304"
+  },
+  {
+   "seed": 1006,
+   "steps": 88,
+   "accepted": 33,
+   "refused": 13,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "b6817bfb8672"
+  },
+  {
+   "seed": 1007,
+   "steps": 193,
+   "accepted": 87,
+   "refused": 37,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "01e70a15f236"
+  },
+  {
+   "seed": 1008,
+   "steps": 144,
+   "accepted": 74,
+   "refused": 16,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "419f734fb4f8"
+  },
+  {
+   "seed": 1009,
+   "steps": 114,
+   "accepted": 44,
+   "refused": 22,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "104806100f57"
+  },
+  {
+   "seed": 1010,
+   "steps": 77,
+   "accepted": 43,
+   "refused": 13,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "2b32cb2ab6dc"
+  },
+  {
+   "seed": 1011,
+   "steps": 130,
+   "accepted": 61,
+   "refused": 20,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "4156404df577"
+  },
+  {
+   "seed": 1012,
+   "steps": 107,
+   "accepted": 45,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "058538fc587a"
+  },
+  {
+   "seed": 1013,
+   "steps": 94,
+   "accepted": 29,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "dbeeb7d663f1"
+  },
+  {
+   "seed": 1014,
+   "steps": 127,
+   "accepted": 59,
+   "refused": 26,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "984df4cd0e1d"
+  },
+  {
+   "seed": 1015,
+   "steps": 84,
+   "accepted": 33,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "b14009b78395"
+  },
+  {
+   "seed": 1016,
+   "steps": 89,
+   "accepted": 34,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "5eb9a590397f"
+  },
+  {
+   "seed": 1017,
+   "steps": 71,
+   "accepted": 25,
+   "refused": 5,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "968ce857faa5"
+  },
+  {
+   "seed": 1018,
+   "steps": 96,
+   "accepted": 43,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "b493068ff68c"
+  },
+  {
+   "seed": 1019,
+   "steps": 175,
+   "accepted": 79,
+   "refused": 31,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "65e0d43c16cd"
+  },
+  {
+   "seed": 1020,
+   "steps": 69,
+   "accepted": 21,
+   "refused": 11,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "77dc6bb9ad56"
+  },
+  {
+   "seed": 1021,
+   "steps": 155,
+   "accepted": 79,
+   "refused": 21,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "43d0fbd327c9"
+  },
+  {
+   "seed": 1022,
+   "steps": 94,
+   "accepted": 41,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "007735f09e8e"
+  },
+  {
+   "seed": 1023,
+   "steps": 179,
+   "accepted": 77,
+   "refused": 30,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "6f86c81dd923"
+  },
+  {
+   "seed": 1024,
+   "steps": 94,
+   "accepted": 48,
+   "refused": 22,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "3acc10abc6dc"
+  },
+  {
+   "seed": 1025,
+   "steps": 108,
+   "accepted": 46,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "210453ce0b5e"
+  },
+  {
+   "seed": 1026,
+   "steps": 127,
+   "accepted": 49,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "9759a7bcb090"
+  },
+  {
+   "seed": 1027,
+   "steps": 126,
+   "accepted": 45,
+   "refused": 21,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "97219541a07c"
+  },
+  {
+   "seed": 1028,
+   "steps": 33,
+   "accepted": 17,
+   "refused": 6,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "cff94b99f645"
+  },
+  {
+   "seed": 1029,
+   "steps": 144,
+   "accepted": 63,
+   "refused": 22,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d70b11a8a94f"
+  },
+  {
+   "seed": 1030,
+   "steps": 220,
+   "accepted": 141,
+   "refused": 28,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "36f6267c6b36"
+  },
+  {
+   "seed": 1031,
+   "steps": 152,
+   "accepted": 78,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "18b99c519548"
+  },
+  {
+   "seed": 1032,
+   "steps": 155,
+   "accepted": 62,
+   "refused": 32,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "00179980eaa9"
+  },
+  {
+   "seed": 1033,
+   "steps": 155,
+   "accepted": 56,
+   "refused": 21,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "a4938eb3f4d4"
+  },
+  {
+   "seed": 1034,
+   "steps": 102,
+   "accepted": 50,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "cbce10b72579"
+  },
+  {
+   "seed": 1035,
+   "steps": 37,
+   "accepted": 18,
+   "refused": 8,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "7741f4806c8e"
+  },
+  {
+   "seed": 1036,
+   "steps": 120,
+   "accepted": 52,
+   "refused": 17,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "c3e9bf8ba12c"
+  },
+  {
+   "seed": 1037,
+   "steps": 140,
+   "accepted": 55,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "e3c5766bdfc9"
+  },
+  {
+   "seed": 1038,
+   "steps": 100,
+   "accepted": 40,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c1e09abc5d83"
+  },
+  {
+   "seed": 1039,
+   "steps": 141,
+   "accepted": 71,
+   "refused": 17,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "b8e12735f1c5"
+  },
+  {
+   "seed": 1040,
+   "steps": 83,
+   "accepted": 36,
+   "refused": 7,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ccfcbb500f35"
+  },
+  {
+   "seed": 1041,
+   "steps": 100,
+   "accepted": 38,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ef1ca856220e"
+  },
+  {
+   "seed": 1042,
+   "steps": 115,
+   "accepted": 48,
+   "refused": 19,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "dce2dfc45654"
+  },
+  {
+   "seed": 1043,
+   "steps": 113,
+   "accepted": 52,
+   "refused": 13,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4c25c8063bee"
+  },
+  {
+   "seed": 1044,
+   "steps": 135,
+   "accepted": 59,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "16ce5c085d11"
+  },
+  {
+   "seed": 1045,
+   "steps": 88,
+   "accepted": 39,
+   "refused": 7,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "fcd393f033e7"
+  },
+  {
+   "seed": 1046,
+   "steps": 161,
+   "accepted": 77,
+   "refused": 27,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "5112e3a47a5d"
+  },
+  {
+   "seed": 1047,
+   "steps": 102,
+   "accepted": 38,
+   "refused": 23,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "a537004f10be"
+  },
+  {
+   "seed": 1048,
+   "steps": 91,
+   "accepted": 33,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "09e82cd41fbe"
+  },
+  {
+   "seed": 1049,
+   "steps": 175,
+   "accepted": 72,
+   "refused": 21,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "b3c7e0fa6fda"
+  },
+  {
+   "seed": 1050,
+   "steps": 120,
+   "accepted": 53,
+   "refused": 26,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "cb4065592c0a"
+  },
+  {
+   "seed": 1051,
+   "steps": 127,
+   "accepted": 55,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c55db73cf040"
+  },
+  {
+   "seed": 1052,
+   "steps": 109,
+   "accepted": 45,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "901296e02363"
+  },
+  {
+   "seed": 1053,
+   "steps": 156,
+   "accepted": 60,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "688f01266f6e"
+  },
+  {
+   "seed": 1054,
+   "steps": 193,
+   "accepted": 61,
+   "refused": 30,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "a4c9fde8fd82"
+  },
+  {
+   "seed": 1055,
+   "steps": 114,
+   "accepted": 44,
+   "refused": 26,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d835cfdab6c1"
+  },
+  {
+   "seed": 1056,
+   "steps": 142,
+   "accepted": 53,
+   "refused": 23,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "16610265146e"
+  },
+  {
+   "seed": 1057,
+   "steps": 98,
+   "accepted": 32,
+   "refused": 9,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "52cd6b74ee36"
+  },
+  {
+   "seed": 1058,
+   "steps": 78,
+   "accepted": 29,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d0f124131415"
+  },
+  {
+   "seed": 1059,
+   "steps": 94,
+   "accepted": 35,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "f7cab2dff7a5"
+  },
+  {
+   "seed": 1060,
+   "steps": 173,
+   "accepted": 66,
+   "refused": 27,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "30fa82e4f95e"
+  },
+  {
+   "seed": 1061,
+   "steps": 76,
+   "accepted": 25,
+   "refused": 6,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "be9822ef78f7"
+  },
+  {
+   "seed": 1062,
+   "steps": 128,
+   "accepted": 61,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3ea7d84e98dd"
+  },
+  {
+   "seed": 1063,
+   "steps": 166,
+   "accepted": 77,
+   "refused": 24,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "a1d1e651435a"
+  },
+  {
+   "seed": 1064,
+   "steps": 100,
+   "accepted": 41,
+   "refused": 13,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "401c644e27d8"
+  },
+  {
+   "seed": 1065,
+   "steps": 150,
+   "accepted": 62,
+   "refused": 32,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "424b06fe3c35"
+  },
+  {
+   "seed": 1066,
+   "steps": 7,
+   "accepted": 3,
+   "refused": 1,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "11c4b898fd2b"
+  },
+  {
+   "seed": 1067,
+   "steps": 125,
+   "accepted": 51,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "523bfebce208"
+  },
+  {
+   "seed": 1068,
+   "steps": 84,
+   "accepted": 27,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d105294aece2"
+  },
+  {
+   "seed": 1069,
+   "steps": 88,
+   "accepted": 34,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c804340e1d7f"
+  },
+  {
+   "seed": 1070,
+   "steps": 104,
+   "accepted": 44,
+   "refused": 9,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "7cc7b32bb8c3"
+  },
+  {
+   "seed": 1071,
+   "steps": 83,
+   "accepted": 28,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ba67b781be87"
+  },
+  {
+   "seed": 1072,
+   "steps": 141,
+   "accepted": 55,
+   "refused": 21,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "bcb04fff48fd"
+  },
+  {
+   "seed": 1073,
+   "steps": 108,
+   "accepted": 46,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "8caff7ba34e5"
+  },
+  {
+   "seed": 1074,
+   "steps": 146,
+   "accepted": 60,
+   "refused": 27,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "eae37197abcc"
+  },
+  {
+   "seed": 1075,
+   "steps": 86,
+   "accepted": 24,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d6d89be00852"
+  },
+  {
+   "seed": 1076,
+   "steps": 119,
+   "accepted": 47,
+   "refused": 19,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "068177bf6547"
+  },
+  {
+   "seed": 1077,
+   "steps": 73,
+   "accepted": 26,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "69c7f1044032"
+  },
+  {
+   "seed": 1078,
+   "steps": 101,
+   "accepted": 37,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "e35dc4daf1ac"
+  },
+  {
+   "seed": 1079,
+   "steps": 104,
+   "accepted": 42,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "88c4f7a754d7"
+  },
+  {
+   "seed": 1080,
+   "steps": 113,
+   "accepted": 51,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "8ac15a42d17e"
+  },
+  {
+   "seed": 1081,
+   "steps": 249,
+   "accepted": 116,
+   "refused": 32,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "a42d90e10398"
+  },
+  {
+   "seed": 1082,
+   "steps": 123,
+   "accepted": 47,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "b86b8855bfa7"
+  },
+  {
+   "seed": 1083,
+   "steps": 37,
+   "accepted": 18,
+   "refused": 9,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "f56936f0d818"
+  },
+  {
+   "seed": 1084,
+   "steps": 10,
+   "accepted": 5,
+   "refused": 0,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "72ed1237399e"
+  },
+  {
+   "seed": 1085,
+   "steps": 119,
+   "accepted": 45,
+   "refused": 29,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "499ee58c6253"
+  },
+  {
+   "seed": 1086,
+   "steps": 91,
+   "accepted": 43,
+   "refused": 18,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "03a1a81806a5"
+  },
+  {
+   "seed": 1087,
+   "steps": 121,
+   "accepted": 53,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "b150a367f151"
+  },
+  {
+   "seed": 1088,
+   "steps": 126,
+   "accepted": 56,
+   "refused": 31,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "66c6d0122c09"
+  },
+  {
+   "seed": 1089,
+   "steps": 151,
+   "accepted": 69,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "5945de4ef568"
+  },
+  {
+   "seed": 1090,
+   "steps": 265,
+   "accepted": 112,
+   "refused": 49,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "8826cdf50b4c"
+  },
+  {
+   "seed": 1091,
+   "steps": 99,
+   "accepted": 42,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "54976da569c2"
+  },
+  {
+   "seed": 1092,
+   "steps": 205,
+   "accepted": 83,
+   "refused": 38,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4ae565e5fcec"
+  },
+  {
+   "seed": 1093,
+   "steps": 116,
+   "accepted": 52,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "5a274a89857f"
+  },
+  {
+   "seed": 1094,
+   "steps": 62,
+   "accepted": 20,
+   "refused": 4,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d6e2901d34c5"
+  },
+  {
+   "seed": 1095,
+   "steps": 108,
+   "accepted": 49,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "b7024884e37a"
+  },
+  {
+   "seed": 1096,
+   "steps": 143,
+   "accepted": 74,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4eb6fe71b401"
+  },
+  {
+   "seed": 1097,
+   "steps": 92,
+   "accepted": 40,
+   "refused": 9,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "bc1e7310e40f"
+  },
+  {
+   "seed": 1098,
+   "steps": 93,
+   "accepted": 40,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "75baa8c116fb"
+  },
+  {
+   "seed": 1099,
+   "steps": 92,
+   "accepted": 35,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "bfe26398ae40"
+  },
+  {
+   "seed": 1100,
+   "steps": 114,
+   "accepted": 47,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "55eb464653f9"
+  },
+  {
+   "seed": 1101,
+   "steps": 116,
+   "accepted": 50,
+   "refused": 19,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "39b8b5a1377a"
+  },
+  {
+   "seed": 1102,
+   "steps": 109,
+   "accepted": 45,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "140e7620571c"
+  },
+  {
+   "seed": 1103,
+   "steps": 84,
+   "accepted": 35,
+   "refused": 8,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c69e59eb53b1"
+  },
+  {
+   "seed": 1104,
+   "steps": 90,
+   "accepted": 47,
+   "refused": 17,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "4797a089ebad"
+  },
+  {
+   "seed": 1105,
+   "steps": 113,
+   "accepted": 54,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3e9c80f684fa"
+  },
+  {
+   "seed": 1106,
+   "steps": 113,
+   "accepted": 44,
+   "refused": 26,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "bd92acb4a09a"
+  },
+  {
+   "seed": 1107,
+   "steps": 98,
+   "accepted": 34,
+   "refused": 13,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "1c0cf9a53a1f"
+  },
+  {
+   "seed": 1108,
+   "steps": 153,
+   "accepted": 59,
+   "refused": 24,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "6a506bdde471"
+  },
+  {
+   "seed": 1109,
+   "steps": 93,
+   "accepted": 30,
+   "refused": 13,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "0d27bb0b4f63"
+  },
+  {
+   "seed": 1110,
+   "steps": 120,
+   "accepted": 59,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d7a991f4194b"
+  },
+  {
+   "seed": 1111,
+   "steps": 114,
+   "accepted": 51,
+   "refused": 18,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "a3bb136c309c"
+  },
+  {
+   "seed": 1112,
+   "steps": 92,
+   "accepted": 40,
+   "refused": 5,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "902e51554e47"
+  },
+  {
+   "seed": 1113,
+   "steps": 143,
+   "accepted": 70,
+   "refused": 31,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "17e4d7a41cd6"
+  },
+  {
+   "seed": 1114,
+   "steps": 101,
+   "accepted": 42,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d2863d5fdf5f"
+  },
+  {
+   "seed": 1115,
+   "steps": 129,
+   "accepted": 47,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4bb7faea0083"
+  },
+  {
+   "seed": 1116,
+   "steps": 109,
+   "accepted": 42,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "cec32ab4560f"
+  },
+  {
+   "seed": 1117,
+   "steps": 127,
+   "accepted": 55,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "a10666c4ca14"
+  },
+  {
+   "seed": 1118,
+   "steps": 83,
+   "accepted": 31,
+   "refused": 9,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "812d32e0bf0a"
+  },
+  {
+   "seed": 1119,
+   "steps": 103,
+   "accepted": 41,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "1d7e745fd499"
+  },
+  {
+   "seed": 1120,
+   "steps": 93,
+   "accepted": 31,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "9a898efdb2ba"
+  },
+  {
+   "seed": 1121,
+   "steps": 88,
+   "accepted": 32,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "6768ed3bd392"
+  },
+  {
+   "seed": 1122,
+   "steps": 105,
+   "accepted": 36,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "402d9b6522ff"
+  },
+  {
+   "seed": 1123,
+   "steps": 162,
+   "accepted": 80,
+   "refused": 32,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "ef1ceb76034e"
+  },
+  {
+   "seed": 1124,
+   "steps": 113,
+   "accepted": 45,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "bea3ca26dfba"
+  },
+  {
+   "seed": 1125,
+   "steps": 123,
+   "accepted": 59,
+   "refused": 22,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "0533d9b61864"
+  },
+  {
+   "seed": 1126,
+   "steps": 153,
+   "accepted": 65,
+   "refused": 26,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "05ed16bc78e7"
+  },
+  {
+   "seed": 1127,
+   "steps": 84,
+   "accepted": 42,
+   "refused": 13,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "f42b1faf84f6"
+  },
+  {
+   "seed": 1128,
+   "steps": 185,
+   "accepted": 83,
+   "refused": 29,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "f9f5bae8f7c9"
+  },
+  {
+   "seed": 1129,
+   "steps": 89,
+   "accepted": 39,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "2dacb54bd7c8"
+  },
+  {
+   "seed": 1130,
+   "steps": 132,
+   "accepted": 56,
+   "refused": 21,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "8d32d39b2a8e"
+  },
+  {
+   "seed": 1131,
+   "steps": 94,
+   "accepted": 34,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c01c66c98da3"
+  },
+  {
+   "seed": 1132,
+   "steps": 147,
+   "accepted": 65,
+   "refused": 22,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "6aa8a6d6a5a5"
+  },
+  {
+   "seed": 1133,
+   "steps": 195,
+   "accepted": 92,
+   "refused": 31,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3445a014c6f3"
+  },
+  {
+   "seed": 1134,
+   "steps": 233,
+   "accepted": 94,
+   "refused": 38,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ce89ab08913f"
+  },
+  {
+   "seed": 1135,
+   "steps": 106,
+   "accepted": 48,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "421e273ab096"
+  },
+  {
+   "seed": 1136,
+   "steps": 14,
+   "accepted": 6,
+   "refused": 5,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "b8c729cecd87"
+  },
+  {
+   "seed": 1137,
+   "steps": 116,
+   "accepted": 60,
+   "refused": 14,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "48e0b98b5de6"
+  },
+  {
+   "seed": 1138,
+   "steps": 153,
+   "accepted": 88,
+   "refused": 23,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "aa6c1b736fab"
+  },
+  {
+   "seed": 1139,
+   "steps": 129,
+   "accepted": 52,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "fc820eb513b3"
+  },
+  {
+   "seed": 1140,
+   "steps": 91,
+   "accepted": 33,
+   "refused": 9,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "160d1841d5fc"
+  },
+  {
+   "seed": 1141,
+   "steps": 145,
+   "accepted": 53,
+   "refused": 26,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "799fa81586e8"
+  },
+  {
+   "seed": 1142,
+   "steps": 127,
+   "accepted": 53,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "409786b3c839"
+  },
+  {
+   "seed": 1143,
+   "steps": 91,
+   "accepted": 40,
+   "refused": 11,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "4cd2c767ed2f"
+  },
+  {
+   "seed": 1144,
+   "steps": 193,
+   "accepted": 94,
+   "refused": 48,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "308b7ae066a4"
+  },
+  {
+   "seed": 1145,
+   "steps": 108,
+   "accepted": 42,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "96ccc0ac6768"
+  },
+  {
+   "seed": 1146,
+   "steps": 132,
+   "accepted": 75,
+   "refused": 14,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "1d5a4f74ae5a"
+  },
+  {
+   "seed": 1147,
+   "steps": 139,
+   "accepted": 73,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "dfd6c80ebb1b"
+  },
+  {
+   "seed": 1148,
+   "steps": 55,
+   "accepted": 18,
+   "refused": 8,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "6827cb87f8d4"
+  },
+  {
+   "seed": 1149,
+   "steps": 108,
+   "accepted": 49,
+   "refused": 13,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d0bf931b85f2"
+  },
+  {
+   "seed": 1150,
+   "steps": 105,
+   "accepted": 40,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "a4c5ae0cf491"
+  },
+  {
+   "seed": 1151,
+   "steps": 109,
+   "accepted": 39,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "cb3e37604dac"
+  },
+  {
+   "seed": 1152,
+   "steps": 124,
+   "accepted": 50,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ee2bf9d00c7d"
+  },
+  {
+   "seed": 1153,
+   "steps": 162,
+   "accepted": 77,
+   "refused": 21,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "a7bda2baa5c7"
+  },
+  {
+   "seed": 1154,
+   "steps": 78,
+   "accepted": 26,
+   "refused": 9,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "bcaa2f22fa58"
+  },
+  {
+   "seed": 1155,
+   "steps": 140,
+   "accepted": 62,
+   "refused": 24,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "e8490c593757"
+  },
+  {
+   "seed": 1156,
+   "steps": 11,
+   "accepted": 6,
+   "refused": 3,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "978025ac2d2b"
+  },
+  {
+   "seed": 1157,
+   "steps": 102,
+   "accepted": 46,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "82843c15f272"
+  },
+  {
+   "seed": 1158,
+   "steps": 137,
+   "accepted": 48,
+   "refused": 24,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "9b42ea22c4e9"
+  },
+  {
+   "seed": 1159,
+   "steps": 24,
+   "accepted": 15,
+   "refused": 3,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "bfc37bb4c871"
+  },
+  {
+   "seed": 1160,
+   "steps": 6,
+   "accepted": 4,
+   "refused": 2,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "06ebf26a4392"
+  },
+  {
+   "seed": 1161,
+   "steps": 160,
+   "accepted": 72,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c1a074e56b26"
+  },
+  {
+   "seed": 1162,
+   "steps": 132,
+   "accepted": 56,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "f0d7d24c9a8a"
+  },
+  {
+   "seed": 1163,
+   "steps": 148,
+   "accepted": 73,
+   "refused": 26,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "ed00ebeea4c2"
+  },
+  {
+   "seed": 1164,
+   "steps": 106,
+   "accepted": 41,
+   "refused": 27,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "796db5fff6bf"
+  },
+  {
+   "seed": 1165,
+   "steps": 199,
+   "accepted": 77,
+   "refused": 32,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "040383c13a57"
+  },
+  {
+   "seed": 1166,
+   "steps": 137,
+   "accepted": 57,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "2064dcb652da"
+  },
+  {
+   "seed": 1167,
+   "steps": 86,
+   "accepted": 42,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "231fbee8b7b8"
+  },
+  {
+   "seed": 1168,
+   "steps": 103,
+   "accepted": 48,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "feb9141ca5e3"
+  },
+  {
+   "seed": 1169,
+   "steps": 147,
+   "accepted": 61,
+   "refused": 23,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "2fad16364de9"
+  },
+  {
+   "seed": 1170,
+   "steps": 207,
+   "accepted": 88,
+   "refused": 29,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "663ee4e9dba8"
+  },
+  {
+   "seed": 1171,
+   "steps": 124,
+   "accepted": 64,
+   "refused": 19,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "514af3733f4a"
+  },
+  {
+   "seed": 1172,
+   "steps": 127,
+   "accepted": 57,
+   "refused": 22,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c40740b9d312"
+  },
+  {
+   "seed": 1173,
+   "steps": 85,
+   "accepted": 43,
+   "refused": 11,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "1c60c2893d9b"
+  },
+  {
+   "seed": 1174,
+   "steps": 89,
+   "accepted": 40,
+   "refused": 7,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4ca56e91b5ca"
+  },
+  {
+   "seed": 1175,
+   "steps": 209,
+   "accepted": 85,
+   "refused": 43,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "e3761adc47ed"
+  },
+  {
+   "seed": 1176,
+   "steps": 118,
+   "accepted": 50,
+   "refused": 23,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "17ac667c6b40"
+  },
+  {
+   "seed": 1177,
+   "steps": 107,
+   "accepted": 47,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4a7e47a1d9e8"
+  },
+  {
+   "seed": 1178,
+   "steps": 98,
+   "accepted": 44,
+   "refused": 16,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "c5990511d794"
+  },
+  {
+   "seed": 1179,
+   "steps": 121,
+   "accepted": 49,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "96b434854a2b"
+  },
+  {
+   "seed": 1180,
+   "steps": 243,
+   "accepted": 110,
+   "refused": 39,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4d195922833e"
+  },
+  {
+   "seed": 1181,
+   "steps": 131,
+   "accepted": 55,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "144af5c35b6a"
+  },
+  {
+   "seed": 1182,
+   "steps": 130,
+   "accepted": 57,
+   "refused": 24,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "165771b14c2c"
+  },
+  {
+   "seed": 1183,
+   "steps": 48,
+   "accepted": 28,
+   "refused": 7,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "90b485ed963d"
+  },
+  {
+   "seed": 1184,
+   "steps": 111,
+   "accepted": 51,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "b1c405224f85"
+  },
+  {
+   "seed": 1185,
+   "steps": 114,
+   "accepted": 44,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "66bfeaede825"
+  },
+  {
+   "seed": 1186,
+   "steps": 154,
+   "accepted": 56,
+   "refused": 24,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d38433325733"
+  },
+  {
+   "seed": 1187,
+   "steps": 117,
+   "accepted": 44,
+   "refused": 21,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "992d03722d6d"
+  },
+  {
+   "seed": 1188,
+   "steps": 123,
+   "accepted": 52,
+   "refused": 25,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "3927b6638594"
+  },
+  {
+   "seed": 1189,
+   "steps": 140,
+   "accepted": 58,
+   "refused": 26,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "5f77d9628d17"
+  },
+  {
+   "seed": 1190,
+   "steps": 135,
+   "accepted": 51,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "9b8d08677227"
+  },
+  {
+   "seed": 1191,
+   "steps": 261,
+   "accepted": 100,
+   "refused": 51,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3c66e0edc2e0"
+  },
+  {
+   "seed": 1192,
+   "steps": 122,
+   "accepted": 61,
+   "refused": 14,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "9b36e737169e"
+  },
+  {
+   "seed": 1193,
+   "steps": 101,
+   "accepted": 34,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "8a8d91a11537"
+  },
+  {
+   "seed": 1194,
+   "steps": 173,
+   "accepted": 67,
+   "refused": 25,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "195ef9fe6ff0"
+  },
+  {
+   "seed": 1195,
+   "steps": 141,
+   "accepted": 59,
+   "refused": 22,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "dfeeabcc3ba1"
+  },
+  {
+   "seed": 1196,
+   "steps": 102,
+   "accepted": 51,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "d436c718f521"
+  },
+  {
+   "seed": 1197,
+   "steps": 88,
+   "accepted": 33,
+   "refused": 13,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "59af11c9ffe2"
+  },
+  {
+   "seed": 1198,
+   "steps": 97,
+   "accepted": 42,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ff6f49918a1e"
+  },
+  {
+   "seed": 1199,
+   "steps": 116,
+   "accepted": 52,
+   "refused": 24,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "70626f3aad39"
+  },
+  {
+   "seed": 1200,
+   "steps": 96,
+   "accepted": 32,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "422b61cd6d7a"
+  },
+  {
+   "seed": 1201,
+   "steps": 160,
+   "accepted": 64,
+   "refused": 28,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "f5ba24d30621"
+  },
+  {
+   "seed": 1202,
+   "steps": 116,
+   "accepted": 42,
+   "refused": 22,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "daea68f54639"
+  },
+  {
+   "seed": 1203,
+   "steps": 108,
+   "accepted": 43,
+   "refused": 22,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "f39ae9d3ec45"
+  },
+  {
+   "seed": 1204,
+   "steps": 99,
+   "accepted": 39,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "37836c6d510d"
+  },
+  {
+   "seed": 1205,
+   "steps": 106,
+   "accepted": 48,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "97b233d96673"
+  },
+  {
+   "seed": 1206,
+   "steps": 87,
+   "accepted": 36,
+   "refused": 9,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3bf1ce166741"
+  },
+  {
+   "seed": 1207,
+   "steps": 41,
+   "accepted": 20,
+   "refused": 10,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "600a4ba3f1b9"
+  },
+  {
+   "seed": 1208,
+   "steps": 112,
+   "accepted": 47,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ae1e13e90574"
+  },
+  {
+   "seed": 1209,
+   "steps": 30,
+   "accepted": 14,
+   "refused": 7,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "79974df46f31"
+  },
+  {
+   "seed": 1210,
+   "steps": 101,
+   "accepted": 44,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "05e79db682a3"
+  },
+  {
+   "seed": 1211,
+   "steps": 107,
+   "accepted": 39,
+   "refused": 21,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "eeae844359cd"
+  },
+  {
+   "seed": 1212,
+   "steps": 119,
+   "accepted": 50,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "685ff6300c1c"
+  },
+  {
+   "seed": 1213,
+   "steps": 90,
+   "accepted": 43,
+   "refused": 8,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "e791eb5b74ca"
+  },
+  {
+   "seed": 1214,
+   "steps": 119,
+   "accepted": 48,
+   "refused": 22,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4636977665bf"
+  },
+  {
+   "seed": 1215,
+   "steps": 93,
+   "accepted": 38,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "00f6203ebafb"
+  },
+  {
+   "seed": 1216,
+   "steps": 130,
+   "accepted": 62,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "e244d6e6985e"
+  },
+  {
+   "seed": 1217,
+   "steps": 83,
+   "accepted": 36,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "772640e7f217"
+  },
+  {
+   "seed": 1218,
+   "steps": 147,
+   "accepted": 59,
+   "refused": 23,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "649af6841951"
+  },
+  {
+   "seed": 1219,
+   "steps": 170,
+   "accepted": 71,
+   "refused": 32,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "a62e899eb763"
+  },
+  {
+   "seed": 1220,
+   "steps": 113,
+   "accepted": 46,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ad0907b122a2"
+  },
+  {
+   "seed": 1221,
+   "steps": 133,
+   "accepted": 62,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "217317b94939"
+  },
+  {
+   "seed": 1222,
+   "steps": 105,
+   "accepted": 41,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3d4d03ee45a2"
+  },
+  {
+   "seed": 1223,
+   "steps": 103,
+   "accepted": 38,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "822a05d86a81"
+  },
+  {
+   "seed": 1224,
+   "steps": 114,
+   "accepted": 55,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "9c221aeb429c"
+  },
+  {
+   "seed": 1225,
+   "steps": 99,
+   "accepted": 44,
+   "refused": 9,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "f9d09edc448b"
+  },
+  {
+   "seed": 1226,
+   "steps": 115,
+   "accepted": 54,
+   "refused": 20,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "15659f305f01"
+  },
+  {
+   "seed": 1227,
+   "steps": 102,
+   "accepted": 40,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "8f91670f8375"
+  },
+  {
+   "seed": 1228,
+   "steps": 101,
+   "accepted": 38,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "b1e8a6dfd091"
+  },
+  {
+   "seed": 1229,
+   "steps": 248,
+   "accepted": 131,
+   "refused": 36,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "e34dc51ef1af"
+  },
+  {
+   "seed": 1230,
+   "steps": 147,
+   "accepted": 55,
+   "refused": 25,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "20a4f9ef9bf6"
+  },
+  {
+   "seed": 1231,
+   "steps": 201,
+   "accepted": 82,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "85021ff53c49"
+  },
+  {
+   "seed": 1232,
+   "steps": 113,
+   "accepted": 54,
+   "refused": 9,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "eb2993f68486"
+  },
+  {
+   "seed": 1233,
+   "steps": 107,
+   "accepted": 52,
+   "refused": 25,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "7dff970f1bb9"
+  },
+  {
+   "seed": 1234,
+   "steps": 110,
+   "accepted": 47,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ac6a4e1c2612"
+  },
+  {
+   "seed": 1235,
+   "steps": 137,
+   "accepted": 58,
+   "refused": 23,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "1976e0c33686"
+  },
+  {
+   "seed": 1236,
+   "steps": 4,
+   "accepted": 4,
+   "refused": 0,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "b5e3e048f2ad"
+  },
+  {
+   "seed": 1237,
+   "steps": 49,
+   "accepted": 16,
+   "refused": 7,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "54b489355f58"
+  },
+  {
+   "seed": 1238,
+   "steps": 122,
+   "accepted": 54,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "04770006b008"
+  },
+  {
+   "seed": 1239,
+   "steps": 137,
+   "accepted": 64,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3d32661ef1c7"
+  }
+ ],
+ "tutorial": [
+  {
+   "seed": 5000,
+   "steps": 69,
+   "accepted": 29,
+   "refused": 13,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "e7b2b1609bb4"
+  },
+  {
+   "seed": 5001,
+   "steps": 27,
+   "accepted": 15,
+   "refused": 6,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "81f4f8384878"
+  },
+  {
+   "seed": 5002,
+   "steps": 118,
+   "accepted": 46,
+   "refused": 24,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "d7fcd25fbfec"
+  },
+  {
+   "seed": 5003,
+   "steps": 24,
+   "accepted": 15,
+   "refused": 3,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "d9c24285b7d5"
+  },
+  {
+   "seed": 5004,
+   "steps": 41,
+   "accepted": 20,
+   "refused": 11,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "1c3f634f0ca7"
+  },
+  {
+   "seed": 5005,
+   "steps": 52,
+   "accepted": 24,
+   "refused": 9,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "a798c1ccbbce"
+  },
+  {
+   "seed": 5006,
+   "steps": 83,
+   "accepted": 34,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "cd6995907822"
+  },
+  {
+   "seed": 5007,
+   "steps": 82,
+   "accepted": 34,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "96d1fd0743ae"
+  },
+  {
+   "seed": 5008,
+   "steps": 57,
+   "accepted": 31,
+   "refused": 6,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "536cc42b15b9"
+  },
+  {
+   "seed": 5009,
+   "steps": 69,
+   "accepted": 31,
+   "refused": 17,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "23a11d933353"
+  },
+  {
+   "seed": 5010,
+   "steps": 52,
+   "accepted": 20,
+   "refused": 8,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "d4de0eef936d"
+  },
+  {
+   "seed": 5011,
+   "steps": 25,
+   "accepted": 17,
+   "refused": 2,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "330cad7fc1d5"
+  },
+  {
+   "seed": 5012,
+   "steps": 40,
+   "accepted": 22,
+   "refused": 7,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "3022f0e465e7"
+  },
+  {
+   "seed": 5013,
+   "steps": 29,
+   "accepted": 17,
+   "refused": 6,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "33c9c3bb0743"
+  },
+  {
+   "seed": 5014,
+   "steps": 62,
+   "accepted": 32,
+   "refused": 7,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "9f4708daad5f"
+  },
+  {
+   "seed": 5015,
+   "steps": 57,
+   "accepted": 22,
+   "refused": 8,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "611ef6444a9c"
+  },
+  {
+   "seed": 5016,
+   "steps": 52,
+   "accepted": 26,
+   "refused": 9,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "ef086e35044f"
+  },
+  {
+   "seed": 5017,
+   "steps": 55,
+   "accepted": 27,
+   "refused": 11,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "870216abf542"
+  },
+  {
+   "seed": 5018,
+   "steps": 63,
+   "accepted": 27,
+   "refused": 8,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "537905889516"
+  },
+  {
+   "seed": 5019,
+   "steps": 71,
+   "accepted": 27,
+   "refused": 8,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "a429ee522cd4"
+  },
+  {
+   "seed": 5020,
+   "steps": 89,
+   "accepted": 45,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "27a062fe9bc0"
+  },
+  {
+   "seed": 5021,
+   "steps": 27,
+   "accepted": 15,
+   "refused": 6,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "aa1ff2fa65b9"
+  },
+  {
+   "seed": 5022,
+   "steps": 35,
+   "accepted": 18,
+   "refused": 5,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "f5a5a4da7879"
+  },
+  {
+   "seed": 5023,
+   "steps": 35,
+   "accepted": 18,
+   "refused": 5,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "7e36b4c00589"
+  },
+  {
+   "seed": 5024,
+   "steps": 72,
+   "accepted": 33,
+   "refused": 16,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "e6a624a2dc00"
+  },
+  {
+   "seed": 5025,
+   "steps": 73,
+   "accepted": 32,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "76b3aed4c4cf"
+  },
+  {
+   "seed": 5026,
+   "steps": 74,
+   "accepted": 35,
+   "refused": 12,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "38fa9414ed83"
+  },
+  {
+   "seed": 5027,
+   "steps": 24,
+   "accepted": 15,
+   "refused": 3,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "ae542559cbbf"
+  },
+  {
+   "seed": 5028,
+   "steps": 95,
+   "accepted": 33,
+   "refused": 11,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "d57cf58f38ea"
+  },
+  {
+   "seed": 5029,
+   "steps": 69,
+   "accepted": 26,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ae63a18bb58b"
+  },
+  {
+   "seed": 5030,
+   "steps": 55,
+   "accepted": 28,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "ffe57b44b789"
+  },
+  {
+   "seed": 5031,
+   "steps": 43,
+   "accepted": 27,
+   "refused": 7,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "a80b6a4a5a43"
+  },
+  {
+   "seed": 5032,
+   "steps": 65,
+   "accepted": 24,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4828be9bbd6e"
+  },
+  {
+   "seed": 5033,
+   "steps": 88,
+   "accepted": 38,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "70ca99958aa8"
+  },
+  {
+   "seed": 5034,
+   "steps": 53,
+   "accepted": 23,
+   "refused": 11,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "54ed8b997eeb"
+  },
+  {
+   "seed": 5035,
+   "steps": 31,
+   "accepted": 15,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "01bd98fba779"
+  },
+  {
+   "seed": 5036,
+   "steps": 40,
+   "accepted": 21,
+   "refused": 7,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "2a992c59da45"
+  },
+  {
+   "seed": 5037,
+   "steps": 63,
+   "accepted": 30,
+   "refused": 6,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "e2abf154e4d2"
+  },
+  {
+   "seed": 5038,
+   "steps": 60,
+   "accepted": 28,
+   "refused": 11,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "48e526c86815"
+  },
+  {
+   "seed": 5039,
+   "steps": 30,
+   "accepted": 16,
+   "refused": 4,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "8c672152d538"
+  },
+  {
+   "seed": 5040,
+   "steps": 60,
+   "accepted": 28,
+   "refused": 11,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "7d98d1189bca"
+  },
+  {
+   "seed": 5041,
+   "steps": 115,
+   "accepted": 54,
+   "refused": 17,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "865d58912d98"
+  },
+  {
+   "seed": 5042,
+   "steps": 59,
+   "accepted": 29,
+   "refused": 9,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "ae9df53941f8"
+  },
+  {
+   "seed": 5043,
+   "steps": 69,
+   "accepted": 30,
+   "refused": 6,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "78395c066188"
+  },
+  {
+   "seed": 5044,
+   "steps": 66,
+   "accepted": 31,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "fbda163eb1a2"
+  },
+  {
+   "seed": 5045,
+   "steps": 55,
+   "accepted": 28,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "6484b8af5fc0"
+  },
+  {
+   "seed": 5046,
+   "steps": 83,
+   "accepted": 37,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "47030650cd2a"
+  },
+  {
+   "seed": 5047,
+   "steps": 55,
+   "accepted": 31,
+   "refused": 7,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "e45cd12fadd9"
+  },
+  {
+   "seed": 5048,
+   "steps": 58,
+   "accepted": 28,
+   "refused": 12,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "c8a60de51198"
+  },
+  {
+   "seed": 5049,
+   "steps": 45,
+   "accepted": 24,
+   "refused": 5,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "b1325ed17be9"
+  },
+  {
+   "seed": 5050,
+   "steps": 47,
+   "accepted": 24,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "a9ad9e8dd3d9"
+  },
+  {
+   "seed": 5051,
+   "steps": 35,
+   "accepted": 18,
+   "refused": 8,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "f336cf596176"
+  },
+  {
+   "seed": 5052,
+   "steps": 34,
+   "accepted": 15,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "ca5563b2c2ee"
+  },
+  {
+   "seed": 5053,
+   "steps": 49,
+   "accepted": 23,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "a2dda109d838"
+  },
+  {
+   "seed": 5054,
+   "steps": 36,
+   "accepted": 19,
+   "refused": 8,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "844093e59748"
+  },
+  {
+   "seed": 5055,
+   "steps": 68,
+   "accepted": 28,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "9499152f2d75"
+  },
+  {
+   "seed": 5056,
+   "steps": 62,
+   "accepted": 28,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "2c656e64ca31"
+  },
+  {
+   "seed": 5057,
+   "steps": 34,
+   "accepted": 16,
+   "refused": 12,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "e78ce356d17c"
+  },
+  {
+   "seed": 5058,
+   "steps": 62,
+   "accepted": 32,
+   "refused": 13,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "c242d9b68f32"
+  },
+  {
+   "seed": 5059,
+   "steps": 62,
+   "accepted": 30,
+   "refused": 16,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "becd2216eae1"
+  }
+ ],
+ "crews": [
+  {
+   "seed": 9000,
+   "steps": 60,
+   "accepted": 28,
+   "refused": 11,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "b7a4fa1230a5"
+  },
+  {
+   "seed": 9001,
+   "steps": 80,
+   "accepted": 36,
+   "refused": 13,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "2f3e9d4ba278"
+  },
+  {
+   "seed": 9002,
+   "steps": 145,
+   "accepted": 58,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "8f31ced3b08d"
+  },
+  {
+   "seed": 9003,
+   "steps": 93,
+   "accepted": 42,
+   "refused": 16,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "34ef4c375d53"
+  },
+  {
+   "seed": 9004,
+   "steps": 4,
+   "accepted": 4,
+   "refused": 0,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "bcb7feb7f6cc"
+  },
+  {
+   "seed": 9005,
+   "steps": 167,
+   "accepted": 76,
+   "refused": 22,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "74ca04facebb"
+  },
+  {
+   "seed": 9006,
+   "steps": 6,
+   "accepted": 6,
+   "refused": 0,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "ca8fdb3cf16a"
+  },
+  {
+   "seed": 9007,
+   "steps": 73,
+   "accepted": 29,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "8866e2d50e63"
+  },
+  {
+   "seed": 9008,
+   "steps": 85,
+   "accepted": 42,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "a40ad09c4c04"
+  },
+  {
+   "seed": 9009,
+   "steps": 65,
+   "accepted": 27,
+   "refused": 6,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "7b1907ee507a"
+  },
+  {
+   "seed": 9010,
+   "steps": 137,
+   "accepted": 54,
+   "refused": 23,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3a7501d3d63b"
+  },
+  {
+   "seed": 9011,
+   "steps": 89,
+   "accepted": 41,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "e2ff4f0ec82c"
+  },
+  {
+   "seed": 9012,
+   "steps": 84,
+   "accepted": 36,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "e033f718959e"
+  },
+  {
+   "seed": 9013,
+   "steps": 127,
+   "accepted": 51,
+   "refused": 27,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "8ac757787fa7"
+  },
+  {
+   "seed": 9010,
+   "steps": 98,
+   "accepted": 38,
+   "refused": 24,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "f20b372b5a4f"
+  },
+  {
+   "seed": 9011,
+   "steps": 19,
+   "accepted": 9,
+   "refused": 0,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "dc95036b4fb9"
+  },
+  {
+   "seed": 9012,
+   "steps": 11,
+   "accepted": 7,
+   "refused": 4,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "8fe44af45e76"
+  },
+  {
+   "seed": 9013,
+   "steps": 149,
+   "accepted": 67,
+   "refused": 28,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "40a1199683dc"
+  },
+  {
+   "seed": 9014,
+   "steps": 103,
+   "accepted": 39,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "187008234ed9"
+  },
+  {
+   "seed": 9015,
+   "steps": 108,
+   "accepted": 48,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3cb83fdd1aee"
+  },
+  {
+   "seed": 9016,
+   "steps": 210,
+   "accepted": 100,
+   "refused": 22,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "dd88c0401849"
+  },
+  {
+   "seed": 9017,
+   "steps": 8,
+   "accepted": 7,
+   "refused": 1,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "dfc47f087f3c"
+  },
+  {
+   "seed": 9018,
+   "steps": 179,
+   "accepted": 90,
+   "refused": 31,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "6c228e1b207f"
+  },
+  {
+   "seed": 9019,
+   "steps": 84,
+   "accepted": 38,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "69141800dd8d"
+  },
+  {
+   "seed": 9020,
+   "steps": 8,
+   "accepted": 3,
+   "refused": 0,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "e72323bce31c"
+  },
+  {
+   "seed": 9021,
+   "steps": 82,
+   "accepted": 34,
+   "refused": 14,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "119d94b41ab7"
+  },
+  {
+   "seed": 9022,
+   "steps": 68,
+   "accepted": 28,
+   "refused": 5,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "01929766d98a"
+  },
+  {
+   "seed": 9023,
+   "steps": 8,
+   "accepted": 6,
+   "refused": 2,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "2d45dacdfbc1"
+  },
+  {
+   "seed": 9020,
+   "steps": 7,
+   "accepted": 3,
+   "refused": 0,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "748c214bf0f3"
+  },
+  {
+   "seed": 9021,
+   "steps": 78,
+   "accepted": 32,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "dff38edb0cd2"
+  },
+  {
+   "seed": 9022,
+   "steps": 78,
+   "accepted": 37,
+   "refused": 8,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "bd1cbb7d49d3"
+  },
+  {
+   "seed": 9023,
+   "steps": 7,
+   "accepted": 5,
+   "refused": 2,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "ee50242ae006"
+  },
+  {
+   "seed": 9024,
+   "steps": 72,
+   "accepted": 35,
+   "refused": 9,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "65c2ff93ec18"
+  },
+  {
+   "seed": 9025,
+   "steps": 88,
+   "accepted": 36,
+   "refused": 14,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "193a8166b6c4"
+  },
+  {
+   "seed": 9026,
+   "steps": 9,
+   "accepted": 6,
+   "refused": 3,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "4a9d74c6f032"
+  },
+  {
+   "seed": 9027,
+   "steps": 95,
+   "accepted": 39,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "7246dd1c06e3"
+  },
+  {
+   "seed": 9028,
+   "steps": 100,
+   "accepted": 40,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "632637c69bc1"
+  },
+  {
+   "seed": 9029,
+   "steps": 94,
+   "accepted": 40,
+   "refused": 13,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "12ca5cceefee"
+  },
+  {
+   "seed": 9030,
+   "steps": 100,
+   "accepted": 49,
+   "refused": 22,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "5781a9f015af"
+  },
+  {
+   "seed": 9031,
+   "steps": 94,
+   "accepted": 49,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "3621ec170d32"
+  },
+  {
+   "seed": 9032,
+   "steps": 97,
+   "accepted": 38,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "2476294b9031"
+  },
+  {
+   "seed": 9033,
+   "steps": 5,
+   "accepted": 5,
+   "refused": 0,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "14ef45e370b1"
+  },
+  {
+   "seed": 9030,
+   "steps": 87,
+   "accepted": 34,
+   "refused": 21,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "1ec0e4c0c612"
+  },
+  {
+   "seed": 9031,
+   "steps": 103,
+   "accepted": 52,
+   "refused": 21,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "b32f173296bb"
+  },
+  {
+   "seed": 9032,
+   "steps": 93,
+   "accepted": 37,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c05372de1065"
+  },
+  {
+   "seed": 9033,
+   "steps": 6,
+   "accepted": 6,
+   "refused": 0,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "7a9c2f4551ce"
+  },
+  {
+   "seed": 9034,
+   "steps": 142,
+   "accepted": 64,
+   "refused": 29,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "3c4cd6db0826"
+  },
+  {
+   "seed": 9035,
+   "steps": 131,
+   "accepted": 63,
+   "refused": 21,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c8e9da6f7fd7"
+  },
+  {
+   "seed": 9036,
+   "steps": 88,
+   "accepted": 40,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "5842738ad63f"
+  },
+  {
+   "seed": 9037,
+   "steps": 5,
+   "accepted": 4,
+   "refused": 1,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "b54830e0806c"
+  },
+  {
+   "seed": 9038,
+   "steps": 147,
+   "accepted": 69,
+   "refused": 23,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "05e93196aa8b"
+  },
+  {
+   "seed": 9039,
+   "steps": 89,
+   "accepted": 39,
+   "refused": 22,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "34815178164a"
+  },
+  {
+   "seed": 9040,
+   "steps": 10,
+   "accepted": 5,
+   "refused": 1,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "483850ee4560"
+  },
+  {
+   "seed": 9041,
+   "steps": 82,
+   "accepted": 38,
+   "refused": 7,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4d831b06add1"
+  },
+  {
+   "seed": 9042,
+   "steps": 6,
+   "accepted": 6,
+   "refused": 0,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "9afbb2fecda7"
+  },
+  {
+   "seed": 9043,
+   "steps": 93,
+   "accepted": 34,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c2d0797a0cc6"
+  },
+  {
+   "seed": 9040,
+   "steps": 84,
+   "accepted": 35,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "c373c916aced"
+  },
+  {
+   "seed": 9041,
+   "steps": 74,
+   "accepted": 35,
+   "refused": 8,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "eed7bc4c860b"
+  },
+  {
+   "seed": 9042,
+   "steps": 121,
+   "accepted": 57,
+   "refused": 16,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "91a88e61bccf"
+  },
+  {
+   "seed": 9043,
+   "steps": 115,
+   "accepted": 46,
+   "refused": 28,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "588e3ae9eb55"
+  },
+  {
+   "seed": 9044,
+   "steps": 78,
+   "accepted": 37,
+   "refused": 8,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "eea0ae3e2c1a"
+  },
+  {
+   "seed": 9045,
+   "steps": 65,
+   "accepted": 27,
+   "refused": 11,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "9e40fc0c4c4d"
+  },
+  {
+   "seed": 9046,
+   "steps": 85,
+   "accepted": 34,
+   "refused": 19,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4c1dd11a4d76"
+  },
+  {
+   "seed": 9047,
+   "steps": 84,
+   "accepted": 35,
+   "refused": 9,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "2599580ce560"
+  },
+  {
+   "seed": 9048,
+   "steps": 95,
+   "accepted": 36,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "29c9a36b49fe"
+  },
+  {
+   "seed": 9049,
+   "steps": 91,
+   "accepted": 42,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "33a960b562b1"
+  },
+  {
+   "seed": 9050,
+   "steps": 75,
+   "accepted": 31,
+   "refused": 9,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "94c7652c26a3"
+  },
+  {
+   "seed": 9051,
+   "steps": 70,
+   "accepted": 35,
+   "refused": 8,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "af4ac83cf580"
+  },
+  {
+   "seed": 9052,
+   "steps": 77,
+   "accepted": 34,
+   "refused": 18,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "0236b2e11603"
+  },
+  {
+   "seed": 9053,
+   "steps": 84,
+   "accepted": 41,
+   "refused": 12,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "f3cea672fbf3"
+  },
+  {
+   "seed": 9050,
+   "steps": 76,
+   "accepted": 36,
+   "refused": 8,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "a46ba64fb4f0"
+  },
+  {
+   "seed": 9051,
+   "steps": 98,
+   "accepted": 54,
+   "refused": 13,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "9b67f9d36682"
+  },
+  {
+   "seed": 9052,
+   "steps": 75,
+   "accepted": 37,
+   "refused": 12,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "96714f30119e"
+  },
+  {
+   "seed": 9053,
+   "steps": 102,
+   "accepted": 52,
+   "refused": 10,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "2c203f02445d"
+  },
+  {
+   "seed": 9054,
+   "steps": 75,
+   "accepted": 36,
+   "refused": 13,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "0ca9e245f6ef"
+  },
+  {
+   "seed": 9055,
+   "steps": 123,
+   "accepted": 49,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "98ee53cadae7"
+  },
+  {
+   "seed": 9056,
+   "steps": 146,
+   "accepted": 63,
+   "refused": 23,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "131caa745f89"
+  },
+  {
+   "seed": 9057,
+   "steps": 58,
+   "accepted": 28,
+   "refused": 15,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "450ef466c1fd"
+  },
+  {
+   "seed": 9058,
+   "steps": 116,
+   "accepted": 48,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "b32923bd669c"
+  },
+  {
+   "seed": 9059,
+   "steps": 126,
+   "accepted": 54,
+   "refused": 15,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "5740bbd096dc"
+  },
+  {
+   "seed": 9060,
+   "steps": 95,
+   "accepted": 44,
+   "refused": 14,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "57c7d0018235"
+  },
+  {
+   "seed": 9061,
+   "steps": 98,
+   "accepted": 42,
+   "refused": 16,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "b7004871463e"
+  },
+  {
+   "seed": 9062,
+   "steps": 74,
+   "accepted": 35,
+   "refused": 5,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "7c7cda1998cd"
+  },
+  {
+   "seed": 9063,
+   "steps": 71,
+   "accepted": 31,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3ea1828bf448"
+  },
+  {
+   "seed": 9060,
+   "steps": 116,
+   "accepted": 49,
+   "refused": 21,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "edcf95e1c899"
+  },
+  {
+   "seed": 9061,
+   "steps": 51,
+   "accepted": 15,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "6eddc429bc4e"
+  },
+  {
+   "seed": 9062,
+   "steps": 74,
+   "accepted": 31,
+   "refused": 6,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "e6a60d4805d9"
+  },
+  {
+   "seed": 9063,
+   "steps": 79,
+   "accepted": 31,
+   "refused": 13,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "8d5e02d4ba31"
+  },
+  {
+   "seed": 9064,
+   "steps": 121,
+   "accepted": 40,
+   "refused": 21,
+   "winner": 1,
+   "reason": "elimination",
+   "digest": "0166bcca1951"
+  },
+  {
+   "seed": 9065,
+   "steps": 11,
+   "accepted": 7,
+   "refused": 4,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "af85db723228"
+  },
+  {
+   "seed": 9066,
+   "steps": 66,
+   "accepted": 23,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "5763691052ca"
+  },
+  {
+   "seed": 9067,
+   "steps": 109,
+   "accepted": 41,
+   "refused": 25,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "e2ba278b1cc6"
+  },
+  {
+   "seed": 9068,
+   "steps": 7,
+   "accepted": 5,
+   "refused": 2,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "56b629931809"
+  },
+  {
+   "seed": 9069,
+   "steps": 87,
+   "accepted": 36,
+   "refused": 20,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "87807fb45567"
+  },
+  {
+   "seed": 9070,
+   "steps": 140,
+   "accepted": 62,
+   "refused": 17,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3f4773734430"
+  },
+  {
+   "seed": 9071,
+   "steps": 48,
+   "accepted": 19,
+   "refused": 4,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "992ebad7c89e"
+  },
+  {
+   "seed": 9072,
+   "steps": 211,
+   "accepted": 98,
+   "refused": 37,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "5ca47098c217"
+  },
+  {
+   "seed": 9073,
+   "steps": 48,
+   "accepted": 21,
+   "refused": 6,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "4b6169d5afcb"
+  },
+  {
+   "seed": 9070,
+   "steps": 54,
+   "accepted": 26,
+   "refused": 5,
+   "winner": 0,
+   "reason": "expansion",
+   "digest": "f6c1c5ffbe46"
+  },
+  {
+   "seed": 9071,
+   "steps": 61,
+   "accepted": 31,
+   "refused": 3,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "3e6c23b727d1"
+  },
+  {
+   "seed": 9072,
+   "steps": 58,
+   "accepted": 19,
+   "refused": 8,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "ac5871e985ad"
+  },
+  {
+   "seed": 9073,
+   "steps": 7,
+   "accepted": 7,
+   "refused": 0,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "e9a46ef86142"
+  },
+  {
+   "seed": 9074,
+   "steps": 8,
+   "accepted": 6,
+   "refused": 2,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "3aa5848f0c1b"
+  },
+  {
+   "seed": 9075,
+   "steps": 91,
+   "accepted": 36,
+   "refused": 6,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "6480cb68007b"
+  },
+  {
+   "seed": 9076,
+   "steps": 93,
+   "accepted": 42,
+   "refused": 12,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "92967c23bbd6"
+  },
+  {
+   "seed": 9077,
+   "steps": 6,
+   "accepted": 6,
+   "refused": 0,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "948afe2c78d3"
+  },
+  {
+   "seed": 9078,
+   "steps": 109,
+   "accepted": 40,
+   "refused": 21,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "37cda3e80146"
+  },
+  {
+   "seed": 9079,
+   "steps": 6,
+   "accepted": 5,
+   "refused": 1,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "813d3445a852"
+  },
+  {
+   "seed": 9080,
+   "steps": 86,
+   "accepted": 31,
+   "refused": 21,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "afbc985bc9a1"
+  },
+  {
+   "seed": 9081,
+   "steps": 111,
+   "accepted": 48,
+   "refused": 18,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "48024f29460c"
+  },
+  {
+   "seed": 9082,
+   "steps": 7,
+   "accepted": 7,
+   "refused": 0,
+   "winner": 0,
+   "reason": "elimination",
+   "digest": "15d42a9eee2e"
+  },
+  {
+   "seed": 9083,
+   "steps": 48,
+   "accepted": 16,
+   "refused": 10,
+   "winner": 1,
+   "reason": "expansion",
+   "digest": "36587e446b9b"
+  }
+ ]
+}
