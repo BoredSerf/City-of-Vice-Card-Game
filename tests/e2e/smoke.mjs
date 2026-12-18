@@ -1025,6 +1025,9 @@ async function checkOperatorSymbols(browser, url) {
       return notes.y - (stars.y + stars.height) - 0.9;
     });
     assert.ok(gap > 1, "Midnight Notes keeps visible space between the stars and notes");
+    const camper = page.locator('.v-opening-crew-head [data-crew-mark="Trailer Park"] svg');
+    assert.match(await camper.locator("path").getAttribute("d"), /^M2.7 15.6V10A5/);
+    assert.equal(await camper.locator("circle").count(), 1);
     const burbs = page.locator('.v-opening-crew-head [data-crew-mark="The Burbs"] svg');
     assert.match(await burbs.locator('path[fill="currentColor"]').getAttribute("d"), /^M3 15V8.4/);
     assert.match(await burbs.locator("path").last().getAttribute("d"), /^M16 9.5V2.3/);

@@ -22,7 +22,7 @@ const CREW_MARKS: Readonly<Record<string, string>> = {
   "Club Circuit":
     '<path d="M12 3v3M5 13h14M12 6c-4 3-4 11 0 14m0-14c4 3 4 11 0 14"/><circle cx="12" cy="13" r="7"/>',
   "Trailer Park":
-    '<path d="M3 8a3 3 0 0 1 3-3h9l3 4v8h-5m-4 0H3V8Zm15 9h3M7 8h5v4H7z"/><circle cx="11" cy="17" r="2"/>',
+    '<g stroke-width="1.5"><path d="M2.7 15.6V10A5 5 0 0 1 7.8 5h7.9a5 5 0 0 1 5 5v5.6H15m-4.4 0H2.7m18 0 2.2 1.2M5.9 8.5h4.7v3.4H5.9zm8.2 0h3.3v5h-3.3Z"/><circle cx="12.8" cy="16.3" r="2.2"/></g>',
   "The Burbs":
     '<g stroke-width="1.5"><path d="M3 15V8.4a3 3 0 0 1 3-3h8.5V11h3V5.4h1.2A3.3 3.3 0 0 1 22 8.7V15h-7.7v6.6h-2.8V15Z" fill="currentColor" stroke="none"/><path d="M16 9.5V2.3l4.8 1.5L16 5.6"/></g>',
   [RUST_BELT]:
