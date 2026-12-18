@@ -1014,8 +1014,17 @@ async function checkOperatorSymbols(browser, url) {
     assert.match(await page.locator(".v-opening-bonus-tip[open] p").innerText(), /draw 2 cards/);
     await crewBonuses.first().click();
     assert.equal(await page.locator(".v-opening-bonus-tip[open]").count(), 0);
-    const nightShift = page.locator('.v-opening-crew-head [data-crew-mark="Night Shift"] path');
-    assert.match(await nightShift.getAttribute("d"), /^M10 6a2/);
+    const nightShift = page.locator('.v-opening-crew-head [data-crew-mark="Night Shift"] svg');
+    assert.equal(await nightShift.locator("ellipse").count(), 2, "Night Shift shows two music notes");
+    const starPath = nightShift.locator(':scope > path[fill="currentColor"]');
+    assert.equal(((await starPath.getAttribute("d")).match(/[Mm]/g) ?? []).length, 2);
+    const gap = await nightShift.evaluate((svg) => {
+      const stars = svg.querySelector(":scope > path").getBBox();
+      const notes = svg.querySelector(":scope > g").getBBox();
+      // Only the facing edge of the notes is stroked.
+      return notes.y - (stars.y + stars.height) - 0.9;
+    });
+    assert.ok(gap > 1, "Midnight Notes keeps visible space between the stars and notes");
     await page.locator('[data-action="choose-opening"][data-id="0"]').click();
     await page.evaluate(() => {
       const key = "city-of-vice-save-v1";
@@ -1375,7 +1384,7 @@ try {
   await checkPhone(browser, hosted);
   console.log("ok  phone layouts      320px, 390px, 430px");
   await checkOperatorSymbols(browser, hosted);
-  console.log("ok  Coat Check and distinct operator symbols");
+  console.log("ok  Midnight Notes and distinct operator symbols");
   await checkSymbolGuide(browser, hosted);
   console.log("ok  Symbols guide, all six resources and eight crews, no map tab");
   await checkSharpPhonePortraits(browser, hosted);

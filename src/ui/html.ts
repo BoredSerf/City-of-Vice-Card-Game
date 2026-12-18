@@ -26,7 +26,8 @@ const CREW_MARKS: Readonly<Record<string, string>> = {
   "The Burbs": '<path d="M3 14V9a4 4 0 0 1 4-4h7a4 4 0 0 1 4 4v5H3Zm8 0v6m3-11V5h7v4h-7"/>',
   [RUST_BELT]:
     '<path d="M21 4.5 17.5 8 15 5.5 18.5 2a6 6 0 0 0-7.6 7L3.5 16.5a2.8 2.8 0 0 0 4 4L15 13a6 6 0 0 0 6-8.5Z"/>',
-  "Night Shift": '<path d="M10 6a2 2 0 1 1 3 2c-1 1-1 2-1 3l8 4a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2l8-4"/>',
+  "Night Shift":
+    '<path d="M6.5 2.2 7.6 4.6 10 5.7 7.6 6.8 6.5 9.2 5.4 6.8 3 5.7l2.4-1.1Zm10.1.5.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8Z" fill="currentColor" stroke="none"/><g><path d="M12 20.2v-6.4l8-2.2v6.8m-8-2.3 8-2.2"/><ellipse cx="9.8" cy="20.4" rx="2.3" ry="1.65" transform="rotate(-17 9.8 20.4)" fill="currentColor" stroke="none"/><ellipse cx="17.8" cy="18.6" rx="2.3" ry="1.65" transform="rotate(-17 17.8 18.6)" fill="currentColor" stroke="none"/></g>',
   "Arts District": '<path d="m10 12 7-8c2-2 4 0 2 2l-7 8m-2-2c-4 0-3 4-7 7 5 0 9-1 9-5l-2-2z"/>',
   "Hill Country": '<path d="M3 19l7-13 5 9 3-6 4 10H3Zm5-9 2 2 2-2"/>',
 };
