@@ -31,7 +31,7 @@ const CREW_MARKS: Readonly<Record<string, string>> = {
     '<path d="M6.5 2.2 7.6 4.6 10 5.7 7.6 6.8 6.5 9.2 5.4 6.8 3 5.7l2.4-1.1Zm10.1.5.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8Z" fill="currentColor" stroke="none"/><g><path d="M12 20.2v-6.4l8-2.2v6.8m-8-2.3 8-2.2"/><ellipse cx="9.8" cy="20.4" rx="2.3" ry="1.65" transform="rotate(-17 9.8 20.4)" fill="currentColor" stroke="none"/><ellipse cx="17.8" cy="18.6" rx="2.3" ry="1.65" transform="rotate(-17 17.8 18.6)" fill="currentColor" stroke="none"/></g>',
   "Arts District": '<path d="m10 12 7-8c2-2 4 0 2 2l-7 8m-2-2c-4 0-3 4-7 7 5 0 9-1 9-5l-2-2z"/>',
   [FARM_CREW]:
-    '<path d="M8.5 21.8l2-14h3l2 14H8.5Zm1.3-5.4h4.3m-2.9 5.4v-2.4h1.6v2.4"/><path d="M10.9 1.2h2.2v5.1h5.1v2.2h-5.1v5.1h-2.2V8.5H5.8V6.3h5.1Z" transform="rotate(26 12 7.4)" fill="currentColor" stroke="none"/>',
+    '<path d="M1.8 21.8h20.4M8.5 21.8l2-14h3l2 14m-5.7-5.4h4.3m-2.9 5.4v-2.4h1.6v2.4"/><path d="M5 21.8v-3.9m0 2.3-2-2.5m2 2.5 1.8-2.1m12.5 3.7v-4m0 2.5-1.9-2.2m1.9 2.2 1.8-2.6" stroke-width="1.25"/><path d="M10.9 1.2h2.2v5.1h5.1v2.2h-5.1v5.1h-2.2V8.5H5.8V6.3h5.1Z" transform="rotate(26 12 7.4)" fill="currentColor" stroke="none"/>',
 };
 
 const MARKS = {

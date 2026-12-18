@@ -1031,13 +1031,10 @@ async function checkOperatorSymbols(browser, url) {
     const burbs = page.locator('.v-opening-crew-head [data-crew-mark="The Burbs"] svg');
     assert.match(await burbs.locator('path[fill="currentColor"]').getAttribute("d"), /^M3 15V8.4/);
     assert.match(await burbs.locator("path").last().getAttribute("d"), /^M16 9.5V2.3/);
-    const hill = page.locator('.v-opening-crew-head [data-crew-mark="The Boonies"] svg');
-    assert.match(await hill.locator("path").first().getAttribute("d"), /^M8.5 21.8l2-14/);
-    assert.equal(
-      await hill.locator('path[fill="currentColor"]').count(),
-      1,
-      "the hillside has windmill sails",
-    );
+    const hill = page.locator('.v-opening-crew-head [data-crew-mark="Countryside"] svg');
+    assert.match(await hill.locator("path").first().getAttribute("d"), /^M1.8 21.8h20.4M8.5 21.8/);
+    assert.equal(await hill.locator('path[fill="currentColor"]').count(), 1, "the prairie has a windmill");
+    assert.equal(await hill.locator('path[stroke-width="1.25"]').count(), 1, "the prairie has grass");
     await page.locator('[data-action="choose-opening"][data-id="0"]').click();
     await page.evaluate(() => {
       const key = "city-of-vice-save-v1";

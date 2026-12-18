@@ -31,3 +31,9 @@ match badges.
 Hill Country is now The Boonies, represented by a standalone tall windmill.
 The original card IDs and 2-for-1 trade bonus are unchanged. Legacy crew
 achievement IDs and saved game logs use the current name when loaded.
+
+## Countryside rename
+
+The Boonies is now Countryside, with its tall windmill on a flat, grassy
+prairie. Both former names load as Countryside in saved logs and crew badges.
+The crew’s cards and 2-for-1 trade bonus remain unchanged.
