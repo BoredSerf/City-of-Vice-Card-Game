@@ -31,7 +31,7 @@ const CREW_MARKS: Readonly<Record<string, string>> = {
     '<path d="M6.5 2.2 7.6 4.6 10 5.7 7.6 6.8 6.5 9.2 5.4 6.8 3 5.7l2.4-1.1Zm10.1.5.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8Z" fill="currentColor" stroke="none"/><g><path d="M12 20.2v-6.4l8-2.2v6.8m-8-2.3 8-2.2"/><ellipse cx="9.8" cy="20.4" rx="2.3" ry="1.65" transform="rotate(-17 9.8 20.4)" fill="currentColor" stroke="none"/><ellipse cx="17.8" cy="18.6" rx="2.3" ry="1.65" transform="rotate(-17 17.8 18.6)" fill="currentColor" stroke="none"/></g>',
   "Arts District": '<path d="m10 12 7-8c2-2 4 0 2 2l-7 8m-2-2c-4 0-3 4-7 7 5 0 9-1 9-5l-2-2z"/>',
   "Hill Country":
-    '<path d="M2 21.2C4.3 14.9 8.4 13.9 11.2 18.3C15.2 13 19.2 13.9 22 21.2M13.7 15.8l1.2-9h1.6l1.2 8.5"/><path d="M14.8 1.5h1.8v3.8h3.8v1.8h-3.8v3.8h-1.8V7.1H11V5.3h3.8Z" transform="rotate(26 15.7 6.2)" fill="currentColor" stroke="none"/>',
+    '<path d="M1.2 22.6C3.1 15.6 5.4 11.3 8.3 11.3c2.2 0 4.2 2.8 5.6 5.6M10.3 22.6c1.8-5.2 4-8.8 6.4-8.8 2.6 0 4.7 3.9 6.1 8.8M13.7 16.4l1.2-9.6h1.6l1.2 7.4"/><path d="M14.8 1.5h1.8v3.8h3.8v1.8h-3.8v3.8h-1.8V7.1H11V5.3h3.8Z" transform="rotate(26 15.7 6.2)" fill="currentColor" stroke="none"/>',
 };
 
 const MARKS = {
