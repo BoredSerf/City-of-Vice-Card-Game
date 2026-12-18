@@ -1,8 +1,7 @@
 /** Everything shown instead of the board: menu, opening choice, rules, achievements, outcome. */
 import { CREW_BONUSES, CREW_NAMES, crewMembers, resourceName } from "../engine/index.ts";
-import { ACHIEVEMENTS, recordOutcome, saveAchievements } from "../app/achievements.ts";
+import { ACHIEVEMENTS } from "../app/achievements.ts";
 import type { Achievement } from "../app/achievements.ts";
-import type { Session } from "../app/storage.ts";
 import loseArt from "./art/lose.webp";
 import menuArt from "./art/menu.webp";
 import winArt from "./art/win.webp";
@@ -32,16 +31,6 @@ const crewBonusReference = (): string =>
   ).join("") +
   "</div></section>";
 
-/** Counts a finished game towards achievements, once. */
-export function recordAchievements(ui: Ui, session: Session): void {
-  if (session.game.tutorial || session.game.winner === null || session.achievementsRecorded) return;
-  session.achievementsRecorded = true;
-  const { record, unlocked } = recordOutcome(ui.achievements, session.game);
-  ui.achievements = record;
-  saveAchievements(ui.storage, record);
-  session.newAchievements = unlocked;
-}
-
 function rulesPage(ui: Ui): string {
   const rules = el(ui, "v-standard-rules");
   return (
@@ -53,12 +42,15 @@ function rulesPage(ui: Ui): string {
   );
 }
 
-function achievementBadge({ badge }: Achievement): string {
+export function achievementBadge({ badge }: Achievement): string {
   switch (badge.kind) {
     case "elimination":
       return mark(OPERATOR_EFFECTS.kill.icon);
     case "streak":
       return mark("trophy");
+    case "cleanHands":
+    case "zombie":
+      return mark(badge.kind);
     case "crew":
       return crewMark(badge.crew);
     case "resource":
@@ -138,7 +130,6 @@ function titlePage(ui: Ui): string {
   const over = session !== null;
   const won = session?.game.winner === 0;
   const violent = session?.game.winReason === "elimination";
-  if (session) recordAchievements(ui, session);
   const title = over
     ? violent
       ? won

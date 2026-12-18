@@ -50,6 +50,10 @@ const MARKS = {
     '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
   income: '<path d="M12 3v12m-4-4 4 4 4-4M5 17v4h14v-4"/>',
   end: '<path d="m4 5 10 7L4 19V5Zm13 0h3v14h-3z"/>',
+  cleanHands:
+    '<path d="M18.2 15a7 7 0 0 0-9.3-9.2M5.8 9a7 7 0 0 0 9.2 9.3M12 2v3m0 14v3M2 12h3m14 0h3M4 4l16 16"/><path d="M12 9.5a2.5 2.5 0 0 1 2.5 2.5"/>',
+  zombie:
+    '<path d="m5 8 1-4 5-1 6 1 2 4-1 8-3 4H9l-3-4-1-8Zm4 9 2-2 2 2 2-2M8 10h2m4 0 2-1m-4-5-1 3 2 1-1 3"/>',
   trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/>',
   waiting: '<path d="M6 3h12m-12 18h12M7 3c0 5 1 7 5 9-4 2-5 4-5 9m10-18c0 5-1 7-5 9 4 2 5 4 5 9"/>',
   draw: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8m-4-4h8"/>',

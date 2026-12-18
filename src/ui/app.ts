@@ -14,6 +14,7 @@ import {
   findCard,
   hasCrewBonus,
   isColor,
+  isZombie,
   legalTurn,
   newGame,
   newTutorial,
@@ -23,16 +24,23 @@ import {
   tradeRate,
 } from "../engine/index.ts";
 import type { Color, Command, GameState, LogEntry } from "../engine/index.ts";
-import { loadAchievements } from "../app/achievements.ts";
+import {
+  ACHIEVEMENTS,
+  loadAchievements,
+  recordOutcome,
+  saveAchievements,
+  unlockAchievement,
+} from "../app/achievements.ts";
 import { clearSession, loadSession, newSession, saveSession } from "../app/storage.ts";
 import type { Session } from "../app/storage.ts";
 import { renderBoard, renderCatalog, renderStockpile } from "./board.ts";
 import { el, focusOn, scrollTo } from "./context.ts";
 import type { Panel, Screen, Ui } from "./context.ts";
 import { fadeToOutcome, playOperatorFX, showVictoryWarning } from "./fx.ts";
+import { escapeHTML } from "./html.ts";
 import { warmCardArt } from "./art.ts";
 import { phonePreview } from "./phone-previews.ts";
-import { recordAchievements, renderLobby } from "./lobby.ts";
+import { achievementBadge, renderLobby } from "./lobby.ts";
 import { forcedPanel, renderPanel } from "./panel.ts";
 import {
   activationReason,
@@ -157,6 +165,52 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     },
   };
 
+  const toast = root.ownerDocument.createElement("div");
+  toast.className = "v-achievement-toast";
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+  toast.setAttribute("aria-atomic", "true");
+  root.append(toast);
+  let clearToast: (() => void) | null = null;
+  let shownBadges: string[] = [];
+
+  function announceAchievements(ids: readonly string[]): void {
+    if (!ids.length) return;
+    clearToast?.();
+    shownBadges = [...shownBadges, ...ids];
+    const badges = shownBadges.flatMap((id) => ACHIEVEMENTS.filter((item) => item.id === id));
+    toast.innerHTML =
+      "<strong>" +
+      (badges.length === 1 ? "Achievement unlocked" : "Achievements unlocked") +
+      "</strong><ul>" +
+      badges
+        .map(
+          (item) =>
+            '<li><span class="v-achievement-toast-badge" aria-hidden="true">' +
+            achievementBadge(item) +
+            "</span>" +
+            escapeHTML(item.name) +
+            "</li>",
+        )
+        .join("") +
+      "</ul>";
+    clearToast = ui.later(() => {
+      toast.replaceChildren();
+      shownBadges = [];
+      clearToast = null;
+    }, 6000);
+  }
+
+  function recordAchievements(session: Session): void {
+    if (session.game.tutorial || session.game.winner === null || session.achievementsRecorded) return;
+    session.achievementsRecorded = true;
+    const { record, unlocked } = recordOutcome(ui.achievements, session.game, session.usedOperator);
+    ui.achievements = record;
+    saveAchievements(storage, record);
+    session.newAchievements = unlocked;
+    announceAchievements(unlocked);
+  }
+
   const tutorialTip = el(ui, "v-tutorial-tip");
   const doneDialog = el(ui, "v-tutorial-done") as HTMLDialogElement;
   const viewport = root.ownerDocument.defaultView;
@@ -252,7 +306,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       if (session.game.winner !== null) {
         // Count the result and store it before the fade, so a reload during
         // the animation can neither lose the outcome nor count it twice.
-        recordAchievements(ui, session);
+        recordAchievements(session);
         save();
         fadeToOutcome(
           ui,
@@ -567,9 +621,19 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (!result.ok) tell(result.error, true);
     else {
       session.game = result.state;
+      if (command.type === "use_operator") session.usedOperator = true;
+      if (!session.game.tutorial && command.type === "activate" && isZombie(session.game, command.id)) {
+        const record = unlockAchievement(ui.achievements, "zombie-attack");
+        if (record !== ui.achievements) {
+          ui.achievements = record;
+          saveAchievements(storage, record);
+          announceAchievements(["zombie-attack"]);
+        }
+      }
       if (result.fx) ui.fxQueue.push(result.fx);
       tell(success || result.state.logs[0]?.msg || "Done.");
       ui.panel = null;
+      recordAchievements(session);
       save(); // before any result animation, so a reload cannot undo the action
     }
     render();
@@ -637,6 +701,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       if (result.fx) ui.fxQueue.push(result.fx);
       if (!result.done) session.rivalSteps++;
       else if (result.state.winner === null) session.rivalSteps = 0;
+      recordAchievements(session);
       save();
       if (!result.done) {
         rivalTimer = ui.later(step, session.rivalSteps > 10 ? 50 : 140);
@@ -1047,6 +1112,7 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
 
   return {
     destroy() {
+      toast.remove();
       syncMobileChrome(false);
       mobileChrome.forEach(({ home }) => home.remove());
       handRail.removeEventListener("scroll", queueHandNavigation);

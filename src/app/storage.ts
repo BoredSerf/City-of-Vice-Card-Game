@@ -10,6 +10,8 @@ export interface Session {
   victoryWarnings: [boolean, boolean];
   /** Actions the rival has taken this turn (it must hand back at the limit). */
   rivalSteps: number;
+  /** Null for older saves that cannot prove a match was operator-free. */
+  usedOperator: boolean | null;
   achievementsRecorded: boolean;
   newAchievements: string[];
 }
@@ -28,6 +30,7 @@ export function newSession(game: GameState): Session {
     game,
     victoryWarnings: [false, false],
     rivalSteps: 0,
+    usedOperator: false,
     achievementsRecorded: false,
     newAchievements: [],
   };
@@ -58,6 +61,7 @@ export function loadSession(storage: Storage): LoadResult {
       session.victoryWarnings = [warnings[0] === true, warnings[1] === true];
     if (Number.isInteger(saved.rivalSteps) && (saved.rivalSteps as number) >= 0)
       session.rivalSteps = saved.rivalSteps as number;
+    session.usedOperator = typeof saved.usedOperator === "boolean" ? saved.usedOperator : null;
     session.achievementsRecorded = saved.achievementsRecorded === true;
     if (isStrings(saved.newAchievements)) session.newAchievements = saved.newAchievements;
     return { status: "ok", session };

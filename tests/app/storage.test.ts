@@ -40,6 +40,7 @@ describe("saved sessions", () => {
       ...newSession(game()),
       aiRecap: { turn: 1, events: ["Rival collects 1 resources."] },
       rivalSteps: 3,
+      usedOperator: true,
     };
     session.victoryWarnings = [true, false];
     saveSession(storage, session);
@@ -79,7 +80,10 @@ describe("saved sessions", () => {
         rivalSteps: -2,
       }),
     );
-    expect(loadSession(storage)).toEqual({ status: "ok", session: newSession(game()) });
+    expect(loadSession(storage)).toEqual({
+      status: "ok",
+      session: { ...newSession(game()), usedOperator: null },
+    });
   });
 
   it("keeps playing when storage throws", () => {
@@ -107,9 +111,9 @@ describe("achievements", () => {
     return s;
   };
 
-  it("lists sixteen achievements", () => {
-    expect(ACHIEVEMENTS).toHaveLength(16);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(16);
+  it("lists eighteen achievements", () => {
+    expect(ACHIEVEMENTS).toHaveLength(18);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(18);
   });
 
   it("awards a win once, tracks the streak, and resets it on a loss", () => {
@@ -124,6 +128,16 @@ describe("achievements", () => {
     const lost = { ...won("expansion", []), winner: 1 as const };
     expect(recordOutcome(second.record, lost).record).toEqual({ earned: first.record.earned, winStreak: 0 });
     expect(recordOutcome(second.record, game())).toEqual({ record: second.record, unlocked: [] });
+  });
+
+  it("grants Clean Hands only for a verified operator-free regular win", () => {
+    const victory = won("expansion", []);
+    const record = { earned: [], winStreak: 0 };
+    expect(recordOutcome(record, victory, false).unlocked).toContain("clean-hands");
+    expect(recordOutcome(record, victory, true).unlocked).not.toContain("clean-hands");
+    expect(recordOutcome(record, victory, null).unlocked).not.toContain("clean-hands");
+    expect(recordOutcome(record, { ...victory, tutorial: true }, false).unlocked).toEqual([]);
+    expect(recordOutcome(record, { ...victory, winner: 1 }, false).unlocked).toEqual([]);
   });
 
   it("reads the prototype's stored record and ignores junk", () => {

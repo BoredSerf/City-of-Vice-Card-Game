@@ -89,14 +89,14 @@ describe("menu", () => {
     expect(find('[data-action="resume"]')).toBeNull();
   });
 
-  it("shows the rules and the sixteen achievements", () => {
+  it("shows the rules and the eighteen achievements", () => {
     start();
     click('[data-action="show-rules"]');
     expect(text("#v-lobby h1")).toBe("Rules");
     click('[data-action="main-menu"]');
     click('[data-action="show-achievements"]');
-    expect(text(".v-achievements-intro")).toContain("0 of 16 earned");
-    expect(document.querySelectorAll(".v-achievement")).toHaveLength(16);
+    expect(text(".v-achievements-intro")).toContain("0 of 18 earned");
+    expect(document.querySelectorAll(".v-achievement")).toHaveLength(18);
   });
 });
 
@@ -113,9 +113,14 @@ it("shows the current symbols for locked and earned achievements", () => {
     return template.innerHTML;
   };
   expect([...document.querySelectorAll(".v-achievement-icon")].map((node) => node.innerHTML)).toEqual(
-    [mark(OPERATOR_EFFECTS.kill.icon), mark("trophy"), ...CREW_NAMES.map(crewMark), ...COLORS.map(suit)].map(
-      iconMarkup,
-    ),
+    [
+      mark(OPERATOR_EFFECTS.kill.icon),
+      mark("trophy"),
+      mark("cleanHands"),
+      mark("zombie"),
+      ...CREW_NAMES.map(crewMark),
+      ...COLORS.map(suit),
+    ].map(iconMarkup),
   );
   expect(
     [...document.querySelectorAll(".v-achievement.is-earned strong")].map((node) => node.textContent),
@@ -258,9 +263,10 @@ describe("winning", () => {
     const record = JSON.parse(localStorage.getItem(ACHIEVEMENT_KEY) ?? "{}");
     expect(record.winStreak).toBe(1);
     expect(record.earned).toEqual(
-      expect.arrayContaining(["crew-The Docks", "crew-Club Circuit", "crew-Trailer Park"]),
+      expect.arrayContaining(["crew-The Docks", "crew-Club Circuit", "crew-Trailer Park", "clean-hands"]),
     );
     expect(text("#v-lobby")).toContain("unlocked");
+    expect(text(".v-achievement-toast")).toContain("Clean Hands");
 
     // Coming back to the finished game does not count the win twice.
     start();
@@ -372,6 +378,9 @@ describe("decision panels", () => {
     // The action is stored at once; the board waits on the result panel.
     expect(savedGame().players[1].active).toEqual([12]);
     expect(savedGame().discard).toContain(22);
+    const saved = loadSession(localStorage);
+    expect(saved.status === "ok" && saved.session.usedOperator).toBe(true);
+    expect(text(".v-achievement-toast")).toBe("");
     expect(shown("#v-operator-fx")).toBe(true);
     for (let i = 0; i < 40 && !find('[data-action="operator-ok"]:not([disabled])'); i++)
       vi.advanceTimersByTime(200);
@@ -390,6 +399,8 @@ describe("decision panels", () => {
       if (confirm && !confirm.disabled) confirm.click();
     }
     expect(savedGame().players[1].active).toEqual([22, 12]);
+    const saved = loadSession(localStorage);
+    expect(saved.status === "ok" && saved.session.usedOperator).toBe(false);
     expect(text("#v-decision") + text("#v-message")).toMatch(/need|afford|pay/i);
   });
 

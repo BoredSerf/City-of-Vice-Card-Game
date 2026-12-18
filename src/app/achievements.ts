@@ -8,6 +8,8 @@ export interface Achievement {
   badge:
     | { kind: "elimination" }
     | { kind: "streak" }
+    | { kind: "cleanHands" }
+    | { kind: "zombie" }
     | { kind: "crew"; crew: string }
     | { kind: "resource"; color: Color };
 }
@@ -20,6 +22,18 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     badge: { kind: "elimination" },
   },
   { id: "streak-10", name: "Untouchable", description: "Win 10 games in a row.", badge: { kind: "streak" } },
+  {
+    id: "clean-hands",
+    name: "Clean Hands",
+    description: "Win a regular match without using an operator.",
+    badge: { kind: "cleanHands" },
+  },
+  {
+    id: "zombie-attack",
+    name: "Zombie Attack!",
+    description: "Activate a zombie distributor in a regular match.",
+    badge: { kind: "zombie" },
+  },
   ...CREW_NAMES.map((name) => ({
     id: "crew-" + name,
     name: name + " Crew",
@@ -67,15 +81,22 @@ export function saveAchievements(storage: Storage, record: AchievementRecord): v
   }
 }
 
-/** Folds a finished game into the record; `unlocked` lists achievements new this game. */
+/** Grants a badge once without affecting the current win streak. */
+export function unlockAchievement(record: AchievementRecord, id: string): AchievementRecord {
+  return record.earned.includes(id) ? record : { ...record, earned: [...record.earned, id] };
+}
+
+/** Folds a finished game into the record; `unlocked` lists badges earned by the outcome. */
 export function recordOutcome(
   record: AchievementRecord,
   game: GameState,
+  usedOperator: boolean | null = null,
 ): { record: AchievementRecord; unlocked: string[] } {
-  if (game.winner === null) return { record, unlocked: [] };
+  if (game.tutorial || game.winner === null) return { record, unlocked: [] };
   if (game.winner !== 0) return { record: { earned: record.earned, winStreak: 0 }, unlocked: [] };
   const winStreak = record.winStreak + 1;
   const won = earnedVictoryAchievements(game, winStreak);
+  if (usedOperator === false) won.push("clean-hands");
   const before = new Set(record.earned);
   return {
     record: { earned: [...new Set([...record.earned, ...won])], winStreak },

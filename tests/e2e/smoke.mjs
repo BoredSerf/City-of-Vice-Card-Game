@@ -200,7 +200,7 @@ async function playThrough(browser, url, { offline }) {
   assert.match(await text(page, "#v-lobby h1"), /Rules/);
   await page.locator('#v-lobby [data-action="main-menu"]').click();
   await page.locator('[data-action="show-achievements"]').click();
-  assert.match(await text(page, ".v-achievements-intro"), /0 of 16 earned/);
+  assert.match(await text(page, ".v-achievements-intro"), /0 of 18 earned/);
   await page.locator('#v-lobby [data-action="main-menu"]').click();
 
   await page.locator('[data-action="tutorial"]').click();
@@ -703,7 +703,7 @@ async function checkZombieCards(browser, url, mobile) {
       game.phase = "play";
       game.players[0].active = [0, 30];
       game.players[0].hand = [];
-      game.players[0].res.Yellow = 1;
+      game.players[0].res.Yellow = 3;
       game.players[0].res.Green = 1;
       game.players[1].active = [3, 4];
       game.players[1].hand = [];
@@ -767,7 +767,22 @@ async function checkZombieCards(browser, url, mobile) {
         return Math.abs(box.width / box.height - image.naturalWidth / image.naturalHeight) < 0.02;
       });
       assert.ok(uncropped, "undead art is shown at its full native aspect ratio");
+    } else {
+      await page.locator('#v-hand [data-action="inspect"][data-id="3"]').click();
     }
+    const toast = page.locator(".v-achievement-toast");
+    assert.equal(await toast.textContent(), "", "viewing the zombie does not unlock the badge");
+    await page.locator('#v-decision [data-action="activate"][data-id="3"]').click();
+    await toast.getByText("Zombie Attack!", { exact: true }).waitFor();
+    assert.equal(await toast.getAttribute("role"), "status");
+    assert.equal(await toast.evaluate((node) => getComputedStyle(node).pointerEvents), "none");
+    const achievement = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem("city-of-vice-achievements-v1")));
+    assert.deepEqual(await achievement(), { earned: ["zombie-attack"], winStreak: 0 });
+    await page.reload();
+    await page.locator('[data-action="resume"]').click();
+    assert.equal(await toast.textContent(), "", "resuming does not replay the notification");
+    assert.deepEqual(await achievement(), { earned: ["zombie-attack"], winStreak: 0 });
   } finally {
     await page.close();
   }
