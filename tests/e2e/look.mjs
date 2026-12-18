@@ -11,6 +11,8 @@
 //
 //   node tests/e2e/look.mjs                  compare with tests/regression/look.golden.json
 //   UPDATE_GOLDEN=1 node tests/e2e/look.mjs  record it again after an intended change
+//   LOOK_FONT=Verdana node tests/e2e/look.mjs  replay with another typeface standing in for Arial;
+//                                            it must still match, or the record depends on fonts
 //   node tests/e2e/look.mjs --capture <dir>  also save, per screen, every element's styles and
 //                                            position and a screenshot, to compare two versions
 //                                            on one machine (see look-compare.mjs)
@@ -129,7 +131,19 @@ function serve(dir) {
 }
 
 /** Runs in the page before the game starts: fixed dice, chosen layout, saved game. */
-function prepare({ layout, save }) {
+function prepare({ layout, save, font }) {
+  if (font) {
+    // Stands in for Arial, to show that the record does not depend on how wide or tall text is.
+    const face = new FontFace(
+      "Arial",
+      font
+        .split(",")
+        .map((name) => `local("${name.trim()}")`)
+        .join(", "),
+    );
+    document.fonts.add(face);
+    face.load().catch(() => {});
+  }
   crypto.getRandomValues = (words) => {
     words.fill(20261217);
     return words;
@@ -163,13 +177,18 @@ function fingerprint(withPositions) {
       animation.currentTime = 0;
     }
   }
-  const state = (window.__look ??= { properties: new Set(), rules: [], applied: new Set() });
+  const state = (window.__look ??= { properties: new Set(), rules: [], applied: new Set(), textSized: [] });
   if (!state.rules.length) {
     const collect = (rules, media) => {
       for (const rule of rules) {
         if (rule instanceof CSSMediaRule) collect(rule.cssRules, [...media, rule.conditionText]);
         else if (rule instanceof CSSStyleRule) {
-          for (const property of rule.style) state.properties.add(property);
+          for (const property of rule.style) {
+            state.properties.add(property);
+            // A length in ch or ex is as wide as the font's glyphs, so it differs from machine to machine.
+            if (/(^|[^a-z0-9#-])-?[\d.]+(ch|ex|cap|ic|lh|rlh)\b/i.test(rule.style.getPropertyValue(property)))
+              state.textSized.push({ selector: rule.selectorText, property });
+          }
           state.rules.push({ media, selector: rule.selectorText });
         }
       }
@@ -194,6 +213,13 @@ function fingerprint(withPositions) {
   // Sizes and offsets of generated content are worked out from fonts, so they stay out of the digest.
   const measured =
     /^(width|height|block-size|inline-size|top|right|bottom|left|inset|margin|padding|transform-origin|perspective-origin|grid-template)/;
+  // Different names for one thing: `top` is also `inset-block-start`, `width` is also `inline-size`.
+  const families = [
+    /^(top|right|bottom|left|inset)/,
+    /^(min-|max-)?(width|height|block-size|inline-size)/,
+    /^margin/,
+    /^padding/,
+  ];
   const hash = (text) => {
     let a = 0x811c9dc5;
     let b = 0x1000193;
@@ -218,8 +244,11 @@ function fingerprint(withPositions) {
       continue;
     }
     const computed = element.computedStyleMap();
-    // A position the game works out from the page layout and sets directly is not the stylesheet's.
-    const placed = new Set([...element.style].filter((property) => measured.test(property)));
+    // A position the game works out from the page layout and sets directly is not the stylesheet's,
+    // under any of its names; neither is a length measured in glyphs.
+    const set = families.filter((family) => [...element.style].some((property) => family.test(property)));
+    const placed = new Set(properties.filter((property) => set.some((family) => family.test(property))));
+    for (const sized of state.textSized) if (element.matches(sized.selector)) placed.add(sized.property);
     let style = "";
     for (const property of properties) {
       if (placed.has(property)) continue;
@@ -294,8 +323,10 @@ async function record(browser, base, screen) {
     await page.addInitScript(prepare, {
       layout: screen.layout,
       save: story.save ? savedGame(story.save) : "",
+      font: process.env.LOOK_FONT ?? "",
     });
     await page.goto(base);
+    await page.evaluate(() => document.fonts.ready);
     await page.waitForSelector("#v-lobby:not([hidden])");
     const steps = [null, ...story.steps];
     for (let i = 0; i < steps.length; i++) {
