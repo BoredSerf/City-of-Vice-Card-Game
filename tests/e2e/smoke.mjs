@@ -1025,6 +1025,16 @@ async function checkOperatorSymbols(browser, url) {
       return notes.y - (stars.y + stars.height) - 0.9;
     });
     assert.ok(gap > 1, "Midnight Notes keeps visible space between the stars and notes");
+    const burbs = page.locator('.v-opening-crew-head [data-crew-mark="The Burbs"] svg');
+    assert.match(await burbs.locator("path").first().getAttribute("d"), /^M2.7 15.3v-4.6a4.2/);
+    assert.match(await burbs.locator("path").last().getAttribute("d"), /^M16 12.7V2.9/);
+    const hill = page.locator('.v-opening-crew-head [data-crew-mark="Hill Country"] svg');
+    assert.match(await hill.locator("path").first().getAttribute("d"), /^M2.3 21c/);
+    assert.equal(
+      await hill.locator('path[fill="currentColor"]').count(),
+      1,
+      "the hillside has windmill sails",
+    );
     await page.locator('[data-action="choose-opening"][data-id="0"]').click();
     await page.evaluate(() => {
       const key = "city-of-vice-save-v1";
