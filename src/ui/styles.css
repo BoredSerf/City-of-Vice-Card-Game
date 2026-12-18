@@ -134,42 +134,6 @@ select {
   margin-left: 6px;
   white-space: nowrap;
 }
-#vice-smart .v-race {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 24px;
-  align-items: center;
-  margin: 0 -24px 20px;
-  padding: 12px 24px;
-  background: #17271ff2;
-  border-bottom: 1px solid #5f7060;
-  box-shadow: 0 6px 12px #101b1580;
-  backdrop-filter: blur(6px);
-}
-#vice-smart .v-race-title {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 14px;
-}
-#vice-smart .v-race-title strong {
-  font-size: 22px;
-  color: var(--v-gold);
-  white-space: nowrap;
-}
-#vice-smart .v-enemy .v-race-title strong {
-  color: #ffb4a5;
-}
-#vice-smart .v-pips {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 4px;
-  margin-top: 6px;
-}
 #vice-smart .v-pip {
   height: 6px;
   background: #3c5142;
@@ -177,18 +141,6 @@ select {
 }
 #vice-smart .v-pip.on {
   background: var(--v-gold);
-}
-#vice-smart .v-enemy .v-pip.on {
-  background: #e98e7d;
-}
-#vice-smart .v-goal {
-  text-align: center;
-  font-size: 13px;
-  color: var(--v-muted);
-}
-#vice-smart .v-goal strong,
-#vice-smart .v-goal span {
-  display: block;
 }
 #vice-smart .v-turn-guide {
   display: flex;
@@ -329,21 +281,6 @@ select {
   gap: 24px;
   align-items: start;
 }
-#vice-smart .v-player-sidebar {
-  position: sticky;
-  top: 96px;
-  min-width: 0;
-}
-#vice-smart .v-player-sidebar .v-resources {
-  grid-template-columns: 1fr;
-}
-#vice-smart .v-player-sidebar .v-toolbar {
-  flex-direction: column;
-  gap: 10px;
-}
-#vice-smart .v-player-sidebar .v-toolbar .v-action-cell {
-  flex: 0 1 auto;
-}
 #vice-smart .v-player-content {
   min-width: 0;
 }
@@ -373,15 +310,6 @@ select {
   font-size: 28px;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
-}
-#vice-smart .v-dot {
-  display: inline-block;
-  flex: 0 0 11px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--v-card-color);
-  border: 1px solid #7e8578;
 }
 #vice-smart .v-token {
   display: inline-flex;
@@ -966,13 +894,6 @@ select {
   padding: 4px 8px 8px;
   font-size: 13px;
 }
-#vice-smart .v-impact {
-  background: #dce4c7;
-  color: #283b22;
-  padding: 9px 12px;
-  border-radius: 5px;
-  font-weight: 700;
-}
 #vice-smart .v-danger-button {
   background: #8c2824;
   color: #fff4df;
@@ -1280,18 +1201,6 @@ select {
   #vice-smart:where(:not([data-layout="desktop"])) .v-player-layout {
     display: block;
   }
-  #vice-smart:where(:not([data-layout="desktop"])) .v-player-sidebar {
-    position: static;
-  }
-  #vice-smart:where(:not([data-layout="desktop"])) .v-player-sidebar .v-resources {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  #vice-smart:where(:not([data-layout="desktop"])) .v-player-sidebar .v-toolbar {
-    flex-direction: row;
-  }
-  #vice-smart:where(:not([data-layout="desktop"])) .v-player-sidebar .v-toolbar .v-action-cell {
-    flex: 1 1 140px;
-  }
   #vice-smart:where(:not([data-layout="desktop"])) .v-grid,
   #vice-smart:where(:not([data-layout="desktop"])) .v-roster,
   #vice-smart:where(:not([data-layout="desktop"])) .v-forced-legit-grid {
@@ -1316,21 +1225,6 @@ select {
   }
   #vice-smart:where(:not([data-layout="desktop"])) .v-payment {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  #vice-smart:where(:not([data-layout="desktop"])) .v-race {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-left: -16px;
-    margin-right: -16px;
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-  #vice-smart:where(:not([data-layout="desktop"])) .v-goal {
-    grid-column: 1/-1;
-    grid-row: 2;
-    display: flex;
-    gap: 12px;
-    justify-content: center;
   }
   #vice-smart:where(:not([data-layout="desktop"])) .v-header-actions {
     max-width: 230px;
@@ -1370,21 +1264,8 @@ select {
     padding: 6px 8px;
     font-size: 12px;
   }
-  #vice-smart:where(:not([data-layout="desktop"])) .v-race-title {
-    font-size: 13px;
-    gap: 5px;
-  }
-  #vice-smart:where(:not([data-layout="desktop"])) .v-race-title strong {
-    font-size: 19px;
-  }
   #vice-smart:where(:not([data-layout="desktop"])) .v-main {
     padding: 14px 12px;
-  }
-  #vice-smart:where(:not([data-layout="desktop"])) .v-race {
-    margin-left: -12px;
-    margin-right: -12px;
-    padding-left: 12px;
-    padding-right: 12px;
   }
   #vice-smart:where(:not([data-layout="desktop"])) .v-turn-guide {
     padding: 14px;
@@ -1486,10 +1367,6 @@ select {
   #vice-smart:where(:not([data-layout="desktop"])) .v-turn {
     width: auto;
     text-align: left;
-  }
-  #vice-smart:where(:not([data-layout="desktop"])) .v-goal {
-    flex-wrap: wrap;
-    gap: 2px 10px;
   }
 }
 
@@ -1768,14 +1645,6 @@ select {
   line-height: 1.4;
   margin: 0;
 }
-#vice-smart .v-opening-bonus-label {
-  display: block;
-  margin-bottom: 3px;
-  color: #efd07d;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.45px;
-}
 #vice-smart .v-opening-members {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1811,19 +1680,6 @@ select {
 }
 #vice-smart .v-opening-caption span {
   font-size: 12px;
-}
-#vice-smart .v-opening-caption .v-opening-bonus {
-  margin-top: 4px;
-  padding-top: 7px;
-  border-top: 1px solid #b0a589;
-  line-height: 1.35;
-}
-#vice-smart .v-opening-caption .v-opening-bonus strong {
-  display: block;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.35px;
-  color: #24492d;
 }
 #vice-smart .v-opening-choice:hover {
   outline: 3px solid #efd07d;
@@ -2030,11 +1886,6 @@ select {
   font-size: 17px;
   --v-surface-ink: #273126;
 }
-#vice-smart .v-last-business.is-rival {
-  background: #8e302c;
-  color: #fff4df !important;
-  --v-surface-ink: #fff4df;
-}
 #vice-smart .v-ending {
   overflow: hidden;
   background: #0d1712;
@@ -2240,11 +2091,6 @@ select {
   gap: 3px;
   color: var(--v-muted);
 }
-#vice-smart .v-player-bank .v-resource-title .v-dot {
-  width: 8px;
-  height: 8px;
-  flex-basis: 8px;
-}
 #vice-smart .v-player-bank .v-resource strong {
   font-size: 18px;
   line-height: 1.15;
@@ -2391,8 +2237,7 @@ select {
 }
 
 /* On phones, keep the hand readable and the turn buttons under your thumb. */
-#vice-smart .v-mobile-toggle,
-#vice-smart .v-mobile-hand-tip {
+#vice-smart .v-mobile-toggle {
   display: none;
 }
 #vice-smart .v-mobile-details {
@@ -2461,30 +2306,6 @@ select {
 }
 #vice-smart:where([data-layout="mobile"]) .v-last-business {
   order: 1;
-}
-#vice-smart:where([data-layout="mobile"]) .v-race {
-  order: 2;
-  margin: 0 -12px;
-  padding: 7px 12px;
-  gap: 6px 10px;
-}
-#vice-smart:where([data-layout="mobile"]) .v-race-title {
-  gap: 4px;
-  font-size: 12px;
-}
-#vice-smart:where([data-layout="mobile"]) .v-race-title strong {
-  font-size: 17px;
-}
-#vice-smart:where([data-layout="mobile"]) .v-pips {
-  display: none;
-}
-#vice-smart:where([data-layout="mobile"]) .v-goal {
-  margin: 0;
-  font-size: 11px;
-  text-align: center;
-}
-#vice-smart:where([data-layout="mobile"]) .v-goal span {
-  display: none;
 }
 #vice-smart:where([data-layout="mobile"]) .v-turn-guide {
   order: 3;
@@ -2615,9 +2436,6 @@ select {
   grid-column: 2;
   grid-row: 1 / span 2;
   font-size: 13px;
-}
-#vice-smart:where([data-layout="mobile"]) .v-mobile-hand-tip {
-  display: inline;
 }
 #vice-smart:where([data-layout="mobile"]) .v-lobby-actions {
   display: grid;
@@ -3023,36 +2841,6 @@ select {
 #vice-smart:where([data-layout="mobile"]) .v-main {
   gap: 5px;
 }
-#vice-smart:where([data-layout="mobile"]) .v-race {
-  grid-template-columns: 1fr auto 1fr;
-  justify-content: space-between;
-  align-items: center;
-  padding-block: 5px;
-}
-#vice-smart:where([data-layout="mobile"]) .v-race .v-goal {
-  grid-row: 1;
-  grid-column: 2;
-  min-width: 52px;
-}
-#vice-smart:where([data-layout="mobile"]) .v-race .v-enemy {
-  grid-column: 3;
-}
-#vice-smart:where([data-layout="mobile"]) .v-race-title {
-  gap: 6px;
-}
-#vice-smart:where([data-layout="mobile"]) .v-race-title .v-mark,
-#vice-smart:where([data-layout="mobile"]) #v-phone-goal .v-mark {
-  width: 17px;
-  height: 17px;
-}
-#vice-smart:where([data-layout="mobile"]) .v-race-title strong {
-  white-space: nowrap;
-}
-#vice-smart:where([data-layout="mobile"]) .v-goal #v-phone-goal {
-  display: inline-flex;
-  font-size: 13px;
-  opacity: 0.95;
-}
 #vice-smart:where([data-layout="mobile"]) .v-header .v-eyebrow,
 #vice-smart:where([data-layout="mobile"]) .v-guide-copy:not(:has(#v-tutorial-tip:not([hidden]))),
 #vice-smart:where([data-layout="mobile"]) .v-turn-guide:not(:has(#v-tutorial-tip:not([hidden]))) {
@@ -3411,9 +3199,6 @@ select {
   max-height: 56px;
 }
 
-#vice-smart:where([data-layout="mobile"]) .v-goal #v-game-goal {
-  display: none;
-}
 #vice-smart:where([data-layout="mobile"]) #v-hand .v-portrait {
   max-height: clamp(72px, calc(100dvh - 604px), 212px);
 }
