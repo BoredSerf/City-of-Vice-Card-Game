@@ -142,7 +142,15 @@ function publicGate(s: GameState, cmd: Command): boolean {
 }
 
 // Compare against the archived prototype only until one of the revised bonuses activates.
-const revisedCrews = ["The Burbs", RUST_BELT, "Arts District", "Club Circuit"];
+const revisedCrews = [
+  "The Burbs",
+  RUST_BELT,
+  "Arts District",
+  "Club Circuit",
+  "Night Shift",
+  "Trailer Park",
+  "Hill Country",
+];
 const revisedCrewPresent = (s: GameState): boolean =>
   s.players.some((p) => revisedCrews.some((crew) => hasCrewBonus(p, crew)));
 
@@ -152,7 +160,7 @@ function compareBoard(s: unknown): any {
     log.msg = currentCrewText(log.msg)
       .replace(" buys ", " steals ")
       .replace("avoids the buyout", "avoids being stolen");
-    const crew = [...revisedCrews, "Trailer Park"].find((name) => log.msg.startsWith(name + " complete!"));
+    const crew = [...revisedCrews, "The Docks"].find((name) => log.msg.startsWith(name + " complete!"));
     if (crew) log.msg = crew + " complete!";
   }
   return board;
@@ -244,6 +252,19 @@ function playOneGame(seed: number, tally: Tally): void {
         tally.revisedStarts++;
         return;
       }
+      continue;
+    }
+
+    // The public game has long refused a Fixer theft that would overflow the hand.
+    // The revised two-target rule enforces that safety in the shared resolver too.
+    const p = mine.players[0];
+    if (
+      cmd.type === "use_operator" &&
+      card(cmd.opId).ability === "buy" &&
+      illegalCount(p) >= capacity(p) &&
+      p.hand.length >= 7
+    ) {
+      stalled++;
       continue;
     }
 
@@ -340,6 +361,10 @@ describe("recorded prototype scenarios", () => {
     "S01-CREW-CLUB-001",
     "S01-RUFFIAN-002",
     "S01-OPERATOR-REJECT-004",
+    "S01-CREW-TRAILER-002",
+    "S01-CREW-NIGHT-001",
+    "S01-FIXER-003",
+    "S01-AI-FUND-004",
   ]);
   const exported = scenarios.filter((s) => s.execution === "exported_rules" && !superseded.has(s.id));
 

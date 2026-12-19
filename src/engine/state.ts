@@ -109,23 +109,28 @@ export const complete = (p: HasActive, crew: string): boolean => {
   return members.length > 0 && members.every((c) => p.active.includes(c.id));
 };
 export const hasCrewBonus = complete;
-export const cashPayout = (p: HasActive, c: Card): 1 | 2 =>
-  c.type === "legit" && hasCrewBonus(p, "Club Circuit") ? 2 : 1;
 export const crewBonus = (p: HasActive): number => CREW_NAMES.filter((crew) => complete(p, crew)).length;
 
 export const operatorLimit = (_p?: unknown): number => 2;
 export const resourceLimit = (p: HasActive): number => (hasCrewBonus(p, "Night Shift") ? 12 : 10);
 export const tradeRate = (p: HasActive): number => (hasCrewBonus(p, FARM_CREW) ? 2 : 4);
-export const capacity = (p: HasActive): number =>
-  hasCrewBonus(p, "Arts District") ? 24 : 3 * (legitCount(p) + 1);
+export const capacity = (p: HasActive): number => 3 * (legitCount(p) + 1);
+export const operatorTargetLimit = (p: HasActive, op: Card): number =>
+  (op.ability === "kill" && hasCrewBonus(p, "Club Circuit")) ||
+  (op.ability === "buy" && hasCrewBonus(p, "Arts District"))
+    ? 2
+    : 1;
+export const stealCapacity = (p: HasHand): number =>
+  Math.max(0, capacity(p) - illegalCount(p)) + Math.max(0, 7 - p.hand.length);
 export const activationCost = (c: Card, p?: HasActive): readonly CostColor[] =>
   c.type === "operator" && p && hasCrewBonus(p, "The Burbs") ? [] : c.cost;
 
 export function income(p: HasActive): Bank {
   const bank = emptyBank();
+  const nightShift = hasCrewBonus(p, "Night Shift");
   for (const id of p.active) {
     const c = card(id);
-    if (c.type === "illegal") bank[c.color] += 1;
+    if (c.type === "illegal" || (nightShift && c.type === "legit")) bank[c.color] += 1;
   }
   return bank;
 }

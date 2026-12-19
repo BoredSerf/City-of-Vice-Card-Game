@@ -8,7 +8,7 @@ import type { Color } from "./cards.ts";
 import { createRng, shuffle } from "./rng.ts";
 import type { Rng } from "./rng.ts";
 import * as rules from "./rules.ts";
-import { capacity, cashPayout, clone, illegalCount, legalTurn, resourceLimit, total } from "./state.ts";
+import { clone, legalTurn, resourceLimit, total } from "./state.ts";
 import type { GameState, OperatorFx, Side } from "./state.ts";
 
 export type Command =
@@ -103,10 +103,8 @@ function run(s: GameState, who: Side, cmd: Command, rng: Rng): string | null {
     case "cash_pending_legit": {
       // The prototype refused this at the resource limit and offered no other
       // move, leaving the player stuck. The human cashes anyway, then trims.
-      const c = findCard(cmd.id);
-      const boosted = c !== undefined && cashPayout(p, c) === 2;
-      const error = rules.cashPendingLegit(s, who, cmd.id, cmd.color, who === 0 || boosted, cmd.extraColor);
-      if (error === null && who === 1 && boosted) rules.trimAI(p);
+      const error = rules.cashPendingLegit(s, who, cmd.id, cmd.color, true, cmd.extraColor);
+      if (error === null && who === 1) rules.trimAI(p);
       return error;
     }
     case "activate":
@@ -117,13 +115,8 @@ function run(s: GameState, who: Side, cmd: Command, rng: Rng): string | null {
       return rules.tradeResources(s, who, cmd.from, cmd.to);
     case "trade_distributors":
       return rules.tradeDistributors(s, who, cmd.ownId, cmd.rivalId);
-    case "use_operator": {
-      const op = findCard(cmd.opId);
-      const noRoom = illegalCount(p) >= capacity(p) && p.hand.length >= 7;
-      if (legalTurn(s, who) && op?.ability === "buy" && p.active.includes(op.id) && noRoom)
-        return "Your hand and distributor slots are full.";
+    case "use_operator":
       return rules.useOperator(s, who, cmd.opId, cmd.targetIds, cmd.picks);
-    }
     case "trim":
       if (s.winner !== null || s.current !== who || s.phase !== "trim") return "There is nothing to discard.";
       if (!isColor(cmd.color) || p.res[cmd.color] <= 0) return "Choose a resource you hold.";

@@ -5,7 +5,6 @@ import {
   CREW_BONUSES,
   activationCost,
   capacity,
-  cashPayout,
   card,
   crewMembers,
   crewmatesInPlay,
@@ -13,6 +12,7 @@ import {
   illegalCount,
   isZombie,
   operatorCost,
+  operatorTargetLimit,
   resourceLimit,
   resourceName,
   total,
@@ -47,10 +47,10 @@ import {
   cashReason,
   discardReason,
   gateReason,
-  missingPayment,
   operatorReason,
+  operatorSelectionReason,
 } from "./reasons.ts";
-import { cashResourcePicker, crewCards, forcedLegitCardView, publicLocation } from "./views.ts";
+import { crewCards, forcedLegitCardView, publicLocation } from "./views.ts";
 
 /** The step the player must finish before anything else, if there is one. */
 export function forcedPanel(game: GameState): Panel | null {
@@ -290,12 +290,6 @@ function panelView(game: GameState, panel: Panel): PanelView {
     }
     case "cash": {
       const c = card(panel.id);
-      if (cashPayout(p, c) === 2)
-        return {
-          heading: "Cash " + c.name,
-          text: "Club Circuit: choose two resources. They can be the same type.",
-          body: cashResourcePicker(game, c.id, "cash-confirm"),
-        };
       return {
         heading: "Cash " + c.name,
         text:
@@ -324,12 +318,19 @@ function panelView(game: GameState, panel: Panel): PanelView {
     case "operator": {
       const op = card(panel.id);
       const targets = rival.active.map(card).filter((c) => c.type === "illegal");
+      const two = operatorTargetLimit(p, op) === 2;
       return {
         heading: "Choose a target · " + op.biz,
-        phoneText: op.name + ": " + abilityLabel(op) + ". Pick a target to see the cost.",
+        phoneText:
+          op.name +
+          ": " +
+          abilityLabel(op) +
+          (two ? ". Pick a target, then optionally add a second." : ". Pick a target to see the cost."),
         text:
           op.name +
-          ". Select a rival distributor below. Each choice shows the ability cost" +
+          (two
+            ? ". Choose one or two targets, paying for each. Each choice shows the ability cost"
+            : ". Select a rival distributor below. Each choice shows the ability cost") +
           (op.ability === "coerce" ? " and how many crew members will return to hand" : "") +
           ". Activation is already paid. Legit businesses are protected.",
         body:
@@ -367,17 +368,45 @@ function panelView(game: GameState, panel: Panel): PanelView {
       const targetIds = panel.targetIds;
       const targets = targetIds.map(card);
       const cost = targets.flatMap((target) => operatorCost(op, target));
-      const reason =
-        targets.map((target) => operatorReason(game, op, target)).find(Boolean) || missingPayment(p, cost);
+      const reason = operatorSelectionReason(game, op, targets);
       const ids = [...new Set(targets.flatMap((target) => affectedCards(game, op, target)))];
-      const result =
-        op.ability === "kill"
+      const spareSlots = Math.max(0, capacity(p) - illegalCount(p));
+      const destination = (i: number) =>
+        op.ability === "kill" && !hasCrewBonus(rival, "Trailer Park")
           ? "Discard"
           : op.ability === "buy"
-            ? illegalCount(p) >= capacity(p)
-              ? "Your hand"
-              : "Your businesses"
+            ? i < spareSlots
+              ? "Your businesses"
+              : "Your hand"
             : "Rival’s hand";
+      const extras =
+        operatorTargetLimit(p, op) === 2 && targetIds.length === 1
+          ? rival.active.map(card).filter((c) => c.type === "illegal" && !targetIds.includes(c.id))
+          : [];
+      const extraPicker = extras.length
+        ? '<p><strong>Optional second target</strong></p><div class="v-choice-row">' +
+          extras
+            .map((c) => {
+              const blocked = operatorSelectionReason(game, op, [...targets, c]);
+              return (
+                '<button type="button" class="v-button" data-action="operator-add-target" data-id="' +
+                c.id +
+                '" title="' +
+                escapeHTML(blocked || "Add " + c.name) +
+                '"' +
+                blockedAttr(blocked) +
+                ">" +
+                cardIdentity(c) +
+                " " +
+                costTokens(operatorCost(op, c)) +
+                "</button>"
+              );
+            })
+            .join("") +
+          "</div>"
+        : targetIds.length === 2
+          ? '<button type="button" class="v-button" data-action="operator-remove-target">Remove second target</button>'
+          : "";
       return {
         heading: abilityLabel(op),
         text: op.name + " · " + op.biz,
@@ -389,7 +418,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
           costTokens(cost) +
           '</div></div><div class="v-affected">' +
           ids
-            .map((id) => {
+            .map((id, i) => {
               const c = card(id);
               return (
                 '<div class="v-affected-card" data-affected-id="' +
@@ -399,12 +428,13 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 "<strong>" +
                 cardIdentity(c) +
                 "</strong><span>" +
-                result +
+                destination(i) +
                 "</span></div>"
               );
             })
             .join("") +
           "</div>" +
+          extraPicker +
           '<p class="v-secondary v-desktop-word">' +
           cardIdentity(op) +
           ' is discarded after use.</p><div class="v-choice-row"><button type="button" class="v-button" data-action="operator" aria-label="Change target" data-id="' +
@@ -442,11 +472,11 @@ function panelView(game: GameState, panel: Panel): PanelView {
         ["Activation cost", cost.length ? costTokens(cost) : "Free with The Burbs"],
         [
           "Income",
-          c.type === "illegal" ? inlineToken(c.color, "1 " + resourceName(c.color)) + " per turn" : "None",
+          c.type === "illegal" || (c.type === "legit" && hasCrewBonus(p, "Night Shift"))
+            ? inlineToken(c.color, "1 " + resourceName(c.color)) + " per turn"
+            : "None",
         ],
-        ...(c.type === "legit"
-          ? [["Distributor slots", hasCrewBonus(p, "Arts District") ? "No limit with Arts District" : "+3"]]
-          : []),
+        ...(c.type === "legit" ? [["Distributor slots", "+3"]] : []),
         ...(c.type === "operator"
           ? [
               [

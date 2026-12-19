@@ -371,33 +371,19 @@ describe("decision panels", () => {
     expect(game.players[0].res[card(9).color]).toBe(1);
   });
 
-  it("lets Club Circuit choose the same resource twice when cashing an inactive legit business", () => {
+  it("lets Club Circuit cash one legit business for a single resource again", () => {
     resumeAt({ active: [3, 4, 5], hand: [24] });
     click('#v-hand [data-action="inspect"][data-id="24"]');
     click('#v-decision [data-action="cash"][data-id="24"]');
-    const choices = [...document.querySelectorAll<HTMLSelectElement>("#v-decision [data-cash-choice]")];
-    expect(choices).toHaveLength(2);
-    click('[data-action="cash-confirm"]');
-    expect(savedGame().players[0].hand).toContain(24);
-    for (const choice of choices) choice.value = "Blue";
-    click('[data-action="cash-confirm"]');
-    const game = savedGame();
-    expect(game.discard).toContain(24);
-    expect(game.players[0].res).toMatchObject({ Green: 0, Blue: 2 });
+    click('[data-action="cash-confirm"][data-color="Blue"]');
+    expect(savedGame().discard).toContain(24);
+    expect(savedGame().players[0].res.Blue).toBe(1);
   });
 
-  it("offers two resource choices in Club Circuit's forced legit cash and then trims", () => {
-    resumeAt({ active: [3, 4, 5, 24, 25, 26], hand: [27], res: { Green: 9 } }, "legit_cash");
-    const picker = document.querySelector(".v-cash-choices")!;
-    const choices = [...picker.querySelectorAll<HTMLSelectElement>("[data-cash-choice]")];
-    expect(choices).toHaveLength(2);
-    choices[0]!.value = "Blue";
-    choices[1]!.value = "Purple";
-    click('[data-action="legit-cash-confirm"][data-id="27"]');
-    const game = savedGame();
-    expect(game.discard).toContain(27);
-    expect(game.players[0].res).toMatchObject({ Green: 9, Blue: 1, Purple: 1 });
-    expect(game.phase).toBe("trim");
+  it("automatically restores ordinary distributor capacity in an older Arts District save", () => {
+    resumeAt({ active: [18, 19, 20, 1], hand: [] });
+    expect(find('#v-empire [data-card-id="1"]')).toBeNull();
+    expect(find('#v-hand [data-card-id="1"]')).not.toBeNull();
   });
 
   it("asks which resource pays a wild cost", () => {

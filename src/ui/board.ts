@@ -347,11 +347,7 @@ export function renderBoard(ui: Ui, session: Session): void {
   el(ui, "v-tutorial-rules").hidden = game.tutorial !== true;
 
   el(ui, "v-resource-total").textContent = total(p.res) + " / " + resourceLimit(p);
-  el(ui, "v-next-income").textContent =
-    "Each turn: " +
-    total(inc) +
-    " resources" +
-    (hasCrewBonus(p, "Night Shift") ? " + 1 Night Shift bonus" : "");
+  el(ui, "v-next-income").textContent = "Each turn: " + total(inc) + " resources";
 
   setAction(ui, "v-draw", "Draw 1 (Cost " + p.drawPrice + ")", drawReason(game));
   setAction(ui, "v-trade", "Trade " + tradeRate(p) + " for 1", tradeReason(game));
@@ -448,15 +444,13 @@ export function renderBoard(ui: Ui, session: Session): void {
       " / 3 possessed · " +
       legitCount(p) +
       " / 3 active to win · " +
-      (hasCrewBonus(p, "Arts District")
-        ? "Distributor slots: unlimited"
-        : "Distributor slots: " +
-          illegalCount(p) +
-          " / " +
-          capacity(p) +
-          " · " +
-          Math.max(0, capacity(p) - illegalCount(p)) +
-          " open");
+      ("Distributor slots: " +
+        illegalCount(p) +
+        " / " +
+        capacity(p) +
+        " · " +
+        Math.max(0, capacity(p) - illegalCount(p)) +
+        " open");
   el(ui, "v-empire").innerHTML =
     p.active
       .filter((id) => card(id).type !== "operator")

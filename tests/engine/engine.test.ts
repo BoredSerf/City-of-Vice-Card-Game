@@ -360,63 +360,56 @@ describe("free hand discard", () => {
 });
 
 describe("revised crew bonuses", () => {
-  it("Club Circuit cashes an inactive legit for two chosen resources, including matching colors", () => {
-    const s = arrange(deal(), { active0: [3, 4, 5], hand0: [24, 25, 6], active1: [22] });
+  it("Club Circuit permits two paid Hitman targets, not a repeat target or a second Fixer target", () => {
+    const s = arrange(deal(), { active0: [3, 4, 5, 30, 34], hand0: [24], active1: [0, 8, 22] });
     s.phase = "play";
-    s.players[0].res = emptyBank();
-    expect(apply(s, 0, { type: "cash", id: 24, color: "Purple" }).ok).toBe(false);
-    expect(apply(s, 0, { type: "cash", id: 6, color: card(6).color, extraColor: "Blue" }).ok).toBe(false);
-    const mixed = must(s, 0, { type: "cash", id: 24, color: "Purple", extraColor: "Blue" });
-    expect(mixed.discard).toEqual([24]);
-    expect(mixed.players[0].res).toMatchObject({ Purple: 1, Blue: 1, Green: 0 });
-    const same = must(mixed, 0, { type: "cash", id: 25, color: "Yellow", extraColor: "Yellow" });
-    expect(same.players[0].res.Yellow).toBe(2);
-    expect(same.discard).toEqual([24, 25]);
-    const ordinary = must(same, 0, { type: "cash", id: 6, color: card(6).color });
-    expect(total(ordinary.players[0].res)).toBe(5);
-    const short = arrange(s, { active0: [3, 4], hand0: [24], active1: [22] });
-    expect(apply(short, 0, { type: "cash", id: 24, color: "Purple", extraColor: "Blue" }).ok).toBe(false);
-    expect(must(short, 0, { type: "cash", id: 24, color: "Purple" }).players[0].res.Purple).toBe(1);
-    s.players[0].res.Green = 9;
-    expect(apply(s, 0, { type: "cash", id: 24, color: "Purple", extraColor: "Blue" }).ok).toBe(false);
+    s.players[0].res.Green = 1;
+    expect(apply(s, 0, { type: "use_operator", opId: 30, targetIds: [0, 8] }).ok).toBe(false);
+    s.players[0].res.Green = 2;
+    expect(apply(s, 0, { type: "use_operator", opId: 30, targetIds: [0, 0] }).ok).toBe(false);
+    expect(apply(s, 0, { type: "use_operator", opId: 34, targetIds: [0, 8] }).ok).toBe(false);
+    const hit = apply(s, 0, { type: "use_operator", opId: 30, targetIds: [0, 8] });
+    expect(hit.ok && hit.fx?.killedIds).toEqual([0, 8]);
+    expect(hit.ok && hit.state.players[0].res.Green).toBe(0);
+    expect(hit.ok && hit.state.discard).toEqual([0, 8, 30]);
+    expect(must(s, 0, { type: "cash", id: 24, color: "Blue" }).players[0].res.Blue).toBe(1);
+    s.current = 1;
+    s.players.reverse();
+    s.players[1].hand = [];
+    s.deck.push(24);
+    expect(chooseCommand(viewFor(s, 1))).toEqual({ type: "use_operator", opId: 30, targetIds: [0, 8] });
   });
 
-  it("still resolves a forced legit cash with Club Circuit and trims excess for either side", () => {
-    const s = arrange(deal(), { active0: [3, 4, 5, 24, 25, 26], hand0: [27], active1: [22] });
-    s.phase = "legit_cash";
-    s.pendingLegitCash = { who: 0, drawnId: 27 };
-    s.players[0].res = { ...emptyBank(), Green: 10 };
-    let cashed = must(s, 0, { type: "cash_pending_legit", id: 27, color: "Blue", extraColor: "White" });
-    expect(cashed.pendingLegitCash).toBeUndefined();
-    expect(cashed.discard).toContain(27);
-    expect(cashed.players[0].res).toMatchObject({ Blue: 1, White: 1 });
-    expect(cashed.phase).toBe("trim");
-    cashed = must(cashed, 0, { type: "trim", color: "Green" });
-    cashed = must(cashed, 0, { type: "trim", color: "Green" });
-    expect(cashed.phase).toBe("play");
-    const rival = structuredClone(s);
-    rival.players.reverse();
-    rival.current = 1;
-    rival.pendingLegitCash = { who: 1, drawnId: 27 };
-    const step = rivalStep(rival, 0);
-    expect(step.command).toMatchObject({ type: "cash_pending_legit", id: 27, extraColor: "White" });
-    expect(step.state.phase).toBe("play");
-    expect(step.state.players[1].res.White).toBe(2);
-    expect(total(step.state.players[1].res)).toBe(10);
+  it("Trailer Park protects from Hitmen, not Fixers, and protection covers both hits", () => {
+    const s = arrange(deal(), { active0: [3, 4, 5, 30, 34], active1: [6, 7, 8] });
+    s.phase = "play";
+    s.players[0].res = { ...emptyBank(), Green: 2, Purple: 1, Black: 1 };
+    const hit = must(s, 0, { type: "use_operator", opId: 30, targetIds: [6, 7] });
+    expect(hit.players[1].hand).toEqual([6, 7]);
+    expect(hit.zombieIds).toBeUndefined();
+    const theft = must(s, 0, { type: "use_operator", opId: 34, targetIds: [8] });
+    expect(theft.players[0].hand).toContain(8);
+    expect(theft.players[1].hand).not.toContain(8);
   });
 
-  it("Club Circuit no longer gives operators a second target; Trailer Park still blocks theft", () => {
-    let s = arrange(deal(), { active0: [3, 4, 5, 30, 34], active1: [6, 7, 8] });
-    s.phase = "play";
-    s.players[0].res = { ...emptyBank(), Green: 2, White: 2 };
-    expect(apply(s, 0, { type: "use_operator", opId: 30, targetIds: [6, 7] })).toEqual({
-      ok: false,
-      error: "Choose one target.",
+  it("Night Shift pays each active legit business's own color and raises the cap to twelve", () => {
+    const setup = (legits: number[]) =>
+      arrange(deal(), { active0: [15, 16, 17, ...legits], hand0: [26], active1: [22] });
+    const noLegits = must(setup([]), 0, { type: "collect_income" });
+    expect(total(noLegits.players[0].res)).toBe(3);
+    const s = setup([24, 27]);
+    s.players[0].res.Green = 8;
+    const turn = must(s, 0, { type: "collect_income" });
+    expect(turn.players[0].res).toMatchObject({
+      Green: 9,
+      White: 1,
+      Black: 0,
+      Blue: 1,
+      Yellow: 1,
+      Purple: 1,
     });
-    s = must(s, 0, { type: "use_operator", opId: 34, targetIds: [8] });
-    expect(s.players[1].active).not.toContain(8);
-    expect(s.players[1].hand).toContain(8);
-    expect(s.players[0].active).not.toContain(8);
+    expect(resourceLimit(turn.players[0])).toBe(12);
+    expect(turn.phase).toBe("trim");
   });
 
   it("The Burbs waives activation, not the ability cost, and no longer draws at income", () => {
@@ -470,31 +463,23 @@ describe("revised crew bonuses", () => {
     expect(s.discard).toEqual(expect.arrayContaining([12, 30]));
   });
 
-  it("Arts District has no location-based slot cap, but three active locations are needed for expansion", () => {
-    let s = arrange(deal(), {
-      active0: [18, 19, 20, 0, 1, 2, 3, 4, 5, 6],
-      hand0: [24, 25, 26, 7],
-      active1: [22],
-    });
+  it("Arts District allows a paid second theft but no extra active distributor slots", () => {
+    const s = arrange(deal(), { active0: [18, 19, 20, 34, 24], hand0: [6], active1: [0, 8, 22] });
     s.phase = "play";
-    s.players[0].res = { Green: 2, Blue: 1, Black: 3, White: 0, Yellow: 0, Purple: 1 };
-    s = must(s, 0, { type: "activate", id: 7 });
-    s = must(s, 0, { type: "activate", id: 24, picks: ["Green"] });
-    expect(s.winner).toBeNull();
-    s = must(s, 0, { type: "activate", id: 25, picks: ["Black"] });
-    expect(s.winner).toBeNull();
-    s = must(s, 0, { type: "activate", id: 26, picks: ["Purple"] });
-    expect(s.winner).toBe(0);
-    expect(s.winReason).toBe("expansion");
-  });
-
-  it("losing Arts District restores ordinary capacity", () => {
-    let s = arrange(deal(), { active0: [0, 30], active1: [18, 19, 20, 1, 2] });
-    s.phase = "play";
-    s.players[0].res.Purple = 1;
-    s = must(s, 0, { type: "use_operator", opId: 30, targetIds: [18] });
-    expect(s.players[1].active).toHaveLength(3);
-    expect(s.players[1].suspended).toEqual([2]);
+    s.players[0].res.Green = 3;
+    expect(apply(s, 0, { type: "use_operator", opId: 34, targetIds: [0, 8] }).ok).toBe(false);
+    s.players[0].res.Green = 4;
+    const result = must(s, 0, { type: "use_operator", opId: 34, targetIds: [0, 8] });
+    expect(result.players[0].active).toEqual([18, 19, 20, 24, 0, 8]);
+    expect(result.players[0].res.Green).toBe(0);
+    s.players[0].active = [18, 19, 20, 34];
+    s.deck.push(24);
+    const capped = must(s, 0, { type: "use_operator", opId: 34, targetIds: [0, 8] });
+    expect(capped.players[0].hand).toEqual([6, 0, 8]);
+    expect(capped.players[0].suspended).toEqual([0, 8]);
+    s.players[0].hand = [6, 7, 9, 10, 11, 12];
+    expect(apply(s, 0, { type: "use_operator", opId: 34, targetIds: [0, 8] }).ok).toBe(false);
+    expect(must(s, 0, { type: "use_operator", opId: 34, targetIds: [0] }).players[0].hand).toContain(0);
   });
 });
 

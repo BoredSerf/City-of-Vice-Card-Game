@@ -8,7 +8,6 @@ import {
   HAND_LIMIT,
   RUST_BELT,
   capacity,
-  cashPayout,
   card,
   hasCrewBonus,
   illegalCount,
@@ -16,6 +15,8 @@ import {
   legalTurn,
   legitCount,
   operatorCost,
+  operatorTargetLimit,
+  stealCapacity,
   operatorCount,
   operatorLimit,
   resourceLimit,
@@ -65,17 +66,11 @@ export function activationReason(game: GameState, c: Card): string {
   );
 }
 
-export function cashReason(game: GameState, c: Card): string {
+export function cashReason(game: GameState, _c: Card): string {
   const p = you(game);
   const limit = resourceLimit(p);
-  const payout = cashPayout(p, c);
   return (
-    gateReason(game) ||
-    (total(p.res) + payout > limit
-      ? payout === 2
-        ? "Make room for two resources (limit " + limit + ")"
-        : "Spend a resource first (" + limit + "/" + limit + ")"
-      : "")
+    gateReason(game) || (total(p.res) >= limit ? "Spend a resource first (" + limit + "/" + limit + ")" : "")
   );
 }
 
@@ -130,18 +125,35 @@ export function swapReason(game: GameState): string {
   );
 }
 
-export function operatorReason(game: GameState, op: Card, target: Card | undefined): string {
+export function operatorSelectionReason(
+  game: GameState,
+  op: Card,
+  targets: readonly (Card | undefined)[],
+): string {
   const p = you(game);
   const a = rival(game);
   const gate = gateReason(game);
   if (gate) return gate;
   if (!p.active.includes(op.id)) return "Activate this operator first";
-  if (!target || target.type !== "illegal" || !a.active.includes(target.id))
-    return "Choose an active rival distributor";
-  if (op.ability === "buy" && illegalCount(p) >= capacity(p) && p.hand.length >= HAND_LIMIT)
-    return "Your hand and distributor slots are full";
-  return missingPayment(p, operatorCost(op, target));
+  if (targets.length < 1 || targets.length > operatorTargetLimit(p, op))
+    return "Choose a valid number of targets";
+  if (new Set(targets).size !== targets.length) return "Choose different targets";
+  const eligible = targets.filter(
+    (target): target is Card => !!target && target.type === "illegal" && a.active.includes(target.id),
+  );
+  if (eligible.length !== targets.length) return "Choose an active rival distributor";
+  if (op.ability === "buy" && stealCapacity(p) < eligible.length)
+    return stealCapacity(p) === 0
+      ? "Your hand and distributor slots are full"
+      : "Make room for both distributors first";
+  return missingPayment(
+    p,
+    eligible.flatMap((target) => operatorCost(op, target)),
+  );
 }
+
+export const operatorReason = (game: GameState, op: Card, target: Card | undefined): string =>
+  operatorSelectionReason(game, op, [target]);
 
 export function operatorAvailability(game: GameState, op: Card): string {
   const gate = gateReason(game);
@@ -239,12 +251,7 @@ export function guidance(game: GameState): [heading: string, help: string] {
     const made = total(income(p));
     return [
       "Collect your income",
-      "Your businesses earn " +
-        made +
-        " resource" +
-        (made === 1 ? "" : "s") +
-        (hasCrewBonus(p, "Night Shift") ? ", plus the Night Shift bonus" : "") +
-        ".",
+      "Your businesses earn " + made + " resource" + (made === 1 ? "" : "s") + ".",
     ];
   }
   if (game.phase === "trim") {

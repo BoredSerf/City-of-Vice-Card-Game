@@ -27,7 +27,6 @@ import {
   activationCost,
   afford,
   capacity,
-  cashPayout,
   complete,
   emptyBank,
   foe,
@@ -40,6 +39,8 @@ import {
   operatorCost,
   operatorCount,
   operatorLimit,
+  operatorTargetLimit,
+  stealCapacity,
   resolveCost,
   resourceLimit,
   total,
@@ -232,14 +233,6 @@ export function startTurn(s: GameState, who: Side, _rng: Rng): void {
   const made = income(p);
   for (const c of COLORS) p.res[c] += made[c];
   record(s, (who === 0 ? "You collect " : "Rival collects ") + total(made) + " resources.");
-  if (hasCrewBonus(p, "Night Shift")) {
-    const color = [...COLORS].sort((a, b) => p.res[a] - p.res[b])[0] as Color;
-    p.res[color]++;
-    record(
-      s,
-      (who === 0 ? "You gain " : "Rival gains ") + "1 bonus " + resourceName(color) + " from Night Shift.",
-    );
-  }
   p.tradedDistributors = false;
   if (who === 1) {
     trimAI(p);
@@ -344,14 +337,13 @@ export function cashPendingLegit(
     return "Choose a pending legit business to cash.";
   if (!c || c.type !== "legit" || !p.hand.includes(id)) return "Choose an inactive legit business.";
   if (!isColor(color)) return "Choose a valid resource type.";
-  const reward = cashReward(p, c, color, extraColor);
-  if (!reward) return "Choose the required number of resource types.";
-  if (!allowOverLimit && total(p.res) + reward.length > resourceLimit(p))
+  if (extraColor !== undefined) return "Choose one resource type.";
+  if (!allowOverLimit && total(p.res) + 1 > resourceLimit(p))
     return "Spend a resource first; your resource limit is " + resourceLimit(p) + ".";
   removeFrom(p.hand, id);
   p.suspended = p.suspended.filter((x) => x !== id);
   s.discard.push(id);
-  for (const choice of reward) p.res[choice]++;
+  p.res[color]++;
   delete s.pendingLegitCash;
   s.phase = "play";
   record(
@@ -359,7 +351,8 @@ export function cashPendingLegit(
     (who === 0 ? "You cash " : "Rival cashes ") +
       c.name +
       " for " +
-      cashRewardText(reward) +
+      "1 " +
+      resourceName(color) +
       " to stay within the 3-legit limit.",
   );
   return null;
@@ -396,16 +389,6 @@ export function activateCard(
   return null;
 }
 
-function cashReward(p: PlayerState, c: Card, color: Color, extraColor?: Color): Color[] | null {
-  if (cashPayout(p, c) === 2) return isColor(extraColor) ? [color, extraColor] : null;
-  return extraColor === undefined ? [color] : null;
-}
-
-function cashRewardText(reward: readonly Color[]): string {
-  if (reward.length === 2 && reward[0] === reward[1]) return "2 " + resourceName(reward[0]!);
-  return reward.map((choice) => "1 " + resourceName(choice)).join(" + ");
-}
-
 export function cashCard(
   s: GameState,
   who: Side,
@@ -418,15 +401,17 @@ export function cashCard(
   const c = findCard(id);
   if (!c || !p.hand.includes(id)) return "Card is not in your hand.";
   if (!isColor(color) || (c.type !== "legit" && c.color !== color)) return "Choose a valid resource type.";
-  const reward = cashReward(p, c, color, extraColor);
-  if (!reward) return "Choose the required number of resource types.";
-  if (total(p.res) + reward.length > resourceLimit(p))
+  if (extraColor !== undefined) return "Choose one resource type.";
+  if (total(p.res) + 1 > resourceLimit(p))
     return "Spend a resource first; your resource limit is " + resourceLimit(p) + ".";
   removeFrom(p.hand, id);
   p.suspended = p.suspended.filter((x) => x !== id);
   s.discard.push(id);
-  for (const choice of reward) p.res[choice]++;
-  record(s, (who === 0 ? "You cash " : "Rival cashes ") + c.name + " for " + cashRewardText(reward) + ".");
+  p.res[color]++;
+  record(
+    s,
+    (who === 0 ? "You cash " : "Rival cashes ") + c.name + " for " + "1 " + resourceName(color) + ".",
+  );
   return null;
 }
 
@@ -505,7 +490,10 @@ export function useOperator(
   const ids = Array.isArray(targetIds) ? (targetIds as readonly number[]) : [targetIds as number];
   const trailerBonus = hasCrewBonus(other, "Trailer Park");
   if (!op || op.type !== "operator" || !p.active.includes(opId)) return "Activate this operator first.";
-  if (ids.length !== 1) return "Choose one target.";
+  const max = operatorTargetLimit(p, op);
+  if (ids.length < 1 || ids.length > max)
+    return max === 1 ? "Choose one target." : "Choose one or two targets.";
+  if (new Set(ids).size !== ids.length) return "Choose different targets.";
   const found = ids.map(findCard);
   if (
     found.some(
@@ -513,6 +501,11 @@ export function useOperator(
     )
   )
     return "Operators can only target active rival distributors. Legit businesses are protected.";
+  if (op.ability === "buy" && ids.length > stealCapacity(p)) {
+    return stealCapacity(p) === 0
+      ? "Your hand and distributor slots are full."
+      : "Make room for both distributors first.";
+  }
   const targets = found as Card[];
   const costs = targets.flatMap((target) => operatorCost(op, target));
   if (resolveCost(p, costs, picks) === null) return "Need " + costs.map(resourceName).join(" + ") + ".";
@@ -552,9 +545,6 @@ export function useOperator(
     } else if (op.ability === "coerce") {
       for (const id of fxIds) returnToHand(s, foe(who), id);
       record(s, op.name + " bounces " + fxIds.length + " active members of " + target.crew + ".");
-    } else if (trailerBonus) {
-      returnToHand(s, foe(who), targetId);
-      record(s, target.name + " avoids being stolen and returns to hand.");
     } else if (illegalCount(p) >= capacity(p)) {
       p.hand.push(targetId);
       p.suspended.push(targetId);

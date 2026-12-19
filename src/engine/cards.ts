@@ -172,13 +172,13 @@ export const crewMembers = (crew: string): readonly Card[] =>
   CARDS.filter((c) => c.type === "illegal" && c.crew === crew);
 
 export const CREW_BONUSES: Readonly<Record<string, string>> = {
-  "The Docks": "Whenever you pay to draw, you may draw 2 cards, then discard 1.",
-  "Club Circuit": "Cash an inactive legit business for two resources of your choice.",
-  "Trailer Park": "When a distributor would be killed or stolen, it returns to your hand instead.",
+  "The Docks": "Whenever you pay to draw, you may draw two cards. Keep one and discard the other.",
+  "Club Circuit": "Your Hitmen can eliminate up to two distributors per use. Pay for each target.",
+  "Trailer Park": "When a Hitman would eliminate one of your distributors, return it to your hand instead.",
   "The Burbs": "Activate operators for free. You still pay to use their abilities.",
   [RUST_BELT]: "Once per turn, swap one active distributor with your rival for free.",
-  "Night Shift": "Gain 1 extra resource each turn and hold up to 12.",
-  "Arts District":
-    "Play distributors without legit businesses. You still need 3 active legit businesses to win by expansion.",
-  [FARM_CREW]: "Trade 2 resources for 1 instead of 4 for 1.",
+  "Night Shift":
+    "Each active legit business produces one resource of its color at the start of your turn. Hold up to 12 resources.",
+  "Arts District": "Your Fixers can steal up to two distributors per use. Pay for each target.",
+  [FARM_CREW]: "Trade two resources of one color for one of another, instead of four.",
 };

@@ -16,7 +16,6 @@ import {
   autoPayment,
   bizCount,
   capacity,
-  cashPayout,
   complete,
   clone,
   emptyBank,
@@ -26,6 +25,9 @@ import {
   income,
   legitCount,
   operatorCost,
+  operatorTargetLimit,
+  stealCapacity,
+  tradeRate,
   operatorCount,
   operatorLimit,
   resourceLimit,
@@ -64,8 +66,7 @@ export function viewFor(s: GameState, who: Side): PlayerView {
   return view;
 }
 
-type FundingStep =
-  { kind: "cash"; id: number; color: Color; extraColor?: Color } | { kind: "trade"; from: Color; to: Color };
+type FundingStep = { kind: "cash"; id: number; color: Color } | { kind: "trade"; from: Color; to: Color };
 
 const scoreCardForDiscard = (id: number): number =>
   card(id).type === "legit" ? 80 : card(id).type === "illegal" ? 60 : 20;
@@ -80,9 +81,7 @@ export function chooseCommand(v: PlayerView): Command | null {
   }
   if (v.phase === "legit_cash" && v.pendingLegitCash !== undefined) {
     const c = card(v.pendingLegitCash);
-    return cashPayout(p, c) === 2
-      ? { type: "cash_pending_legit", id: c.id, color: c.color, extraColor: c.color }
-      : { type: "cash_pending_legit", id: c.id, color: c.color };
+    return { type: "cash_pending_legit", id: c.id, color: c.color };
   }
   const legal =
     v.phase === "play" && v.winner === null && v.current === v.who && total(p.res) <= resourceLimit(p);
@@ -137,15 +136,23 @@ export function chooseCommand(v: PlayerView): Command | null {
       return value(b) - value(a);
     });
   const attacks: { opId: number; targetId: number; cost: CostColor[] }[] = [];
-  for (const opId of p.active.filter((id) => card(id).type === "operator"))
+  for (const opId of p.active.filter((id) => card(id).type === "operator")) {
+    const op = card(opId);
+    if (op.ability === "buy" && stealCapacity(p) === 0) continue;
+    if (operatorTargetLimit(p, op) === 2 && (op.ability !== "buy" || stealCapacity(p) >= 2)) {
+      for (const [i, first] of targets.entries()) {
+        for (const second of targets.slice(i + 1)) {
+          const cost = [first, second].flatMap((id) => operatorCost(op, card(id)));
+          if (afford(p, cost)) return { type: "use_operator", opId, targetIds: [first, second] };
+        }
+      }
+    }
     for (const targetId of targets) {
-      const op = card(opId);
-      const target = card(targetId);
-      if (op.ability === "buy" && !room() && p.hand.length >= 7) continue;
-      const cost = operatorCost(op, target);
+      const cost = operatorCost(op, card(targetId));
       attacks.push({ opId, targetId, cost });
       if (afford(p, cost)) return { type: "use_operator", opId, targetIds: [targetId] };
     }
+  }
 
   // 3. Otherwise plan a whole payment before sacrificing cards: cash a different
   // card for a missing color, use a legit as wild, or trade. Only the first step
@@ -173,11 +180,11 @@ export function chooseCommand(v: PlayerView): Command | null {
       if (afford({ res: bank }, cost)) return steps[0] ?? null;
       const missing = COLORS.find((c) => bank[c] < fixed[c]);
       if (missing) {
-        const from = COLORS.filter((c) => c !== missing && bank[c] - fixed[c] >= 4).sort(
+        const from = COLORS.filter((c) => c !== missing && bank[c] - fixed[c] >= tradeRate(p)).sort(
           (a, b) => bank[b] - fixed[b] - bank[a] + fixed[a],
         )[0];
         if (from) {
-          bank[from] -= 4;
+          bank[from] -= tradeRate(p);
           bank[missing]++;
           steps.push({ kind: "trade", from, to: missing });
           continue;
@@ -186,17 +193,13 @@ export function chooseCommand(v: PlayerView): Command | null {
       const index = donors.findIndex(
         (id) =>
           (!missing || card(id).color === missing || card(id).type === "legit") &&
-          total(bank) + cashPayout(p, card(id)) <= resourceLimit(p),
+          total(bank) + 1 <= resourceLimit(p),
       );
       if (index < 0) return null;
       const id = donors.splice(index, 1)[0] as number;
       const color = missing ?? card(id).color;
       bank[color]++;
-      if (cashPayout(p, card(id)) === 2) {
-        const extraColor = COLORS.find((c) => bank[c] < fixed[c]) ?? color;
-        bank[extraColor]++;
-        steps.push({ kind: "cash", id, color, extraColor });
-      } else steps.push({ kind: "cash", id, color });
+      steps.push({ kind: "cash", id, color });
     }
     return null;
   };
@@ -206,7 +209,6 @@ export function chooseCommand(v: PlayerView): Command | null {
           type: "cash",
           id: step.id,
           color: step.color,
-          ...(step.extraColor === undefined ? {} : { extraColor: step.extraColor }),
         }
       : { type: "trade", from: step.from, to: step.to };
 
@@ -246,19 +248,17 @@ export function chooseCommand(v: PlayerView): Command | null {
     })
     .sort((a, b) => score(a) - score(b));
   const needed = Math.max(0, p.drawPrice - total(p.res));
-  const cashable = spare.filter((id) => total(p.res) + cashPayout(p, card(id)) <= resourceLimit(p));
+  const cashable = spare.filter((id) => total(p.res) + 1 <= resourceLimit(p));
   if (
     v.cardsLeft > 0 &&
     cashable.length &&
     p.drawPrice <= 10 &&
-    cashable.reduce((count, id) => count + cashPayout(p, card(id)), 0) >= needed &&
+    cashable.length >= needed &&
     (needed > 0 || p.hand.length === 7)
   ) {
     const id = cashable[0] as number;
     const c = card(id);
-    return cashPayout(p, c) === 2
-      ? { type: "cash", id, color: c.color, extraColor: c.color }
-      : { type: "cash", id, color: c.color };
+    return { type: "cash", id, color: c.color };
   }
   return null;
 }

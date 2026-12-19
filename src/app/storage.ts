@@ -1,4 +1,5 @@
-import { currentCrewText, validateGame } from "../engine/index.ts";
+import { currentCrewText, hasCrewBonus, validateGame } from "../engine/index.ts";
+import { enforceCapacity } from "../engine/rules.ts";
 import type { GameState } from "../engine/index.ts";
 
 /** A game in progress plus the interface state that should survive a reload. */
@@ -52,6 +53,10 @@ export function loadSession(storage: Storage): LoadResult {
       return { status: "invalid" };
     const game = validateGame(saved.game);
     if (!game) return { status: "invalid" };
+    // Older Arts District saves may have active cards above the restored cap.
+    if (game.winner === null)
+      for (const side of [0, 1] as const)
+        if (hasCrewBonus(game.players[side], "Arts District")) enforceCapacity(game, side);
     const session = newSession(game);
     const recap = saved.aiRecap as { turn?: unknown; events?: unknown } | undefined;
     if (recap && Number.isInteger(recap.turn) && isStrings(recap.events))

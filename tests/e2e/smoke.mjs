@@ -1011,7 +1011,7 @@ async function checkOperatorSymbols(browser, url) {
     await crewBonuses.first().click();
     await page.locator(".v-opening-bonus-tip[open] p").waitFor();
     assert.ok(await note.isVisible(), "the completion requirement appears with the bonus");
-    assert.match(await page.locator(".v-opening-bonus-tip[open] p").innerText(), /draw 2 cards/);
+    assert.match(await page.locator(".v-opening-bonus-tip[open] p").innerText(), /draw two cards/);
     await crewBonuses.first().click();
     assert.equal(await page.locator(".v-opening-bonus-tip[open]").count(), 0);
     const nightShift = page.locator('.v-opening-crew-head [data-crew-mark="Night Shift"] svg');
@@ -1283,46 +1283,65 @@ async function checkStockpileTrade(browser, url) {
   }
 }
 
-async function checkClubCashing(browser, url) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
-  try {
-    const page = await context.newPage();
-    await page.goto(url);
-    await page.locator('[data-action="show-rules"]').click();
-    assert.match(await text(page, "#v-lobby"), /would be killed or stolen/);
-    await page.locator('#v-lobby [data-action="main-menu"]').click();
-    await page.locator('[data-action="opening"]').click();
-    await page.locator('[data-action="choose-opening"][data-id="0"]').click();
-    await page.locator("#v-game-board").waitFor();
-    const saveKey = "city-of-vice-save-v1";
-    await page.evaluate((key) => {
-      const saved = JSON.parse(localStorage.getItem(key));
-      const game = saved.game;
-      game.phase = "play";
-      game.players[0].active = [3, 4, 5];
-      game.players[0].hand = [24];
-      game.players[1].active = [22];
-      game.players[1].hand = [];
-      game.deck = Array.from({ length: 36 }, (_, i) => i).filter((i) => ![3, 4, 5, 24, 22].includes(i));
-      game.discard = [];
-      localStorage.setItem(key, JSON.stringify(saved));
-    }, saveKey);
-    await page.reload();
-    await page.locator('[data-action="resume"]').click();
-    await page.locator('#v-hand [data-action="inspect"][data-id="24"]').click();
-    await page.locator('#v-decision [data-action="cash"][data-id="24"]').click();
-    const choices = page.locator("#v-decision [data-cash-choice]");
-    assert.equal(await choices.count(), 2);
-    await choices.nth(0).selectOption("Blue");
-    await choices.nth(1).selectOption("Purple");
-    await page.locator('[data-action="cash-confirm"]').click();
-    const game = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).game, saveKey);
-    assert.deepEqual(game.players[0].hand, []);
-    assert.equal(game.players[0].res.Blue, 1);
-    assert.equal(game.players[0].res.Purple, 1);
-    assert.ok(game.discard.includes(24));
-  } finally {
-    await context.close();
+async function checkCrewMultiTarget(browser, url) {
+  for (const [crew, opId, width] of [
+    [[3, 4, 5], 30, 390],
+    [[18, 19, 20], 34, 1440],
+  ]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: width < 600 });
+    try {
+      const page = await context.newPage();
+      await page.goto(url);
+      await page.locator('[data-action="show-rules"]').click();
+      assert.match(await text(page, "#v-lobby"), /return it to your hand instead/);
+      await page.locator('#v-lobby [data-action="main-menu"]').click();
+      await page.locator('[data-action="opening"]').click();
+      await page.locator('[data-action="choose-opening"][data-id="0"]').click();
+      await page.locator("#v-game-board").waitFor();
+      const saveKey = "city-of-vice-save-v1";
+      await page.evaluate(
+        ({ key, crew, opId }) => {
+          const saved = JSON.parse(localStorage.getItem(key));
+          const game = saved.game;
+          game.phase = "play";
+          game.players[0].active = [...crew, opId];
+          game.players[0].hand = [];
+          game.players[0].res.Green = opId === 30 ? 1 : 4;
+          game.players[0].res.Black = 1;
+          game.players[1].active = [0, 1, 8, 24];
+          game.players[1].hand = [];
+          game.deck = Array.from({ length: 36 }, (_, i) => i).filter(
+            (i) => ![...crew, opId, 0, 1, 8, 24].includes(i),
+          );
+          game.discard = [];
+          localStorage.setItem(key, JSON.stringify(saved));
+        },
+        { key: saveKey, crew, opId },
+      );
+      await page.reload();
+      await page.locator('[data-action="resume"]').click();
+      if (width < 600) await page.locator('[data-view="operators"]').click();
+      await page.locator('#v-operators [data-action="operator"][data-id="' + opId + '"]').click();
+      await page.locator('#v-decision [data-action="target"][data-id="0"]').click();
+      const secondGreen = page.locator('[data-action="operator-add-target"][data-id="8"]');
+      const secondBlack = page.locator('[data-action="operator-add-target"][data-id="1"]');
+      assert.equal(await secondGreen.isEnabled(), opId === 34);
+      assert.equal(await secondBlack.isEnabled(), opId === 30);
+      const second = opId === 30 ? secondBlack : secondGreen;
+      await second.click();
+      assert.equal(await page.locator("#v-decision .v-affected-card").count(), 2);
+      await page.locator('[data-action="operator-remove-target"]').click();
+      assert.equal(await page.locator("#v-decision .v-affected-card").count(), 1);
+      await second.click();
+      await page.locator('[data-action="operator-confirm"]').click();
+      await page.locator("#v-fx-ok").waitFor();
+      const game = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).game, saveKey);
+      assert.ok(game.discard.includes(opId));
+      if (opId === 30) assert.deepEqual(game.zombieIds, [0, 1]);
+      else assert.deepEqual(game.players[0].hand, [0, 8]);
+    } finally {
+      await context.close();
+    }
   }
 }
 
@@ -1426,8 +1445,8 @@ try {
   console.log("ok  Rust Belt Swap unlocks on Hand and stays out of Tools");
   await checkStockpileTrade(browser, hosted);
   console.log("ok  stockpile trades at 4:1 and 2:1, cancellation and reload");
-  await checkClubCashing(browser, hosted);
-  console.log("ok  Club Circuit cashing and Trailer Park wording");
+  await checkCrewMultiTarget(browser, hosted);
+  console.log("ok  Club Circuit and Arts District double-target abilities");
   await playThrough(browser, pathToFileURL(standalone).href, { offline: true });
   console.log("ok  standalone build   dist-standalone/index.html");
 } finally {

@@ -47,7 +47,7 @@ import {
   drawReason,
   discardReason,
   guidance,
-  operatorReason,
+  operatorSelectionReason,
   stockpileTradeAllowed,
   swapReason,
   tradeReason,
@@ -897,26 +897,8 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
     if (action === "draw-discard")
       return act({ type: "discard_draw_choice", id }, "Card discarded. Continue your turn.");
     if (action === "legit-cash-confirm" || action === "cash-confirm") {
-      const choices = button.closest(".v-cash-choices");
-      const [first, extra] = Array.from(
-        choices?.querySelectorAll<HTMLSelectElement>("[data-cash-choice]") ?? [],
-        (select) => select.value,
-      );
-      const selected = choices ? first : color;
-      if (choices && (!isColor(first) || !isColor(extra))) {
-        const missing = Array.from(choices.querySelectorAll<HTMLSelectElement>("select")).find(
-          (select) => !select.value,
-        );
-        focusOn(missing);
-        return;
-      }
-      if (isColor(selected))
-        act({
-          type: action === "legit-cash-confirm" ? "cash_pending_legit" : "cash",
-          id,
-          color: selected,
-          ...(isColor(extra) ? { extraColor: extra } : {}),
-        });
+      if (isColor(color))
+        act({ type: action === "legit-cash-confirm" ? "cash_pending_legit" : "cash", id, color });
       return;
     }
     if (!legalTurn(game, 0)) return;
@@ -1057,11 +1039,20 @@ export function mount(root: HTMLElement, options: MountOptions = {}): Mounted {
       if (findCard(id)) showPanel({ type: "preview", opId: panel.id, targetIds: [id] });
       return;
     }
+    if (action === "operator-add-target" && panel?.type === "preview" && panel.targetIds.length === 1) {
+      const targetIds = [...panel.targetIds, id];
+      const reason = operatorSelectionReason(game, card(panel.opId), targetIds.map(findCard));
+      if (reason) return refuse(reason);
+      showPanel({ ...panel, targetIds });
+      return;
+    }
+    if (action === "operator-remove-target" && panel?.type === "preview" && panel.targetIds.length === 2) {
+      showPanel({ ...panel, targetIds: panel.targetIds.slice(0, 1) });
+      return;
+    }
     if (action === "operator-confirm" && panel?.type === "preview") {
       const { opId, targetIds } = panel;
-      const reason = targetIds
-        .map((target) => operatorReason(game, card(opId), findCard(target)))
-        .find(Boolean);
+      const reason = operatorSelectionReason(game, card(opId), targetIds.map(findCard));
       if (reason) return refuse(reason);
       act({ type: "use_operator", opId, targetIds });
     }
