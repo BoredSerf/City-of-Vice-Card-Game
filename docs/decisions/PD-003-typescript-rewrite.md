@@ -1,15 +1,14 @@
-# PD-003 — Proposal: rebuild the MVP in TypeScript
+# PD-003 — Rebuild the MVP in TypeScript
 
-- **Proposed:** 2026-12-12
-- **Proposed by:** Maintainer leading the rebuild
-- **Disposition:** Proposed. Awaiting the product owner's decision
+- **Proposed:** 2026-12-12, by the maintainer leading the rebuild
+- **Disposition:** Merged by the product owner on 2026-12-14
+  ([#104](https://github.com/BoredSerf/City-of-Vice-Card-Game/pull/104)). The
+  application on `main` is this build, and PD-004 onward build on it
 
-This is not yet an owner decision. After a review of the OCaml-engine delivery,
-the maintainer built the MVP directly in TypeScript and is putting it to the
-product owner as the new direction. Until the owner accepts it, the accepted
-[MVP plan](../MVP_PLAN.md), [PD-001](PD-001-reference-and-crews.md) and
-[PD-002](PD-002-public-command-boundary.md) remain the authority, and nothing
-here should be read as approved.
+After a review of the OCaml-engine delivery, the maintainer built the MVP directly
+in TypeScript and put it to the product owner, who merged it. The sections below
+are kept as written for that proposal. [Since the merge](#since-the-merge) lists
+what later decisions have changed.
 
 The reasons for proposing it: the OCaml route passed its checks but had
 integrated nothing since October, its verification runs took 34 to 63 minutes,
@@ -83,3 +82,25 @@ confirmation along with the proposal itself.
 6. **Income is collected by hand only on the opening turn** (PD-002). After that
    it arrives when the rival hands the turn back, so the "Collect income" button
    appears once per game.
+
+## Since the merge
+
+The product owner has changed rules and the interface since 2026-12-14
+(PD-004 to PD-011). Where this record and a later one disagree, the later one
+holds. In particular:
+
+- **Interception no longer exists** ([PD-011](PD-011-crew-bonus-revision.md)). The
+  carried-over point about automatic Pipeline interception, difference 3 above and
+  rule decision RD-006 have no subject any more. The crew is now The Rust Belt
+  ([PD-009](PD-009-rust-belt.md)).
+- **Operators have one target** ([PD-005](PD-005-club-circuit-cashing.md)). The
+  carried-over point about a Fixer with two targets and rule decision RD-009 have
+  no subject any more.
+- **The distributor swap moved from Arts District to The Rust Belt**
+  (PD-011), and the rival now uses it.
+- **The application no longer matches the prototype everywhere.** The parity test
+  compares the two only where the rules are unchanged; see the
+  [README](../../README.md#check).
+- **The six differences above went in with the merge.** None has been ruled on
+  individually; the remaining open rule decisions are tracked in
+  [issue #105](https://github.com/BoredSerf/City-of-Vice-Card-Game/issues/105).

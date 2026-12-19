@@ -6,9 +6,9 @@ base game, not the expansion.
 The game is a small all-TypeScript application: a pure rules engine, a rival AI
 that only sees what a player could see, and a browser interface with the
 prototype's look. It needs no backend, account, network access or API key.
-[PD-003](docs/decisions/PD-003-typescript-rewrite.md) proposes this direction to the
-product owner and records what it carries over from the prototype and where it
-deliberately differs.
+[PD-003](docs/decisions/PD-003-typescript-rewrite.md) records the rebuild and what
+it carried over from the prototype. Rule and interface decisions made since are
+PD-004 onward in [`docs/decisions/`](docs/decisions/).
 
 ## Play
 
@@ -21,6 +21,11 @@ Open the address Vite prints. Choose **New game**, then an opening distributor.
 Rules and achievements are on the main menu. An unfinished game is saved in the
 browser and can be resumed from the menu after a reload; starting a new game
 replaces it. Achievements and the win streak are kept separately.
+
+**Tutorial** on the main menu starts a short guided practice match with three
+resource colors. It is not saved and does not count toward achievements or the
+win streak. The **Layout** switch chooses between the phone-first board and the
+wide board.
 
 ## Build
 
@@ -38,9 +43,9 @@ Both are generated; edit the sources, not the output.
 ## Publishing
 
 Every push to `main` that passes the checks publishes `dist/` to GitHub Pages
-(the `publish` job in `.github/workflows/verify.yml`). This needs the
-repository's Pages source set to **GitHub Actions** under Settings → Pages.
-Until it is, the job is skipped and the run says why.
+(the `publish` job in `.github/workflows/verify.yml`). This relies on the
+repository's Pages source being **GitHub Actions** under Settings → Pages, which
+it is. If that is ever switched back, the job is skipped and the run says why.
 
 ## Check
 
@@ -59,10 +64,13 @@ browser test needs Chromium once: `npx playwright install chromium`.
 | `npm run test:e2e` | Plays the built game in Chromium, hosted and standalone. |
 | `npm run typecheck` | Strict TypeScript; the engine also compiles without the DOM. |
 
-The strongest check is `tests/engine/parity.test.ts`. It loads the prototype's
-rules engine out of `index.html` and plays seeded games through it and the
-TypeScript engine side by side, comparing every result and the full state after
-every action, then replays the 92 recorded prototype scenarios. Set
+`tests/engine/parity.test.ts` loads the prototype's rules engine out of
+`index.html` and plays seeded games through it and the TypeScript engine side by
+side, comparing every result and the full state after every action. The rules
+have since been changed on purpose (PD-005, PD-006, PD-009, PD-011), so a game is
+compared only until one of the revised crew bonuses comes into play, and the
+recorded prototype scenarios that assert a replaced rule are left out. The
+revised rules have their own tests in `tests/engine/engine.test.ts`. Set
 `PARITY_GAMES=3000` for a longer run.
 
 ## Layout
@@ -72,10 +80,10 @@ every action, then replays the 92 recorded prototype scenarios. Set
 | `src/engine/` | Rules, cards, seeded shuffle, rival AI, save validation. No DOM, storage, timers or network. |
 | `src/app/` | Saved sessions and achievements (browser storage). |
 | `src/ui/` | Rendering, input and artwork. Talks to the engine only through commands. |
-| `web/` | The page shell and entry point Vite builds from. |
-| `scripts/` | The single-file build. |
+| `web/` | The page shell and entry point Vite builds from, and card art served only by the hosted build. |
+| `scripts/` | The single-file build, and a helper that regenerates phone card previews. |
 | `tests/engine`, `tests/app`, `tests/ui`, `tests/e2e` | Tests for the application. |
-| `index.html` | The original prototype, kept unchanged as the behavior reference. |
+| `index.html` | The original prototype, kept unchanged as the reference for rules that have not been revised. |
 | `tests/*.cjs`, `tests/characterization/` | The prototype's tests and recorded scenarios. |
 | `docs/` | Decisions, the MVP plan and the prototype baseline records. |
 
