@@ -4,7 +4,7 @@ import { ACHIEVEMENTS } from "../app/achievements.ts";
 import type { Achievement } from "../app/achievements.ts";
 import loseArt from "./art/lose.webp";
 import menuArt from "./art/menu.webp";
-import winArt from "./art/win-clover.webp";
+import winArt from "./art/win-clover-laugh.webp";
 import { el } from "./context.ts";
 import type { Ui } from "./context.ts";
 import {
