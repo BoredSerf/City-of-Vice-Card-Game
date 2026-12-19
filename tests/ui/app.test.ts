@@ -19,7 +19,7 @@ import {
 import * as engine from "../../src/engine/index.ts";
 import type { GameState } from "../../src/engine/index.ts";
 import { mount } from "../../src/ui/app.ts";
-import { crewMark, mark, OPERATOR_EFFECTS, suit } from "../../src/ui/html.ts";
+import { crewMark, mark, OPERATOR_EFFECTS, suit, textWithCards } from "../../src/ui/html.ts";
 
 const shell = readFileSync(resolve(process.cwd(), "web/index.html"), "utf8");
 const markup = shell.match(/<main id="vice-smart"[\s\S]*<\/main>/)?.[0];
@@ -554,4 +554,25 @@ it("starts the three-color tutorial from the main menu without replacing a saved
   expect(text("#v-game-mode")).toBe("36-card base game");
   expect(document.querySelectorAll("#v-resources .v-resource")).toHaveLength(6);
   expect(localStorage.getItem(ACHIEVEMENT_KEY)).toBeNull();
+});
+
+it("decorates complete card names with the current symbols and escapes other text", () => {
+  const rendered = document.createElement("p");
+  rendered.innerHTML = textWithCards(
+    "<b>Simone Mercer</b> steals Clover Gaines near Records & Games. Not Clinics.",
+  );
+  expect(rendered.textContent).toBe(
+    "<b>Simone Mercer</b> steals Clover Gaines near Records & Games. Not Clinics.",
+  );
+  expect(rendered.querySelector("b")).toBeNull();
+  expect(
+    [...rendered.querySelectorAll("[data-card-identity]")].map((node) =>
+      node.getAttribute("data-card-identity"),
+    ),
+  ).toEqual(["35", "8", "24"]);
+  expect(rendered.querySelector('[data-card-identity="35"] [data-operator-effect="buy"]')).not.toBeNull();
+  expect(rendered.querySelector('[data-card-identity="8"] .v-crew-mark')).not.toBeNull();
+  expect(
+    rendered.querySelector('[data-card-identity="24"] .v-card-kind[aria-label="Legit business"]'),
+  ).not.toBeNull();
 });

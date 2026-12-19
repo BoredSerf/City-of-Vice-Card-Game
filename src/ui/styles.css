@@ -4283,3 +4283,19 @@ select {
 #vice-smart .v-crew-track-row .v-crew-mark {
   margin: 0 3px 0 0;
 }
+
+/* A named card uses the same identity in prompts, notices and the card itself. */
+#vice-smart .v-card-identity {
+  overflow-wrap: anywhere;
+}
+#vice-smart .v-card-identity-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  margin-inline-end: 0.3em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+#vice-smart .v-card-identity-marks .v-operator-effect {
+  font-size: 0.8em;
+}

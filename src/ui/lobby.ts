@@ -8,6 +8,7 @@ import winArt from "./art/win.webp";
 import { el } from "./context.ts";
 import type { Ui } from "./context.ts";
 import {
+  cardIdentity,
   crewMark,
   colorStyle,
   escapeHTML,
@@ -115,7 +116,7 @@ function openingPage(): string {
               '">' +
               portrait(c) +
               '<span class="v-opening-caption"><strong>' +
-              escapeHTML(c.name) +
+              cardIdentity(c) +
               "</strong><span>" +
               inlineToken(c.color, "+1 " + resourceName(c.color)) +
               '<span class="v-desktop-word"> per turn</span></span></span></button>',

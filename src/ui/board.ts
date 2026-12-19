@@ -30,9 +30,10 @@ import type { Session } from "../app/storage.ts";
 import { buttonEl, el } from "./context.ts";
 import type { Ui } from "./context.ts";
 import {
+  cardIdentity,
+  textWithCards,
   crewMark,
   cardKind,
-  operatorBadge,
   colorStyle,
   escapeHTML,
   mark,
@@ -192,11 +193,14 @@ export function renderRecap(ui: Ui, session: Session): void {
   const actions = recap.events.filter(isRivalAction);
   const last = recap.events[recap.events.length - 1];
   el(ui, "v-recap-count").textContent = actions.length + " action" + (actions.length === 1 ? "" : "s");
-  el(ui, "v-recap-latest").textContent =
+  el(ui, "v-recap-latest").innerHTML = textWithCards(
     (game.current === 1 ? [last] : actions.slice(-3)).filter(Boolean).join(" → ") ||
-    last ||
-    "Collecting income…";
-  el(ui, "v-recap-list").innerHTML = recap.events.map((msg) => "<li>" + escapeHTML(msg) + "</li>").join("");
+      last ||
+      "Collecting income…",
+  );
+  el(ui, "v-recap-list").innerHTML = recap.events
+    .map((msg) => "<li>" + textWithCards(msg) + "</li>")
+    .join("");
 }
 
 export function renderCatalog(ui: Ui): void {
@@ -215,14 +219,8 @@ export function renderCatalog(ui: Ui): void {
         '">' +
         portrait(c, isZombie(ui.session?.game, c.id)) +
         "<span><strong>" +
-        escapeHTML(c.name) +
+        cardIdentity(c) +
         "</strong>" +
-        token(c.color) +
-        (c.type === "illegal"
-          ? phoneOnly(crewMark(c.crew))
-          : c.type === "operator"
-            ? operatorBadge(c)
-            : phoneOnly(cardKind(c))) +
         '<span class="v-secondary v-desktop-word">' +
         escapeHTML(c.type === "illegal" ? c.crew : typeLabel(c)) +
         "</span></span></button>",
@@ -414,7 +412,7 @@ export function renderBoard(ui: Ui, session: Session): void {
   end.disabled = game.current === 1 && !over;
 
   const message = el(ui, "v-message");
-  message.textContent = ui.notice;
+  message.innerHTML = textWithCards(ui.notice);
   message.className = "v-message" + (ui.isError ? " v-error" : "");
 
   el(ui, "v-hand-count").textContent = p.hand.length + " / 7";
@@ -518,7 +516,7 @@ export function renderBoard(ui: Ui, session: Session): void {
           " · " +
           (l.side === 0 ? "You" : "Rival") +
           "</span> " +
-          escapeHTML(l.msg) +
+          textWithCards(l.msg) +
           "</li>",
       )
       .join("") || "<li>No actions yet.</li>";

@@ -22,6 +22,8 @@ import type { Card, GameState } from "../engine/index.ts";
 import { el } from "./context.ts";
 import type { Panel, Ui } from "./context.ts";
 import {
+  cardIdentity,
+  textWithCards,
   crewMark,
   abilityLabel,
   operatorBadge,
@@ -143,7 +145,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 '<button type="button" class="v-button" data-action="draw-discard" data-id="' +
                 id +
                 '">Discard ' +
-                escapeHTML(card(id).name) +
+                cardIdentity(card(id)) +
                 "</button>",
             )
             .join("") +
@@ -228,19 +230,8 @@ function panelView(game: GameState, panel: Panel): PanelView {
     }
     case "swap": {
       const distributors = (ids: readonly number[]) => ids.filter((id) => card(id).type === "illegal");
-      const choiceName = (id: number): string => {
-        const distributor = card(id);
-        return (
-          '<span class="v-swap-identity" title="' +
-          escapeHTML(resourceName(distributor.color) + " · " + distributor.crew) +
-          '">' +
-          suit(distributor.color) +
-          crewMark(distributor.crew) +
-          "<span>" +
-          escapeHTML(distributor.name) +
-          "</span></span>"
-        );
-      };
+      const choiceName = (id: number): string =>
+        '<span class="v-swap-identity">' + cardIdentity(card(id)) + "</span>";
       return {
         heading: "Trade distributors",
         text: "Once per turn, swap one of your active distributors for one of the rival’s. No resource cost.",
@@ -335,7 +326,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
       const targets = rival.active.map(card).filter((c) => c.type === "illegal");
       return {
         heading: "Choose a target · " + op.biz,
-        phoneText: abilityLabel(op) + ". Pick a target to see the cost.",
+        phoneText: op.name + ": " + abilityLabel(op) + ". Pick a target to see the cost.",
         text:
           op.name +
           ". Select a rival distributor below. Each choice shows the ability cost" +
@@ -353,20 +344,11 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 '">' +
                 portrait(c, isZombie(game, c.id)) +
                 "<span><strong>" +
-                escapeHTML(c.name) +
+                cardIdentity(c) +
                 '</strong><span class="v-desktop-word">' +
                 escapeHTML(op.ability === "coerce" ? c.crew + " · " + ids.length + " affected" : c.crew) +
                 "</span>" +
-                phoneOnly(
-                  '<span title="' +
-                    escapeHTML(c.crew) +
-                    '" role="img" aria-label="' +
-                    escapeHTML(c.crew) +
-                    '">' +
-                    crewMark(c.crew) +
-                    "</span>" +
-                    (op.ability === "coerce" ? " ×" + ids.length : ""),
-                ) +
+                (op.ability === "coerce" ? phoneOnly(" ×" + ids.length) : "") +
                 costTokens(operatorCost(op, c)) +
                 '<span class="v-target-help' +
                 (reason ? "" : " v-desktop-word") +
@@ -415,7 +397,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 '">' +
                 portrait(c, isZombie(game, c.id)) +
                 "<strong>" +
-                escapeHTML(c.name) +
+                cardIdentity(c) +
                 "</strong><span>" +
                 result +
                 "</span></div>"
@@ -424,7 +406,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
             .join("") +
           "</div>" +
           '<p class="v-secondary v-desktop-word">' +
-          escapeHTML(op.name) +
+          cardIdentity(op) +
           ' is discarded after use.</p><div class="v-choice-row"><button type="button" class="v-button" data-action="operator" aria-label="Change target" data-id="' +
           op.id +
           '">' +
@@ -623,7 +605,7 @@ export function renderPanel(ui: Ui, game: GameState): void {
   d.innerHTML =
     '<div class="v-decision-head"><h2 id="v-decision-title">' +
     (headingCrew ? crewMark(headingCrew) : "") +
-    escapeHTML(heading) +
+    textWithCards(heading) +
     "</h2>" +
     (!forced
       ? '<button type="button" class="v-button v-close" data-action="close" aria-label="Close">' +
@@ -634,11 +616,11 @@ export function renderPanel(ui: Ui, game: GameState): void {
     (text
       ? phoneText
         ? '<p class="v-desktop-word">' +
-          escapeHTML(text) +
+          textWithCards(text) +
           '</p><p class="v-phone-only v-panel-brief">' +
-          escapeHTML(phoneText) +
+          textWithCards(phoneText) +
           "</p>"
-        : "<p>" + escapeHTML(text) + "</p>"
+        : "<p>" + textWithCards(text) + "</p>"
       : "") +
     body;
 }

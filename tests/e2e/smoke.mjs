@@ -1364,11 +1364,15 @@ async function checkFreeHandDiscard(browser, url) {
       assert.ok(await page.locator('#v-decision [data-action="discard"][data-id="1"]').isEnabled());
       await page.locator('#v-decision [data-action="discard"][data-id="1"]').click();
       assert.match(await text(page, "#v-decision"), /No cost. No resources gained./);
+      const identity = page.locator('#v-decision-title [data-card-identity="1"]');
+      assert.ok(await identity.locator('.v-suit[aria-label="Tar"]').isVisible());
+      assert.ok(await identity.locator(".v-crew-mark").isVisible());
       await page.locator('#v-decision [data-action="discard-confirm"]').click();
       const after = await saved((key) => JSON.parse(localStorage.getItem(key)).game);
       assert.deepEqual(after.players[0].hand, before.players[0].hand.slice(1));
       assert.deepEqual(after.players[0].res, before.players[0].res);
       assert.deepEqual(after.discard, [1]);
+      assert.ok(await page.locator('#v-message [data-card-identity="1"] .v-suit').isVisible());
       assert.equal(after.turn, before.turn);
       assert.equal(await page.locator("#v-draw").isEnabled(), true, "discard makes room to draw");
       assert.equal(

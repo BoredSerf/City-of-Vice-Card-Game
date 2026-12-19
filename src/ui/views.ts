@@ -12,6 +12,7 @@ import {
 } from "../engine/index.ts";
 import type { Card, GameState, Side } from "../engine/index.ts";
 import {
+  cardIdentity,
   crewMark,
   abilityLabel,
   operatorBadge,
@@ -209,11 +210,10 @@ export function forcedLegitCardView(game: GameState, id: number): string {
     typeLabel(c) +
     "</span>" +
     phoneOnly(cardKind(c)) +
-    token(c.color) +
     "</div>";
   content +=
     '<div class="v-card-head"><span class="v-namebar">' +
-    escapeHTML(c.name) +
+    cardIdentity(c) +
     "</span>" +
     portrait(c, isZombie(game, c.id)) +
     '<span class="v-biz">' +
@@ -269,9 +269,8 @@ export function crewCards(game: GameState, crew: string): string {
           '">' +
           portrait(c, isZombie(game, c.id)) +
           '<span class="v-crew-member-copy"><strong>' +
-          escapeHTML(c.name) +
+          cardIdentity(c) +
           "</strong>" +
-          token(c.color) +
           '<span class="v-location-state">' +
           publicLocation(game, c.id) +
           "</span></span></button>",

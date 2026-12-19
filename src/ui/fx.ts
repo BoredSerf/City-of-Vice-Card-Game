@@ -4,7 +4,7 @@ import type { OperatorFx } from "../engine/index.ts";
 import type { Session } from "../app/storage.ts";
 import { buttonEl, el, focusOn, prefersReducedMotion, scrollTo } from "./context.ts";
 import type { Ui } from "./context.ts";
-import { escapeHTML, operatorGlyph, phoneOnly, portrait } from "./html.ts";
+import { cardIdentity, escapeHTML, operatorGlyph, phoneOnly, portrait } from "./html.ts";
 
 /**
  * Announces, once per side, that an empire has reached 11 businesses.
@@ -105,7 +105,7 @@ export function playOperatorFX(ui: Ui, fx: OperatorFx, dismiss: () => void): voi
     '</h2><div class="v-fx-operator">' +
     portrait(op) +
     "<strong>" +
-    escapeHTML(op.name) +
+    cardIdentity(op) +
     '</strong></div><div class="v-fx-targets">' +
     fx.targets
       .map(
@@ -117,7 +117,7 @@ export function playOperatorFX(ui: Ui, fx: OperatorFx, dismiss: () => void): voi
           '<span class="v-fx-stamp">' +
           (kind === "kill" && !fx.killedIds?.includes(id) ? "ESCAPED" : FX_STAMPS[kind]) +
           "</span></div><strong>" +
-          escapeHTML(card(id).name) +
+          cardIdentity(card(id)) +
           '</strong><span class="v-desktop-word">' +
           escapeHTML(fx.destinations[i] ?? "") +
           "</span>" +
@@ -126,7 +126,7 @@ export function playOperatorFX(ui: Ui, fx: OperatorFx, dismiss: () => void): voi
       )
       .join("") +
     '</div><p class="v-fx-note">' +
-    escapeHTML(op.name) +
+    cardIdentity(op) +
     " is discarded after use.</p>" +
     '<button type="button" id="v-fx-ok" class="v-button v-primary" data-action="operator-ok" disabled>OK</button>';
   // Keep the result out of hidden board sections on phones.

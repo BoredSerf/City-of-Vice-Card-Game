@@ -1,5 +1,5 @@
 /** Markup primitives shared by every screen. None of them read game state. */
-import { COLORS, FARM_CREW, RUST_BELT, resourceName } from "../engine/index.ts";
+import { CARDS, COLORS, FARM_CREW, RUST_BELT, resourceName } from "../engine/index.ts";
 import type { Card, CostColor } from "../engine/index.ts";
 import { CARD_SHEETS, LEON_ART, fullArt, undeadArt } from "./art.ts";
 
@@ -227,6 +227,43 @@ export const operatorBadge = (op: Card, long = false): string =>
   operatorGlyph(op) +
   escapeHTML(long ? abilityLabel(op) : op.ability ? OPERATOR_EFFECTS[op.ability].verb : "") +
   "</span>";
+
+/**
+ * A card name outside its art still carries its resource and crew/type symbols.
+ * Use this in visible markup only; accessible names and saved logs stay plain text.
+ */
+export function cardIdentity(c: Card): string {
+  return (
+    '<span class="v-card-identity" data-card-identity="' +
+    c.id +
+    '">' +
+    '<span class="v-card-identity-marks">' +
+    suit(c.color) +
+    (c.type === "illegal" ? crewMark(c.crew) : cardKind(c)) +
+    "</span>" +
+    escapeHTML(c.name) +
+    "</span>"
+  );
+}
+
+const cardsByName = new Map(CARDS.map((c) => [c.name, c]));
+const cardNames = new RegExp(
+  "\\b(?:" +
+    [...cardsByName.keys()].map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") +
+    ")\\b",
+  "g",
+);
+
+/** Enrich plain text at the render boundary; never interpolate saved text as HTML. */
+export function textWithCards(text: string): string {
+  let html = "";
+  let offset = 0;
+  for (const match of text.matchAll(cardNames)) {
+    html += escapeHTML(text.slice(offset, match.index)) + cardIdentity(cardsByName.get(match[0])!);
+    offset = match.index + match[0].length;
+  }
+  return html + escapeHTML(text.slice(offset));
+}
 
 export const blockedAttr = (reason: unknown): string => (reason ? " disabled" : "");
 
