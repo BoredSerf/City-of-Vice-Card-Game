@@ -1,5 +1,5 @@
 /** Markup primitives shared by every screen. None of them read game state. */
-import { CARDS, COLORS, FARM_CREW, RUST_BELT, resourceName } from "../engine/index.ts";
+import { CARDS, CREW_NAMES, card, COLORS, FARM_CREW, RUST_BELT, resourceName } from "../engine/index.ts";
 import type { Card, CostColor } from "../engine/index.ts";
 import { CARD_SHEETS, LEON_ART, fullArt, undeadArt } from "./art.ts";
 
@@ -253,6 +253,46 @@ const cardNames = new RegExp(
     ")\\b",
   "g",
 );
+
+/** Shared display order for the board and all distributor choice lists.
+ * Group only visible distributors; never reorder the underlying game state.
+ */
+export function distributorGroups(
+  ids: readonly number[],
+  itemClass: "v-mini-grid" | "v-targets" | "v-choice-row",
+  render: (id: number) => string,
+): string {
+  const crews = new Map<string, number[]>();
+  for (const id of ids) {
+    const c = card(id);
+    if (c.type !== "illegal") continue;
+    const members = crews.get(c.crew) ?? [];
+    members.push(id);
+    crews.set(c.crew, members);
+  }
+  return CREW_NAMES.map((crew) => {
+    const members = crews.get(crew);
+    if (!members) return "";
+    const name = escapeHTML(crew);
+    return (
+      '<div class="v-distributor-group" role="group" data-distributor-crew="' +
+      name +
+      '" aria-label="' +
+      name +
+      '">' +
+      '<div class="v-distributor-group-title" aria-hidden="true">' +
+      crewMark(crew) +
+      "<span>" +
+      name +
+      "</span></div>" +
+      '<div class="' +
+      itemClass +
+      '">' +
+      members.map(render).join("") +
+      "</div></div>"
+    );
+  }).join("");
+}
 
 /** Enrich plain text at the render boundary; never interpolate saved text as HTML. */
 export function textWithCards(text: string): string {

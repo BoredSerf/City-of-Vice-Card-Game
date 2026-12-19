@@ -4299,3 +4299,32 @@ select {
 #vice-smart .v-card-identity-marks .v-operator-effect {
   font-size: 0.8em;
 }
+
+/* Keep crew labels and their cards together without changing card dimensions. */
+#vice-smart :is(.v-distributor-group, .v-other-active) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+#vice-smart .v-distributor-group + .v-distributor-group {
+  margin-block-start: 3px;
+}
+#vice-smart .v-distributor-group-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0 0 3px;
+}
+#vice-smart .v-distributor-group-title .v-crew-mark {
+  width: 20px;
+  height: 20px;
+}
+#vice-smart .v-distributor-group-title .v-mark {
+  width: 15px;
+  height: 15px;
+}
+#vice-smart #v-decision .v-distributor-group {
+  margin-block-end: 6px;
+}

@@ -31,6 +31,7 @@ import { buttonEl, el } from "./context.ts";
 import type { Ui } from "./context.ts";
 import {
   cardIdentity,
+  distributorGroups,
   textWithCards,
   crewMark,
   cardKind,
@@ -451,11 +452,22 @@ export function renderBoard(ui: Ui, session: Session): void {
         " · " +
         Math.max(0, capacity(p) - illegalCount(p)) +
         " open");
-  el(ui, "v-empire").innerHTML =
-    p.active
-      .filter((id) => card(id).type !== "operator")
-      .map((id) => cardView(game, id, "active"))
-      .join("") || '<p class="v-empty">No active businesses.</p>';
+  const activeBoard = (ids: readonly number[], side: 0 | 1): string => {
+    const render = (id: number) => cardView(game, id, "active", side);
+    const otherCards = ids
+      .filter((id) => card(id).type !== "illegal")
+      .map(render)
+      .join("");
+    return (
+      distributorGroups(ids, "v-mini-grid", render) +
+        (otherCards ? '<div class="v-other-active v-mini-grid">' + otherCards + "</div>" : "") ||
+      '<p class="v-empty">No active businesses.</p>'
+    );
+  };
+  el(ui, "v-empire").innerHTML = activeBoard(
+    p.active.filter((id) => card(id).type !== "operator"),
+    0,
+  );
   el(ui, "v-crew-status").hidden = game.tutorial === true;
   const bonuses = crewBonus(p);
   el(ui, "v-crew-status").textContent = bonuses
@@ -495,9 +507,7 @@ export function renderBoard(ui: Ui, session: Session): void {
   el(ui, "v-rival-resources").innerHTML = gameColors(game)
     .map((c) => token(c, a.res[c] + " " + resourceName(c)))
     .join("");
-  el(ui, "v-rival-cards").innerHTML =
-    a.active.map((id) => cardView(game, id, "active", 1)).join("") ||
-    '<p class="v-empty">No active businesses.</p>';
+  el(ui, "v-rival-cards").innerHTML = activeBoard(a.active, 1);
 
   renderRecap(ui, session);
   el(ui, "v-log").innerHTML =

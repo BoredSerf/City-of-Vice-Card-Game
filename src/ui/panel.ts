@@ -23,6 +23,7 @@ import { el } from "./context.ts";
 import type { Panel, Ui } from "./context.ts";
 import {
   cardIdentity,
+  distributorGroups,
   textWithCards,
   crewMark,
   abilityLabel,
@@ -229,51 +230,43 @@ function panelView(game: GameState, panel: Panel): PanelView {
       };
     }
     case "swap": {
-      const distributors = (ids: readonly number[]) => ids.filter((id) => card(id).type === "illegal");
       const choiceName = (id: number): string =>
         '<span class="v-swap-identity">' + cardIdentity(card(id)) + "</span>";
       return {
         heading: "Trade distributors",
         text: "Once per turn, swap one of your active distributors for one of the rival’s. No resource cost.",
         body:
-          '<p>Your distributor:</p><div class="v-choice-row">' +
-          distributors(p.active)
-            .map(
-              (id) =>
-                '<button class="v-button v-swap-choice" data-action="swap-own" data-id="' +
-                id +
-                '" aria-label="' +
-                escapeHTML(card(id).name + ", " + resourceName(card(id).color) + ", " + card(id).crew) +
-                '" aria-pressed="' +
-                (panel.ownId === id) +
-                '">' +
-                choiceName(id) +
-                "</button>",
-            )
-            .join("") +
-          "</div>" +
+          "<p>Your distributor:</p>" +
+          distributorGroups(
+            p.active,
+            "v-choice-row",
+            (id) =>
+              '<button class="v-button v-swap-choice" data-action="swap-own" data-id="' +
+              id +
+              '" aria-label="' +
+              escapeHTML(card(id).name + ", " + resourceName(card(id).color) + ", " + card(id).crew) +
+              '" aria-pressed="' +
+              (panel.ownId === id) +
+              '">' +
+              choiceName(id) +
+              "</button>",
+          ) +
           (panel.ownId !== undefined
-            ? '<p>Rival distributor:</p><div class="v-choice-row">' +
-              distributors(rival.active)
-                .map(
-                  (id) =>
-                    '<button class="v-button v-swap-choice" data-action="swap-confirm" data-id="' +
-                    id +
-                    '" aria-label="' +
-                    escapeHTML(
-                      "Swap for " +
-                        card(id).name +
-                        ", " +
-                        resourceName(card(id).color) +
-                        ", " +
-                        card(id).crew,
-                    ) +
-                    '">' +
-                    choiceName(id) +
-                    "</button>",
-                )
-                .join("") +
-              "</div>"
+            ? "<p>Rival distributor:</p>" +
+              distributorGroups(
+                rival.active,
+                "v-choice-row",
+                (id) =>
+                  '<button class="v-button v-swap-choice" data-action="swap-confirm" data-id="' +
+                  id +
+                  '" aria-label="' +
+                  escapeHTML(
+                    "Swap for " + card(id).name + ", " + resourceName(card(id).color) + ", " + card(id).crew,
+                  ) +
+                  '">' +
+                  choiceName(id) +
+                  "</button>",
+              )
             : ""),
       };
     }
@@ -334,9 +327,11 @@ function panelView(game: GameState, panel: Panel): PanelView {
           (op.ability === "coerce" ? " and how many crew members will return to hand" : "") +
           ". Activation is already paid. Legit businesses are protected.",
         body:
-          '<div class="v-targets">' +
-          targets
-            .map((c) => {
+          distributorGroups(
+            targets.map((c) => c.id),
+            "v-targets",
+            (id) => {
+              const c = card(id);
               const reason = operatorReason(game, op, c);
               const ids = affectedCards(game, op, c);
               return (
@@ -347,7 +342,7 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 "<span><strong>" +
                 cardIdentity(c) +
                 '</strong><span class="v-desktop-word">' +
-                escapeHTML(op.ability === "coerce" ? c.crew + " · " + ids.length + " affected" : c.crew) +
+                escapeHTML(op.ability === "coerce" ? ids.length + " affected" : "") +
                 "</span>" +
                 (op.ability === "coerce" ? phoneOnly(" ×" + ids.length) : "") +
                 costTokens(operatorCost(op, c)) +
@@ -357,10 +352,8 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 escapeHTML(reason || "Select target") +
                 "</span></span></button>"
               );
-            })
-            .join("") +
-          "</div>" +
-          (targets.length ? "" : "<p>No rival distributors can be targeted.</p>"),
+            },
+          ) + (targets.length ? "" : "<p>No rival distributors can be targeted.</p>"),
       };
     }
     case "preview": {
@@ -384,9 +377,12 @@ function panelView(game: GameState, panel: Panel): PanelView {
           ? rival.active.map(card).filter((c) => c.type === "illegal" && !targetIds.includes(c.id))
           : [];
       const extraPicker = extras.length
-        ? '<p><strong>Optional second target</strong></p><div class="v-choice-row">' +
-          extras
-            .map((c) => {
+        ? "<p><strong>Optional second target</strong></p>" +
+          distributorGroups(
+            extras.map((c) => c.id),
+            "v-choice-row",
+            (id) => {
+              const c = card(id);
               const blocked = operatorSelectionReason(game, op, [...targets, c]);
               return (
                 '<button type="button" class="v-button" data-action="operator-add-target" data-id="' +
@@ -401,9 +397,8 @@ function panelView(game: GameState, panel: Panel): PanelView {
                 costTokens(operatorCost(op, c)) +
                 "</button>"
               );
-            })
-            .join("") +
-          "</div>"
+            },
+          )
         : targetIds.length === 2
           ? '<button type="button" class="v-button" data-action="operator-remove-target">Remove second target</button>'
           : "";

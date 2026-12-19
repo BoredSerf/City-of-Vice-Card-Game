@@ -387,12 +387,12 @@ async function checkPhone(browser, url) {
     assert.equal(await hand.isVisible(), false, "board view does not stack the hand below it");
     for (const id of ["v-empire-details", "v-rival-details"]) {
       const toggle = page.locator(`[aria-controls="${id}"]`);
-      assert.equal(await page.locator("#" + id + " .v-mini-grid").isVisible(), false);
+      assert.equal(await page.locator("#" + id + " > .v-mini-grid").isVisible(), false);
       await toggle.click();
       assert.equal(await toggle.getAttribute("aria-expanded"), "true");
-      assert.equal(await page.locator("#" + id + " .v-mini-grid").isVisible(), true);
+      assert.equal(await page.locator("#" + id + " > .v-mini-grid").isVisible(), true);
       await toggle.click();
-      assert.equal(await page.locator("#" + id + " .v-mini-grid").isVisible(), false);
+      assert.equal(await page.locator("#" + id + " > .v-mini-grid").isVisible(), false);
     }
     await phoneTab("tools").click();
     assert.equal(await page.locator("#v-phone-tools").isVisible(), false);
@@ -571,7 +571,7 @@ async function checkPhoneOperator(browser, url) {
         game.players[0].active = [0, 32];
         game.players[0].hand = [1, 2, 25];
         game.players[0].res.Yellow = 2;
-        game.players[1].active = [3, 4, 5, 22, 24];
+        game.players[1].active = [3, 22, 4, 24, 5];
         game.players[1].hand = [];
         game.deck = Array.from({ length: 36 }, (_, id) => id).filter(
           (id) => ![0, 1, 2, 3, 4, 5, 22, 24, 25, 32].includes(id),
@@ -585,6 +585,17 @@ async function checkPhoneOperator(browser, url) {
       assert.equal(await page.locator('#v-hand [data-card-id="25"] .v-suit:visible').count(), 2);
       await page.getByRole("button", { name: "Board", exact: true }).click();
       await page.locator('[aria-controls="v-empire-details"]').click();
+      assert.equal(
+        await page.locator('#v-empire [data-distributor-crew="The Docks"] [data-card-id]').count(),
+        1,
+      );
+      assert.deepEqual(
+        await page
+          .locator('#v-rival-cards [data-distributor-crew="Club Circuit"] [data-card-id]')
+          .evaluateAll((cards) => cards.map((c) => c.dataset.cardId)),
+        ["3", "4", "5"],
+      );
+      assert.equal(await page.locator('#v-rival-cards .v-other-active [data-card-id="24"]').count(), 1);
       const active = page.locator('#v-empire [data-card-id="0"]');
       assert.equal(await active.locator(".v-suit:visible").count(), 1);
       assert.equal(await active.locator(".v-phone-number:visible").innerText(), "+1");
@@ -654,6 +665,16 @@ async function checkPhoneOperator(browser, url) {
       await checkLandscape(
         page.locator("#v-decision .v-target, #v-decision .v-target .v-portrait"),
         "target choices",
+      );
+      assert.deepEqual(
+        await page
+          .locator('#v-decision [data-distributor-crew="Club Circuit"] [data-action="target"]')
+          .evaluateAll((cards) => cards.map((c) => c.dataset.id)),
+        ["3", "4", "5"],
+      );
+      assert.equal(
+        await page.locator('#v-decision [data-distributor-crew="Hill Country"] [data-id="22"]').isVisible(),
+        true,
       );
       await page.locator('#v-decision [data-action="target"][data-id="3"]').click();
       const affected = page.locator("#v-decision .v-affected-card");
@@ -1180,7 +1201,9 @@ async function checkHandCrewSwap(browser, url) {
     assert.equal(await swap.isVisible(), false);
     await tab("hand").click();
     await swap.click();
-    const own = page.locator('[data-action="swap-own"][data-id="12"]');
+    const own = page.locator(
+      '[data-distributor-crew="The Rust Belt"] [data-action="swap-own"][data-id="12"]',
+    );
     assert.ok(await own.locator('.v-suit[aria-label="Tar"]').isVisible());
     assert.ok(await own.locator('[data-crew-mark="The Rust Belt"]').isVisible());
     await own.click();
